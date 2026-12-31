@@ -65,7 +65,7 @@ export default function Model({ stills, expanded, initial, start, visit, onViewe
     }
   }, [expanded, host, anchor])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     onViewer(ready && !expanded ? viewer.current : null)
     return () => onViewer(null)
   }, [ready, expanded, onViewer])
@@ -184,7 +184,7 @@ export default function Model({ stills, expanded, initial, start, visit, onViewe
             {destinations.map(zone => <button key={zone.id} onClick={() => visit(zone)}>{zone.label}</button>)}
             {ready.hasRoof && <button onClick={() => setOpen(!open)}>{open ? 'Tutup atap' : 'Buka atap'}</button>}
           </div>
-          <button className="inline-action" onClick={start}>Mulai tur <IconArrowRight /></button>
+          <button className="inline-action" onClick={start}>Masuk <IconArrowRight /></button>
       </div>}
     </Dialog>
   )

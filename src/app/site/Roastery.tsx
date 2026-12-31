@@ -78,7 +78,7 @@ export default function Roastery({ conditions, catalog, exploring }: { condition
     <div className="roast-copy">
       <h1>Antheng <em>Jombang</em></h1>
       <div className="roast-links">
-        <a href="#tur"><IconBox aria-hidden="true" /> Tur 3D</a>
+        <a href="#tur"><IconBox aria-hidden="true" /> Lihat Tempat</a>
         <button type="button" onClick={catalog}>Menu &amp; patungan <IconArrowUpRight aria-hidden="true" /></button>
       </div>
     </div>

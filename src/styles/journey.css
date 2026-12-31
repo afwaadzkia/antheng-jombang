@@ -95,7 +95,7 @@
 }
 .welcome .invitation { pointer-events: auto; }
 .welcome[data-walking="true"] .diorama > .model :is(.tools, .model-status) { visibility: hidden; }
-.welcome[data-walking="true"] .model-host canvas { cursor: auto; }
+.welcome:has(.walk-night) .model-host canvas { pointer-events: none; }
 .walk-photos, .walk-photos img, .walk-overlay {
   position: absolute;
   inset: 0;
@@ -103,8 +103,7 @@
   height: 100%;
   pointer-events: none;
 }
-.walk-photos { overflow: hidden; z-index: 2; transition: opacity .36s ease; }
-.walk-photos[data-riding="true"] { opacity: 0; transition: none; }
+.walk-photos { overflow: hidden; z-index: 2; }
 .walk-photos img { object-fit: cover; visibility: hidden; }
 .walk-photos .walk-night { visibility: visible; object-position: 60% center; animation: fade .48s ease; }
 .walk-overlay {

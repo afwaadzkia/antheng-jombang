@@ -33,7 +33,7 @@ import '../styles/roast.css'
 import '../styles/scroll.css'
 
 const sections = [
-  ['beranda', 'Beranda'], ['tur', 'Tur 3D'], ['area', 'Area'], ['menu', 'Menu'], ['tentang', 'Tentang'], ['lokasi', 'Lokasi'],
+  ['beranda', 'Beranda'], ['tur', 'Lihat Tempat'], ['area', 'Area'], ['menu', 'Menu'], ['tentang', 'Tentang'], ['lokasi', 'Lokasi'],
 ] as const
 type Panel =
   | { type: 'model'; group?: string }
@@ -162,7 +162,7 @@ function Gallery({ show }: { show: Show }) {
         </button>)}
       </div>
       <div className="tour-options" data-appear="links">
-        <a href="#tur"><IconBox /> Ikuti tur</a>
+        <a href="#tur"><IconBox /> Lihat Tempat</a>
         <a href="#jelajah/denah">Jelajahi sendiri <IconArrowUpRight /></a>
       </div>
     </section>
@@ -297,7 +297,7 @@ export default function SiteApp() {
       <main id="konten">
         <Roastery exploring={exploring} catalog={() => show({ type: 'catalog' })} conditions={() => show({ type: 'conditions' })} />
         <div id="tur">
-          <Journey exploring={exploring} tourSelected={route === 'tur'} expanded={panel?.type === 'model'} initial={panel?.type === 'model' ? panel.group : undefined}
+          <Journey exploring={exploring} expanded={panel?.type === 'model'} initial={panel?.type === 'model' ? panel.group : undefined}
             expand={group => show({ type: 'model', group })} close={() => show(null)}
             conditions={() => show({ type: 'conditions' })} ask={area => show({ type: 'contact', area })} />
         </div>

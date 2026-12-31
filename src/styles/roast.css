@@ -43,6 +43,7 @@
 .topbar nav a::after { background: currentColor; }
 .topbar .nav-condition { white-space:nowrap; }
 @media(min-width:851px) {
+  .topbar nav a { white-space: nowrap; }
   .topbar nav [href="#beranda"] { display:none; }
   .topbar .nav-condition { position:absolute; right:calc(var(--edge) + clamp(153px,12vw,220px)); min-height:46px; }
 }
@@ -174,9 +175,9 @@
 @media(max-width:640px) and (max-aspect-ratio:1/1) {
   .roast-copy { top:max(12.5%,83px); }
   .roast h1 { font-size:min(16.6vw,8.65svh); }
-  .roast-links { gap:5.2vw; margin-top:clamp(15px,2.7svh,26px); }
+  .roast-links { gap:4vw; margin-top:clamp(15px,2.7svh,26px); }
   .roast-links :is(a,button) { font-size:clamp(.845rem,3.95vw,1rem); min-height:46px; gap:.42em; }
-  .roast-links a { padding-inline:1.15em; }
+  .roast-links a { padding-inline:1em; }
   .roast-object { width:min(92vw,44svh); top:64.5%; left:55%; }
   .roast .condition-summary { gap:2px 12px; border-top:1px solid #fff1d82e; padding:14px 0 0; min-height:60px; }
   .roast .summary-line .density { font-size:clamp(.75rem,3.3vw,.875rem); gap:5px; }
@@ -239,10 +240,6 @@
 .diorama > .model .tools { align-self:start; justify-self:end; top:24px; margin-right:var(--edge); bottom:auto; }
 .diorama > .model .model-anchor { width: 90%; margin: 74px auto 0; height:calc(100% - 190px); }
 .diorama > .model .poster { width:90%; height:82%; align-self:center; }
-.diorama > .model .map-activate {
-  color:var(--ink); background:var(--cream); border:1px solid #d4c4b2; min-height:44px;
-  font-weight:600; box-shadow:0 4px 14px #43280912;
-}
 .welcome::before { mask-image:none; opacity:.48; }
 .welcome[data-walking=true] .invitation { visibility:hidden; }
 /* Judul halaman dan petunjuk tur */

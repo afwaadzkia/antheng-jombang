@@ -64,7 +64,7 @@ const smooth = (n: number): number => {
 export const ramp = (n: number, from: number, to: number): number => clamp01((n - from) / (to - from))
 
 /** Bagian awal dan akhir tiap ruas yang dipakai untuk berhenti. */
-const HOLD = 0.2
+const HOLD = 0.1
 const travel = (local: number): number => smooth(ramp(local, HOLD, 1 - HOLD))
 
 interface Track {
@@ -125,15 +125,11 @@ export interface Layer {
   scale: number
 }
 
-/**
- * Render perhentian di atas kanvas. Dalam mode 3D render hanya muncul saat kamera diam.
- * Dalam mode gambar dua render saling berganti sambil mendekat, seperti melangkah maju.
- */
-export function stillAt(progress: number, stop: number, live: boolean, still = false): Layer {
+/** Cadangan selama WebGL belum siap atau tidak didukung. */
+export function stillAt(progress: number, stop: number, still = false): Layer {
   const offset = progress - stop
   const last = stop === LAST_STOP && offset > 0
   if (last) return { opacity: 1, scale: 1 }
-  if (live) return { opacity: 1 - ramp(Math.abs(offset), HOLD * 0.45, HOLD * 0.95), scale: 1 }
   // Gambar baru menutup gambar lama, jadi tidak pernah ada celah kosong di antara keduanya.
   const opacity = offset < 0 ? ramp(offset, -0.62, -0.38) : offset < 0.66 ? 1 : 0
   if (still) return { opacity: Math.round(opacity), scale: 1 }

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import {
-  IconArrowDown, IconArrowLeft, IconArrowRight, IconBook2, IconBox, IconChevronsDown,
+  IconArrowDown, IconArrowLeft, IconArrowRight, IconBook2, IconChevronsDown, IconDoorEnter,
   IconHome, IconMessageCircle, IconMoon, IconPlayerPause, IconPlayerPlay, IconSun, IconView360,
 } from '@tabler/icons-react'
 import type { Viewer } from '../../features/scene/viewer.ts'
@@ -14,7 +14,6 @@ import path from '../../assets/site/hd/Masuk_Sela2304.webp'
 import counter from '../../assets/site/hd/Kasir_Sela2304.webp'
 import evening from '../../assets/site/hd/Malam2304.webp'
 import { areas } from './areas.ts'
-import { deviceProfile } from '../../features/scene/profile.ts'
 import { useNear } from './use-near.ts'
 import LookAround from './LookAround.tsx'
 import '../../styles/journey.css'
@@ -23,7 +22,7 @@ const Preview = ({ failed = false }: { failed?: boolean }) => (
   <div className="model">
     <img className="poster" src={poster} alt="Denah Antheng Jombang" fetchPriority="high" />
     <div className="model-status" role="status">
-      {failed ? <button onClick={() => window.location.reload()}>Tur belum bisa dibuka. Coba lagi</button> : 'Menyiapkan denah…'}
+      {failed ? <button onClick={() => window.location.reload()}>Denah belum bisa dibuka. Coba lagi</button> : 'Menyiapkan denah…'}
     </div>
   </div>
 )
@@ -52,7 +51,6 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 interface Props {
   exploring: boolean
-  tourSelected: boolean
   expanded: boolean
   initial?: string
   expand: (group?: string) => void
@@ -61,25 +59,19 @@ interface Props {
   ask: (area: string) => void
 }
 
-export default function Journey({ exploring, tourSelected, expanded, initial, expand, close, ask, conditions }: Props) {
+export default function Journey({ exploring, expanded, initial, expand, close, ask, conditions }: Props) {
   const track = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
-  // Abaikan area di balik navigasi atas (maksimum 115px) saat langsung ke #area.
+  // Semua layar memakai model saat masuk tur. Abaikan bagian di balik navigasi
+  // atas ketika pengunjung langsung menuju #area atau melewati tur dengan cepat.
   const near = useNear(track, '-120px 0px -5px', {
-    initial: !exploring && location.hash === '#tur', disabled: exploring, delay: 120,
+    initial: !exploring && location.hash === '#tur', disabled: exploring, delay: 80,
   })
-  // Pengunjung yang hanya menggulir lewat denah di HP tidak perlu memuat Three.js.
-  const [requested, setRequested] = useState(() => deviceProfile() === 'desktop' || tourSelected)
-  useLayoutEffect(() => {
-    if (tourSelected) setRequested(true)
-  }, [tourSelected])
   const active = !exploring && (near || expanded)
-  const showModel = requested || expanded
   const intro = useRef<HTMLDivElement>(null)
   const photos = useRef<(HTMLImageElement | null)[]>([])
   const [viewer, setViewer] = useState<Viewer | null>(null)
   const [stop, setStop] = useState(0)
-  const [reached, setReached] = useState(1)
   const [night, setNight] = useState(false)
   const [showNight, setShowNight] = useState(false)
   const motion = useRef(0)
@@ -111,10 +103,8 @@ export default function Journey({ exploring, tourSelected, expanded, initial, ex
         if (viewer && Math.abs(raw - trip.stop) < .04 && screenTop >= 0) setPanorama(trip.stop)
         setTrip(null)
       }
-      const next = Math.min(last, Math.ceil(p) + 1)
       setStop(p < .22 ? 0 : Math.max(1, Math.round(p)))
       setShowNight(Math.abs(p - 5) < .2)
-      setReached(value => Math.max(next, value))
       screen.dataset.walking = String(direct || p >= .22)
       screen.style.setProperty('--distance', String(direct ? raw / trip.stop : 0))
       intro.current!.style.opacity = String(1 - ramp(p, .04, .25))
@@ -122,18 +112,17 @@ export default function Journey({ exploring, tourSelected, expanded, initial, ex
       // Layar tetap dalam mode tur saat langsung tiba, tetapi hanya panorama yang mengarahkan kamera.
       if (looking && Math.abs(raw - panorama) < .15 && screenTop >= 0) return
       if (panorama) setPanorama(0)
-      for (const [i, photo] of photos.current.entries()) {
-        if (!photo) continue
-        if (direct && viewer) {
-          photo.style.visibility = 'hidden'
-          continue
+      if (!viewer) {
+        for (const [i, photo] of photos.current.entries()) {
+          if (!photo) continue
+          const { opacity, scale } = stillAt(p, i + 1, quiet)
+          photo.style.opacity = String(opacity)
+          photo.style.visibility = opacity ? 'visible' : 'hidden'
+          photo.style.transform = 'scale(' + scale + ')'
         }
-        const { opacity, scale } = stillAt(p, i + 1, !!viewer, quiet)
-        photo.style.opacity = String(opacity)
-        photo.style.visibility = opacity ? 'visible' : 'hidden'
-        photo.style.transform = 'scale(' + scale + ')'
+        return
       }
-      if (!viewer || expanded) return
+      if (expanded) return
       if (direct && p >= 1) {
         const t = (p - 1) / (trip.stop - 1)
         const focus = stops[0]!.focus + (stops[trip.stop - 1]!.focus - stops[0]!.focus) * t
@@ -157,7 +146,7 @@ export default function Journey({ exploring, tourSelected, expanded, initial, ex
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', resize)
     }
-  }, [active, viewer, expanded, reached, trip, looking, panorama, stop])
+  }, [active, viewer, expanded, trip, looking, panorama, stop])
 
   useLayoutEffect(() => {
     if (stop !== 5) setNight(false)
@@ -201,7 +190,6 @@ export default function Journey({ exploring, tourSelected, expanded, initial, ex
     }
     setPaused(false)
     setTrip(destination)
-    setReached(value => Math.max(value, destination.stop))
     // Gunakan posisi gulir yang sama saat turun ke pintu dan berjalan menuju area.
     const descentMs = 1800
     const p = Math.max(0, (scrollY - top) / step)
@@ -252,7 +240,6 @@ export default function Journey({ exploring, tourSelected, expanded, initial, ex
   }
 
   function begin() {
-    setRequested(true)
     if (expanded) {
       close()
       requestAnimationFrame(() => go(1))
@@ -265,27 +252,23 @@ export default function Journey({ exploring, tourSelected, expanded, initial, ex
         <div className="frame">
           <div className="invitation" ref={intro}>
             <div className="button-row" data-appear="links">
-              <button className="pill gold" aria-label="Mulai tur 3D" onClick={begin}><IconBox /> Mulai tur 3D</button>
+              <button className="pill gold" onClick={begin}><IconDoorEnter aria-hidden="true" /> Masuk</button>
             </div>
             <Summary open={conditions} />
           </div>
           <div className="diorama">
-            {active && !showModel && <div className="model">
-              <img className="poster" src={poster} alt="Denah Antheng Jombang" decoding="async" />
-              <button type="button" className="model-status map-activate" onClick={() => setRequested(true)}>Buka denah 3D</button>
-            </div>}
-            {active && showModel && <Suspense fallback={<Preview />}>
+            {active && <Suspense fallback={<Preview />}>
               <Model stills={stills} expanded={expanded} initial={initial} expand={expand} close={close} start={begin} visit={visit} onViewer={setViewer} />
             </Suspense>}
           </div>
         </div>
-        <div className="walk-photos" aria-hidden="true" data-riding={looking || (!!trip && !!viewer)}>
-          {/* Batasi gambar 4 MP yang perlu didekode selama perjalanan. */}
-          {active && stop > 0 && stops.slice(0, reached).map((item, i) => Math.abs(i + 1 - (trip?.stop ?? stop)) > 1 ? null : (
-            <img key={item.title} decoding="async" alt="" ref={node => { photos.current[i] = node }} src={showModel ? item.image : previews[i]}
+        <div className="walk-photos" aria-hidden="true">
+          {/* Begitu WebGL siap, pertahankan geometri asli juga saat berhenti. */}
+          {active && !viewer && stop > 0 && stops.map((item, i) => Math.abs(i + 1 - stop) > 1 ? null : (
+            <img key={item.title} decoding="async" alt="" ref={node => { photos.current[i] = node }} src={previews[i]}
               style={{ objectPosition: item.focus * 100 + '% center' }} fetchPriority="low" />
           ))}
-          {night && showNight && <img className="walk-night" src={evening} alt="" />}
+          {night && showNight && !looking && !trip && <img className="walk-night" src={evening} alt="" />}
         </div>
         {trip && <div className="ride-overlay">
           <div className="ride-controls">
@@ -313,21 +296,18 @@ export default function Journey({ exploring, tourSelected, expanded, initial, ex
             {stop === 5 && <button onClick={() => { go(5); setNight(!night) }}>
               {night ? <><IconSun /> Siang</> : <><IconMoon /> Malam</>}
             </button>}
-            <a href="#area">Lewati tur <IconChevronsDown /></a>
+            {stop !== last && <a href="#area">Semua area <IconChevronsDown /></a>}
           </div>
           <div className="frame walk-bottom">
             <div className="walk-info" key={stop} aria-live="polite" aria-atomic="true">
               <p className="tour-progress">{stop} dari {last}</p>
               <h2>{current.title}</h2>
-              {current.line && <p>{current.line}</p>}
+              {current.line && <p>{stop === 1 && viewer ? 'Gulir untuk maju. Geser ke samping untuk menoleh.' : current.line}</p>}
               {current.seat && <Status id={stopIds[stop - 1]!} time />}
               {current.seat && <button className="pill" onClick={() => ask(current.title)}>
                 <IconMessageCircle /> Tanya tempat
               </button>}
               {current.image === counter && <a href="#menu" className="pill"><IconBook2 /> Lihat menu</a>}
-              {!showModel && <a className="look-open" href={'#jelajah/' + stopIds[stop - 1]}>
-                <IconBox /> Jelajah 3D
-              </a>}
               {viewer && <button className="look-open" onClick={() => look(stop)}>
                 <IconView360 /> {night && showNight ? 'Siang 360°' : 'Lihat 360°'}
               </button>}
@@ -338,7 +318,7 @@ export default function Journey({ exploring, tourSelected, expanded, initial, ex
                 ? <a className="pill" href="#area">Semua area <IconArrowDown /></a>
                 : <button className="round" aria-label="Langkah berikutnya" onClick={() => go(stop + 1)}><IconArrowRight /></button>}
             </div>
-            <nav aria-label="Titik tur">
+            <nav aria-label="Bagian warung">
               {stops.map(({ title }, i) => <button key={title} aria-label={'Ke ' + title}
                 aria-current={stop === i + 1 ? 'step' : undefined} onClick={() => go(i + 1)}>
                 <span>{title}</span>

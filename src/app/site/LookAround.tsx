@@ -137,7 +137,7 @@ export default function LookAround({ viewer, index, title, focus, ask, exit, hom
         onPointerCancel={endDrag} onLostPointerCapture={endDrag} />
       <div className="frame walk-top">
         <button onClick={home}><IconHome /> Denah</button>
-        <button onClick={exit}><IconChevronLeft /> Kembali ke tur</button>
+        <button onClick={exit}><IconChevronLeft /> Kembali</button>
       </div>
       <div className="frame look-bottom">
         <div className="look-title">

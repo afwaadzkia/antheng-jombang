@@ -34,7 +34,7 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { type Box, type Vec3, clamp01, coverBox, descent, modelBox, poseAt, ramp, stopPoses } from '../tour/path.ts'
-import { type CameraPose, verticalFov } from '../tour/look.ts'
+import { type CameraPose, dragAngles, verticalFov } from '../tour/look.ts'
 import { buildLines, PROPS } from './lines.ts'
 import type { CatalogCamera, SceneManifest } from './manifest.ts'
 
@@ -220,17 +220,25 @@ export function createViewer(options: ViewerOptions): Viewer {
   let size = { width: 0, height: 0 }
   let frameBox: Box = { left: 0, top: 0, width: 1, height: 1 }
 
-  const inWalk = () => progress > 0.004
+  const inWalk = () => descent(progress) > 0
+  // Geser mendatar mengubah arah pandang tanpa mengambil alih guliran vertikal.
+  let glance: { angle: number; at: number } | null = null
+  let drag: { id: number; x: number; y: number; angle: number } | null = null
+  const glanceAngle = () => glance
+    ? glance.angle * (1 - MathUtils.smoothstep(Math.abs(progress - glance.at), 0, .42))
+    : 0
 
-  /** Kamera berjalan. Awalnya sama persis dengan bingkai maket, akhirnya sama dengan render pintu. */
+  /** Kamera turun dari maket ke pintu. Di layar tegak, perlihatkan juga sisi ruangan. */
   const heading = new Vector3()
+  const axis = new Vector3(0, 1, 0)
   const pivot = new Vector3()
   function placeWalker() {
     const { width, height } = size
     const e = descent(progress)
     const cover = coverBox(width, height, focus)
-    const lensFor = (fov: number) => 2 * Math.atan((Math.tan(MathUtils.degToRad(fov) / 2) * height) / cover.height)
-    const shift = { x: cover.left + cover.width / 2 - width / 2, y: 0 }
+    const widen = 1 + .55 * ramp(1 - width / height, 0, .5)
+    const lensFor = (fov: number) => 2 * Math.atan(Math.tan(MathUtils.degToRad(fov) / 2) * height / cover.height * widen)
+    const shift = { x: (cover.left + cover.width / 2 - width / 2) / widen, y: 0 }
     if (progress >= 1) {
       const pose = routePose ?? poseAt(progress)
       walk.position.set(...pose.position)
@@ -260,6 +268,7 @@ export function createViewer(options: ViewerOptions): Viewer {
       shift.x = MathUtils.lerp(offset.x, shift.x, e)
       shift.y = MathUtils.lerp(offset.y, 0, e)
     }
+    if (glance) heading.applyAxisAngle(axis, -MathUtils.degToRad(glanceAngle()))
     walk.lookAt(pivot.copy(walk.position).add(heading))
     walk.aspect = width / height
     walk.setViewOffset(width, height, -shift.x, -shift.y, width, height)
@@ -444,20 +453,36 @@ export function createViewer(options: ViewerOptions): Viewer {
   on('pointerdown', (e) => {
     pointers.add(e.pointerId)
     press = pointers.size === 1 && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null
+    drag = press && progress >= .9 && !routePose && options.centered
+      ? { ...press, angle: glanceAngle() } : null
+    if (drag) canvas.setPointerCapture(e.pointerId)
     finishMotion()
   })
   on('pointermove', (e) => {
-    if (options.pickZone && e.pointerType === 'mouse') {
+    if (drag?.id === e.pointerId) {
+      const dx = e.clientX - drag.x
+      if (press && Math.abs(e.clientY - drag.y) > Math.max(DRAG_PX, Math.abs(dx))) drag = null
+      else if (!press || Math.abs(dx) > DRAG_PX) {
+        const yaw = dragAngles(dx, 0, size.width, size.height).yaw
+        glance = { at: progress, angle: MathUtils.clamp(drag.angle + yaw, -110, 110) }
+        invalidate()
+      }
+    }
+    if (options.pickZone && !inWalk() && e.pointerType === 'mouse') {
       canvas.style.cursor = e.buttons ? 'grabbing' : areaAt(e.clientX, e.clientY) ? 'pointer' : ''
     }
     if (press?.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > DRAG_PX) press = null
   })
-  on('pointercancel', (e) => {
+  const cancelPointer = (e: PointerEvent) => {
     pointers.delete(e.pointerId)
+    if (drag?.id === e.pointerId) drag = null
     press = null
-  })
+  }
+  on('pointercancel', cancelPointer)
+  on('lostpointercapture', cancelPointer)
   on('pointerup', (e) => {
     pointers.delete(e.pointerId)
+    if (drag?.id === e.pointerId) drag = null
     const clean = press?.id === e.pointerId
     press = null
     if (!clean || e.timeStamp - pickedAt < REPEAT_MS) return
@@ -723,7 +748,6 @@ export function createViewer(options: ViewerOptions): Viewer {
     turn(degrees) {
       finishMotion()
       const start = model.position.clone().sub(controls.target)
-      const axis = new Vector3(0, 1, 0)
       animate((t) => {
         model.position.copy(start).applyAxisAngle(axis, MathUtils.degToRad(degrees) * t).add(controls.target)
         controls.update()
@@ -744,6 +768,8 @@ export function createViewer(options: ViewerOptions): Viewer {
       if (next === progress && nextFocus === focus && routePose === customPose) return
       routePose = customPose
       progress = Math.max(0, next)
+      if (customPose || progress < .9) drag = null
+      if (customPose || (glance && Math.abs(progress - glance.at) >= .42)) glance = null
       focus = clamp01(nextFocus)
       if (inWalk() && motion) finishMotion()
       if (was !== inWalk()) {

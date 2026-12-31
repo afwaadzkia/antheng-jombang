@@ -38,16 +38,24 @@ test('jalur tidak menembus tiang selasar dan deret tiang teras', () => {
   }
 })
 
-test('selalu ada gambar penuh di mode gambar, dan render hanya saat diam di mode 3D', () => {
+test('selalu ada gambar penuh selama WebGL belum siap, termasuk saat gerakan dikurangi', () => {
   for (let p = 1; p <= LAST_STOP; p += 0.01) {
-    const layers = stopIds.map((_, i) => stillAt(p, i + 1, false).opacity)
-    assert.ok(layers.some((o) => o === 1), `kosong di ${p.toFixed(2)}`)
+    for (const quiet of [true, false]) {
+      const layers = stopIds.map((_, i) => stillAt(p, i + 1, quiet))
+      assert.ok(layers.some(layer => layer.opacity === 1), `kosong di ${p.toFixed(2)}`)
+      if (quiet) assert.ok(layers.every(layer => layer.scale === 1))
+    }
   }
-  assert.equal(stillAt(2, 2, true).opacity, 1)
-  assert.equal(stillAt(2.25, 2, true).opacity, 0)
-  assert.equal(stillAt(2.75, 3, true).opacity, 0)
+})
+
+test('kamera mengikuti guliran lebih awal saat turun dari denah dan melintasi tiap ruas', () => {
   assert.equal(descent(0), 0)
   assert.equal(descent(1), 1)
+  assert.ok(descent(.18) > 0)
+  for (let i = 1; i < LAST_STOP; i++) {
+    assert.notDeepEqual(poseAt(i).position, poseAt(i + .18).position)
+    assert.notDeepEqual(poseAt(i + .82).position, poseAt(i + 1).position)
+  }
 })
 
 test('penanda dan labelnya muat di layar ponsel', () => {
