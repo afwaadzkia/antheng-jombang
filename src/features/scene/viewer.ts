@@ -103,6 +103,8 @@ export interface Viewer {
   zoom(factor: number): void
   /** 0 maket, 1 pintu, dan seterusnya mengikuti perhentian tur. */
   setProgress(progress: number, focus: number, customPose?: CameraPose): void
+  /** Tunda gambar ulang tekstur ketika maket tidak tampak atau menjadi latar album. */
+  holdDetails(hold: boolean): void
   /** Memeriksa titik layar tanpa memilih. */
   areaAt(clientX: number, clientY: number): string | null
   dispose(): void
@@ -131,6 +133,9 @@ export function createViewer(options: ViewerOptions): Viewer {
   const bag = createBag()
   let disposed = false
   let frame = 0
+  let holding = false
+  let pendingDetails = false
+  let resume = 0
   let motion: { from: number; length: number; step: (t: number) => void; end: () => void } | null = null
 
   const profile = deviceProfile()
@@ -149,6 +154,7 @@ export function createViewer(options: ViewerOptions): Viewer {
       turn: nothing,
       zoom: nothing,
       setProgress: nothing,
+      holdDetails: nothing,
       areaAt: () => null,
       dispose: nothing,
     }
@@ -169,7 +175,7 @@ export function createViewer(options: ViewerOptions): Viewer {
   host.append(canvas)
 
   const scene = new Scene()
-  const horizon = options.horizonUrl ? createHorizon(scene, options.horizonUrl, invalidate) : null
+  const horizon = options.horizonUrl ? createHorizon(scene, options.horizonUrl, requestDetails) : null
   const panoramaView = options.panoramas && createPanorama(invalidate)
   const backdrop = CONCRETE.clone()
   scene.add(new HemisphereLight('#f3f5f9', '#d5cfc6', 2.15))
@@ -312,6 +318,7 @@ export function createViewer(options: ViewerOptions): Viewer {
       }
     }
     if (!loaded || document.hidden || !size.width) return
+    pendingDetails = false
     placeRoof()
     const camera = inWalk() ? walk : model
     if (inWalk()) placeWalker()
@@ -348,6 +355,13 @@ export function createViewer(options: ViewerOptions): Viewer {
   }
   function invalidate() {
     if (!frame && !disposed) frame = requestAnimationFrame(draw)
+  }
+
+  // Beberapa tekstur bisa selesai bersamaan. Pertahankan bingkai terakhir
+  // selama transisi, lalu cukup satu kali gambar saat pengunjung kembali.
+  function requestDetails() {
+    if (holding || resume) pendingDetails = true
+    else invalidate()
   }
 
   const easeOut = (t: number) => 1 - (1 - t) ** 3
@@ -713,7 +727,7 @@ export function createViewer(options: ViewerOptions): Viewer {
     goHome()
     fit()
     playIntro(root)
-    batch?.(invalidate)
+    batch?.(requestDetails)
     paintSelection()
     return { disabledAreas, hasRoof: roof !== null }
   }
@@ -725,6 +739,18 @@ export function createViewer(options: ViewerOptions): Viewer {
   return {
     ready,
     areaAt,
+    holdDetails(hold) {
+      if (holding === hold || disposed) return
+      holding = hold
+      window.clearTimeout(resume)
+      resume = 0
+      if (!hold) {
+        resume = window.setTimeout(() => {
+          resume = 0
+          if (pendingDetails) invalidate()
+        }, 180)
+      }
+    },
     select(areaId) {
       if (areaId === selected) return
       selected = areaId
@@ -782,6 +808,7 @@ export function createViewer(options: ViewerOptions): Viewer {
     dispose() {
       if (disposed) return
       disposed = true
+      window.clearTimeout(resume)
       abort.abort()
       cancelAnimationFrame(frame)
       motion = null

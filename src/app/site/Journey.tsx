@@ -113,15 +113,19 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
     if (!active) return
     const section = track.current!
     const screen = stage.current!
+    let cap = parseFloat(getComputedStyle(screen).top)
     let frame = 0
     let previous = -1
     function paint() {
       frame = 0
-      if (screen.getBoundingClientRect().bottom <= 0) return
-      const travel = section.offsetHeight - screen.offsetHeight
+      const bounds = section.getBoundingClientRect()
+      const height = screen.offsetHeight
+      viewer?.holdDetails(!expanded && (bounds.top >= innerHeight || bounds.bottom < height + cap - 3))
+      if (bounds.bottom <= 0) return
+      const travel = section.offsetHeight - height
       // Ukur lintasan sebelum transformasi visual di ujung tur.
       const done = screen.offsetTop
-      const screenTop = section.getBoundingClientRect().top + done
+      const screenTop = bounds.top + done
       const raw = travel > 0 ? Math.min(last, Math.max(0, last * done / travel)) : 0
       const quiet = reduced()
       const p = quiet ? Math.round(raw) : raw
@@ -168,6 +172,7 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
     }
     const schedule = () => { frame ||= requestAnimationFrame(paint) }
     const resize = () => {
+      cap = parseFloat(getComputedStyle(screen).top)
       if (looking) window.scrollTo({ top: position(panorama), behavior: 'instant' })
       schedule()
     }
@@ -175,6 +180,7 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', resize)
     return () => {
+      viewer?.holdDetails(false)
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', resize)
