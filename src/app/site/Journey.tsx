@@ -5,7 +5,7 @@ import {
 } from '@tabler/icons-react'
 import type { Viewer } from '../../features/scene/viewer.ts'
 import { prepareModel } from '../../features/scene/model-data.ts'
-import { Status, Summary } from './ConditionsPanel.tsx'
+import { Status, Summary, useBoard } from './ConditionsPanel.tsx'
 import { ramp, stillAt, stopIds } from '../../features/tour/path.ts'
 import { walkPose, type Destination } from '../../features/tour/destinations.ts'
 import poster from '../../assets/site/ringan/denah.webp'
@@ -111,6 +111,8 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
   const [paused, setPaused] = useState(false)
   const departed = useRef(false)
   const current = stops[stop - 1]
+  const { reports } = useBoard()
+  const crowded = Object.values(reports).some(r => r?.status === 'limited' || r?.status === 'full')
   const looking = !!viewer && !expanded && !trip && panorama > 0
   const scene = stops[panorama - 1]
 
@@ -348,6 +350,7 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
               <h2>{current.title}</h2>
               {current.line && <p>{stop === 1 && viewer ? 'Gulir untuk maju. Geser ke samping untuk menoleh.' : current.line}</p>}
               {current.seat && <Status id={stopIds[stop - 1]!} time />}
+              {crowded && viewer && !night && <small className="visitors-note">Figur pengunjung hanya ilustrasi.</small>}
               {current.seat && <button className="pill" onClick={() => ask(current.title)}>
                 <IconMessageCircle /> Tanya tempat
               </button>}

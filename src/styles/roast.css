@@ -131,7 +131,7 @@
 .roast-links button {
   color:var(--milk); padding:0 1.1em; border:1px solid #fff2db80; border-radius:40px;
 }
-.roast-links button span { margin-left:-.27em; }
+
 .roast-links button:hover { background:#fff2db12; border-color:currentColor; }
 .roast-links a:hover { background:#ffdbab; }
 .roast-links button:hover,.roast .condition-summary:hover { color:#ffdbab; }
@@ -154,6 +154,13 @@
 .roast .summary-line { grid-area:2/2/3/3; color:#e2d2bd; font:500 clamp(.84rem,1vw,.94rem)/1.35 var(--isi); }
 .area-label i { display:inline-block; width:8px; height:8px; margin-right:8px; border-radius:50%; background:#147350; vertical-align:.1em; }
 .roast .area-label i { background:#84e5ae; }
+.roast .area-label i[data-signal=limited] { background:#ffc76e; }
+.roast .area-label i[data-signal=full] { background:#ff927c; }
+.roast .area-label i[data-signal=closed] { background:#c3b9be; }
+@media (max-width:355px) {
+  .roast .roast-links svg { display:none; }
+  .roast .roast-links :is(a,button) { font-size:.76rem; }
+}
 .roast .condition-summary svg { opacity:.8; width:18px; }
 @media (min-aspect-ratio: 17/10) {
   .roast-copy { top:28%; }
@@ -182,7 +189,7 @@
   .roast-purpose { margin-top:clamp(13px,2svh,24px); font-size:clamp(.89rem,4.15vw,1.1rem); }
   .roast-links { gap:2.3vw; margin-top:clamp(12px,1.75svh,22px); }
   .roast-links :is(a,button) { font-size:clamp(.79rem,3.56vw,1rem); min-height:46px; gap:.4em; padding-inline:.9em; }
-  .roast-links button span { margin-left:-.17em; }
+
   .roast-object { width:min(90vw,44svh); top:64.5%; left:55%; }
   .roast .condition-summary { gap:2px 12px; border-top:1px solid #fff1d82e; padding:14px 0 0; min-height:60px; }
   .roast .summary-line { font-size:clamp(.75rem,3.3vw,.875rem); gap:5px; }
@@ -220,7 +227,7 @@
   .area-label { font-size:.93rem; }
 }
 @media(max-width:359px), (min-width:641px) and (max-width:850px) and (min-aspect-ratio:1/1) {
-  .roast-links button span { display:none; }
+  .roast-links button svg { display:none; }
   .roast-links :is(a,button) { padding-inline:.72em; }
 }
 @media(max-width:359px) {

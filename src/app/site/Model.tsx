@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 're
 import {
   IconArrowRight, IconChevronLeft, IconChevronRight, IconHome, IconWalk, IconMaximize, IconMinus, IconPlus, IconRotate, IconRotateClockwise,
 } from '@tabler/icons-react'
+import { crowdFrom } from '../../features/scene/crowd.ts'
 import { prepareDetail } from '../../features/scene/detail.ts'
 import { deviceProfile } from '../../features/scene/profile.ts'
 import { type Viewer, type ViewerReady, createViewer } from '../../features/scene/viewer.ts'
@@ -52,6 +53,9 @@ export default function Model({ stills, expanded, initial, start, visit, onViewe
   const [drawn, setDrawn] = useState(false)
   const [open, setOpen] = useState(true)
   const [ready, setReady] = useState<ViewerReady | null>(null)
+  useEffect(() => {
+    if (ready) viewer.current?.setCrowd(crowdFrom(reports))
+  }, [reports, ready])
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   // Pindahkan kanvas yang sama ke dalam dialog tanpa mengunduh atau membuat model kedua.

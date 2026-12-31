@@ -2,12 +2,41 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { catalog } from '../../src/content/demo/katalog-menu.ts'
 import {
-  draftHash, initialPlan, limits, maxPortions, planHash, preferences, readDraft, readPlan,
+  draftHash, individualCosts, setPayers, initialPlan, limits, maxPortions, planHash, preferences, readDraft, readPlan,
   splitCost, suggestedArea, suggestions, summarize,
 } from '../../src/domain/plan.ts'
 import type { EffectiveStatus } from '../../src/domain/types.ts'
 
 const ids = ['teras', 'halaman', 'teras-belakang', 'selasar', 'indoor']
+test('dua kopi, dua dawet dan mendoan bersama menghasilkan bagian tepat tanpa nama', () => {
+  const notes = new Map(suggestions(initialPlan)[0]!.lines)
+  const [coffee, dawet] = [...notes.keys()]
+  const first = setPayers({ plan: initialPlan, notes }, coffee!, 3)
+  const draft = setPayers(first, dawet!, 12)
+  assert.deepEqual(individualCosts(draft), [21000,21000,18000,18000])
+  const hash = draftHash(draft)
+  assert.ok(hash.startsWith('#ngopi/v3/'))
+  assert.deepEqual(readDraft(hash, ids), draft)
+  assert.equal(readDraft(hash.replace('~3.', '~g.'), ids), null)
+  assert.equal(readDraft(hash.replace('/v3/', '/v2/'), ids), null)
+  assert.equal(readDraft(hash.replace('~3.', '~0.'), ids), null)
+  assert.equal(readDraft(hash.replace('~3.', '~3x.'), ids), null)
+  assert.ok(draftHash(setPayers(first, coffee!, 15)).startsWith('#ngopi/v2/'))
+})
+
+test('pembagian per menu selalu cocok dengan total, juga untuk 20 orang dan sisa rupiah', () => {
+  for (let people = 2; people <= 20; people++) {
+    const plan = { ...initialPlan, people }
+    const notes = new Map(suggestions(plan)[0]!.lines)
+    const draft = setPayers({ plan, notes }, [...notes.keys()][0]!, 1 << (people - 1))
+    const amounts = individualCosts(draft)
+    assert.equal(amounts.length, people)
+    assert.equal(amounts.reduce((x,y) => x+y, 0), summarize(notes, people).total)
+    assert.ok(amounts.every(Number.isInteger))
+    assert.deepEqual(readDraft(draftHash(draft), ids), draft)
+  }
+})
+
 const coffees = new Set(['Kopi Hitam', 'Americano', 'Kopi Susu', 'Es Kopsu Gula Aren', 'Es Kopsu Antheng'])
 
 test('360 kombinasi bujet, jumlah orang, dan selera memberi pilihan berbeda sesuai katalog', () => {

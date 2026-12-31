@@ -75,8 +75,14 @@ export function useLiveBoard(enabled = true) {
         if (controller === request) timer = window.setTimeout(read, 3000 * 2 ** failures)
       }
     }
+    function offline() {
+      stop()
+      setError(true)
+      setBoard(empty)
+    }
     refresh.current = read
     document.addEventListener('visibilitychange', read)
+    window.addEventListener('offline', offline)
     window.addEventListener('online', read)
     function restore(event: PageTransitionEvent) { if (event.persisted) void read() }
     window.addEventListener('pageshow', restore)
@@ -85,6 +91,7 @@ export function useLiveBoard(enabled = true) {
       stop()
       refresh.current = async () => {}
       document.removeEventListener('visibilitychange', read)
+      window.removeEventListener('offline', offline)
       window.removeEventListener('online', read)
       window.removeEventListener('pageshow', restore)
     }

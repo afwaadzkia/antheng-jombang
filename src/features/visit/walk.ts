@@ -1,3 +1,4 @@
+import { createCrowd, type Crowd } from '../scene/crowd.ts'
 import { deviceProfile, yieldToInput } from '../scene/profile.ts'
 import { prepareDetail } from '../scene/detail.ts'
 import { createViewport } from '../scene/resolution.ts'
@@ -18,6 +19,7 @@ import type { StopId } from '../tour/path.ts'
 import { floorY, move, nearestStation, spreadPins, stations } from './navigation.ts'
 
 export interface TourEngine {
+  setCrowd: (states: Crowd) => void
   go: (id: StopId) => void
   viewMap: (map: boolean) => void
   stick: (side: number, forward: number) => void
@@ -51,6 +53,7 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
   host.append(canvas)
 
   const scene = new Scene()
+  const visitors = createCrowd(scene, profile, redraw, abort.signal)
   const sky = new Color('#bbd5e4')
   const paper = new Color('#efe8da')
   const sun = new DirectionalLight('#fff4e6', 2.3)
@@ -275,6 +278,7 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
     sun.shadow.camera.updateProjectionMatrix()
     illuminateRoom(model)
     scene.add(model)
+    visitors.attach(model)
     if (profile !== 'desktop') {
       await yieldToInput(abort.signal)
       await renderer.compileAsync(scene, mapFirst ? map : eye)
@@ -289,6 +293,7 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
 
   return {
     go, viewMap, zoom,
+    setCrowd: visitors.update,
     stick(side, forward) { strafe = side; stride = forward; redraw() },
     dispose() {
       abort.abort()
@@ -296,6 +301,7 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
       cancelAnimationFrame(frame)
       observer.disconnect()
       orbit.removeEventListener('change', redraw)
+      visitors.dispose()
       horizon.dispose()
       orbit.dispose()
       sun.dispose()

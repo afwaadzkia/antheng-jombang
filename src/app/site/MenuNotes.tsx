@@ -1,8 +1,8 @@
-import { useRef, type Dispatch, type SetStateAction } from 'react'
+import { useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { IconArrowLeft, IconChevronRight, IconMinus, IconNotes, IconPlus } from '@tabler/icons-react'
 import { catalog } from '../../content/demo/katalog-menu.ts'
 import { rupiah } from '../../domain/format.ts'
-import { draftHash, maxPortions, splitCost, summarize, type Draft } from '../../domain/plan.ts'
+import { draftHash, individualCosts, maxPortions, setPayers, splitCost, summarize, type Draft } from '../../domain/plan.ts'
 import { Catalog } from '../../features/venue/Catalog.tsx'
 import { Copy, Share } from './Details.tsx'
 import { areas } from './areas.ts'
@@ -16,6 +16,8 @@ export default function MenuNotes({ draft, update, review, setReview, plan }: {
   review: boolean
   setReview: (review: boolean) => void
 }) {
+  const [assign, setAssign] = useState(!!draft.payers)
+  const amounts = individualCosts(draft)
   const body = useRef<HTMLDivElement>(null)
   const previous = useRef(0)
   const { notes, plan: { people, area, limit } } = draft
@@ -31,7 +33,8 @@ export default function MenuNotes({ draft, update, review, setReview, plan }: {
     ...(place ? ['Pilihan area · ' + place.name] : []),
     ...list.map(([item, n]) => n + ' × ' + item.name + ' (' + item.category + ') · ' + rupiah(n * item.price)),
     'Perkiraan total ' + rupiah(total),
-    ...(people > 1 ? ['Patungan ' + people + ' orang · ' + (shares.length > 1 ? exact : split)] : []),
+    ...(draft.payers ? amounts.map((amount, i) => 'Orang ' + (i+1) + ' · ' + rupiah(amount))
+      : people > 1 ? ['Patungan ' + people + ' orang · ' + (shares.length > 1 ? exact : split)] : []),
     'Harga bisa berubah. Catatan ini tidak dikirim ke kasir.',
   ].join('\n')
 
@@ -41,7 +44,8 @@ export default function MenuNotes({ draft, update, review, setReview, plan }: {
       const n = (next.get(item) ?? 0) + by
       if (n < 1) next.delete(item)
       else next.set(item, Math.min(n, maxPortions))
-      return { ...current, notes: next }
+      const changed = { ...current, notes: next }
+      return n < 1 ? setPayers(changed, item, 0) : changed
     })
   }
 
@@ -95,14 +99,43 @@ export default function MenuNotes({ draft, update, review, setReview, plan }: {
         <div className="notes-total"><span>Perkiraan total</span><strong aria-live="polite"><span className="price-change" key={total}>{rupiah(total)}</span></strong></div>
         <div className="notes-split">
           <label>Patungan
-            <select value={people} onChange={e => update({ ...draft, plan: { ...draft.plan, people: Number(e.target.value), pick: 0 } })}>
+            <select value={people} onChange={e => {
+              setAssign(false)
+              update({ notes, plan: { ...draft.plan, people: Number(e.target.value), pick: 0 } })
+            }}>
               {Array.from({ length: 20 }, (_, n) => <option key={n} value={n+1}>{n+1} orang</option>)}
             </select>
           </label>
-          {people > 1 && <span aria-live="polite">{shares.length > 1 ? 'Maks. ' : ''}{split}</span>}
+          {people > 1 && !draft.payers && <span aria-live="polite">{shares.length > 1 ? 'Maks. ' : ''}{split}</span>}
         </div>
-        {shares.length > 1 && <p className="note" aria-live="polite">Agar pas, {exact}.</p>}
-        {area && total > people * limit && <p className="note notes-over" role="status">Melebihi bujet {rupiah(total - people * limit)}.</p>}
+        {!draft.payers && shares.length > 1 && <p className="note" aria-live="polite">Agar pas, {exact}.</p>}
+        {area && <div className="receipt-budget" data-over={total > people * limit}>
+          <span role="status">{total === people * limit ? 'Pas sesuai bujet'
+            : (total > people * limit ? 'Melebihi bujet ' : 'Sisa bujet ') + rupiah(Math.abs(people * limit - total))}</span>
+          {total > people * limit && <button className="notes-back" onClick={() => plan(true)}>Cari opsi hemat <IconChevronRight /></button>}
+        </div>}
+        {people > 1 && <>
+          <div className="split-choice" role="group" aria-label="Cara patungan">
+            <button aria-pressed={!assign} onClick={() => { setAssign(false); update({ notes, plan: draft.plan }) }}>Bagi rata</button>
+            <button aria-pressed={assign} onClick={() => setAssign(true)}>Sesuai menu</button>
+          </div>
+          {assign && <div className="split-custom">
+            <p className="note">Pilih nomor teman yang ikut bayar tiap menu. Ubah jumlah orang untuk mengatur ulang.</p>
+            {list.map(([item, n]) => {
+              const mask = draft.payers?.get(item) ?? 0
+              return <div key={item.category + item.name} className="split-item" role="group" aria-label={'Pembayar ' + item.name}>
+                <strong>{n} × {item.name}</strong>
+                <div><button aria-pressed={!mask} onClick={() => update(setPayers(draft, item, 0))}>Semua</button>
+                  {amounts.map((_, i) => <button key={i} aria-pressed={!!(mask & (1 << i))}
+                    aria-label={'Orang ' + (i+1) + ' untuk ' + item.name}
+                    onClick={() => update(setPayers(draft, item, mask ^ (1 << i)))}>{i+1}</button>)}
+                </div>
+              </div>
+            })}
+            <dl aria-live="polite" className="parts">{amounts.map((amount, i) =>
+              <div key={i}><dt>Orang {i+1}</dt><dd>{rupiah(amount)}</dd></div>)}</dl>
+          </div>}
+        </>}
         <div className="inquiry"><div className="button-row">
           <Copy key={message} label="Salin catatan" value={message} />
           <Share key={link} link={link} text={'Patungan ' + people + ' orang di Antheng Jombang · ' + rupiah(total)} />

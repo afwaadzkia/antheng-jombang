@@ -10,12 +10,15 @@ Sebelum berangkat ngopi, pengunjung bisa menjelajahi lima area Warkop Antheng Jo
 
 Empat teman punya bujet Rp20.000 per orang. Dua ingin kopi, dua lainnya ingin minuman tanpa kopi. Dengan harga acuan di katalog, dua Es Kopsu Antheng, dua Es Dawet Antheng, dan dua porsi mendoan berjumlah Rp78.000. Masing-masing cukup menyiapkan **Rp19.500**.
 
-1. Pilih **Hitung bujet bareng** di beranda. Ubah jumlah orang, bujet, atau pilihan minuman. **Ganti menu** menampilkan kombinasi lain yang masih sesuai bujet.
+1. Pilih **Hitung patungan** di beranda. Ubah jumlah orang, bujet, atau pilihan minuman. **Ganti menu** menampilkan kombinasi lain yang masih sesuai bujet.
 2. Lihat kondisi area dan buka **Lihat 3D**. Saat kembali, pilihan menu tetap ada. Jika area pilihan penuh dan ada area yang longgar, ketuk nama alternatif untuk berpindah.
 3. Pilih **Atur patungan**, lalu tambahkan satu mendoan. Total berubah menjadi Rp90.000 atau Rp22.500 per orang. Pilih **Lanjut patungan** di beranda untuk melihat kembali catatan. **Cari saran** membuka alternatif tanpa mengganti catatan sampai kamu menyetujuinya.
-4. Gunakan **Bagikan** atau **Salin tautan**. Teman menerima salinan yang bisa mereka ubah sendiri. [Buka catatan setelah porsi diubah](https://antheng.formatra.id/#ngopi/v2/halaman/4/20000/campur/es-kopsu-es-kopsu-antheng~2.unjukan-es-dawet-antheng~2.cemilan-mendoan~3). Harga dihitung dari katalog. Laporan area dibaca ulang saat dibuka.
+4. Pilih **Bagi rata** atau **Sesuai menu**. Untuk mengatur pembayar tiap menu, gunakan nomor teman. **Semua** membagi satu menu ke seluruh kelompok. Mengubah jumlah orang mengatur ulang pembagian. Jika bujet terlampaui, gunakan **Cari opsi hemat**.
+5. Gunakan **Bagikan** atau **Salin tautan**. Teman menerima salinan yang bisa mereka ubah sendiri. [Buka catatan setelah porsi diubah](https://antheng.formatra.id/#ngopi/v2/halaman/4/20000/campur/es-kopsu-es-kopsu-antheng~2.unjukan-es-dawet-antheng~2.cemilan-mendoan~3). Harga dihitung dari katalog. Laporan area dibaca ulang saat dibuka.
 
-Catatan bertahan saat halaman dimuat ulang di tab yang sama jika penyimpanan sesi diizinkan. Tautan berisi area, jumlah orang, bujet, selera dan pilihan menu. Siapa pun yang menerima tautan bisa melihat pilihan itu. Tidak ada nama atau nomor telepon di dalamnya.
+[Coba pembagian sesuai menu](https://antheng.formatra.id/#ngopi/v3/indoor/4/20000/campur/es-kopsu-es-kopsu-antheng~2~3.unjukan-es-dawet-antheng~2~c.cemilan-mendoan~2). Orang pertama dan kedua membayar kopi, orang ketiga dan keempat membayar dawet. Mendoan dibagi bersama. Hasilnya Rp21.000, Rp21.000, Rp18.000 dan Rp18.000.
+
+Catatan bertahan saat halaman dimuat ulang di tab yang sama jika penyimpanan sesi diizinkan. Tautan berisi area, jumlah orang, bujet, selera, pilihan menu dan nomor pembayar bila dibagi sesuai menu. Siapa pun yang menerima tautan bisa melihat pilihan itu. Tidak ada nama atau nomor telepon di dalamnya.
 
 Saran menu dibuat dari harga acuan. Membuka atau membagikan rencana tidak memesan tempat, mengirim pesanan, atau melakukan pembayaran.
 
@@ -29,7 +32,11 @@ Ketuk ringkasan di bawah gelas atau buka [Kondisi tempat](https://antheng.format
 
 Bagikan [Teras depan](https://antheng.formatra.id/#kondisi/teras) atau [area beratap](https://antheng.formatra.id/#kondisi/beratap) lewat **Bagikan** atau **Salin tautan**. Penerima melihat laporan saat membuka tautan. Jika pilihan penuh dan ada area yang longgar, halaman menawarkan alternatif.
 
-Panel staf menunjukkan jumlah area yang sudah diperiksa dan waktu berakhirnya setiap laporan dalam WIB. Tekan **Cek** untuk menuju area yang belum diperiksa. Sesudah kelima area diperiksa, **Cek ulang** menuju laporan terlama. Pintasan ini hanya memindahkan fokus. Staf tetap harus memeriksa area dan memilih kondisinya sendiri.
+Saat area berstatus **Ramai** atau **Penuh**, denah dan penjelajahan 3D menampilkan ilustrasi pengunjung. Figur memberi gambaran suasana. Jumlah dan posisinya tidak mewakili jumlah tamu atau kursi yang dapat dipesan. Panorama foto 360° tidak berubah. Setelah laporan berakhir, figur di area tersebut hilang.
+
+Tanpa laporan, pilih **Meja panjang**, **Beratap** atau **Terbuka** untuk membandingkan area. [Simulasi suasana ramai](https://antheng.formatra.id/#jelajah/suasana/indoor) membuka tampilan terpisah berlabel simulasi. Simulasi tidak menulis laporan, mengubah data staf atau memesan tempat.
+
+Panel staf menunjukkan jumlah area yang sudah diperiksa dan waktu berakhirnya setiap laporan dalam WIB. Pengingat tampil menjelang dua menit terakhir. Tekan **Cek** untuk menuju area yang belum diperiksa. Sesudah kelima area diperiksa, **Cek ulang** menuju laporan terlama. Pintasan ini hanya memindahkan fokus. Staf tetap harus memeriksa area dan memilih kondisinya sendiri.
 
 Pembaruan muncul otomatis pada tab aktif, biasanya dalam beberapa detik. Setelah 10 menit tanpa pemeriksaan, laporan berakhir. Tombol muat ulang hanya membaca data server dan tidak memperpanjang laporan.
 

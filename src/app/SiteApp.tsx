@@ -18,7 +18,7 @@ import '../styles/base.css'
 import '../styles/site.css'
 import { Explorer } from '../features/visit/Explorer.tsx'
 import { stopIds } from '../features/tour/path.ts'
-import { draftHash, initialPlan, readDraft, readPlan, type Draft, type Notes } from '../domain/plan.ts'
+import { draftHash, initialPlan, readDraft, readPlan, type Draft } from '../domain/plan.ts'
 import Cover from './site/Cover.tsx'
 import { Lettering, SeatTitle, WordTitle } from './site/Lettering.tsx'
 import { Ink } from './site/Ink.tsx'
@@ -48,7 +48,7 @@ const sections = [
 type Panel =
   | { type: 'model'; group?: string }
   | { type: 'contact'; area?: string; menu?: string; count?: number }
-  | { type: 'plan'; invalid?: boolean; suggestion?: boolean; shared?: Notes }
+  | { type: 'plan'; invalid?: boolean; suggestion?: boolean; shared?: Draft }
   | { type: 'area'; area: Area; origin?: HTMLAnchorElement }
   | { type: 'credits' }
   | { type: 'conditions' }
@@ -271,7 +271,7 @@ function AreaDetails({ area, show, plan, count }: { area: Area; show: Show; plan
           {alternative && <button className="pill" onClick={() => show({ type: 'area', area: alternative })}>
             {alternative.name} longgar <IconArrowRight aria-hidden="true" />
           </button>}
-          <button className={alternative || blocked ? 'inline-action' : 'pill'} onClick={plan}>{count ? 'Lanjut patungan' : 'Hitung bujet'} <IconArrowUpRight aria-hidden="true" /></button>
+          <button className={alternative || blocked ? 'inline-action' : 'pill'} onClick={plan}>{count ? 'Lanjut patungan' : 'Hitung patungan'} <IconArrowUpRight aria-hidden="true" /></button>
           <a className="inline-action" href={'#jelajah/' + area.id}><IconBox /> Lihat dalam 3D</a>
           <button className="inline-action" onClick={() => show({ type: 'contact', area: blocked ? undefined : area.name, count })}>
             <IconMessageCircle aria-hidden="true" /> {blocked ? 'Tanya area lain' : 'Tanya tempat'}
@@ -301,7 +301,7 @@ function invitation(): { panel: Panel | null; plan: Draft['plan'] } {
   }
   if (!location.hash.startsWith('#ngopi/')) return { panel: null, plan: initialPlan }
   const shared = readDraft(location.hash, ids)
-  if (shared) return { panel: { type: 'plan', shared: shared.notes }, plan: shared.plan }
+  if (shared) return { panel: { type: 'plan', shared }, plan: shared.plan }
   const plan = readPlan(location.hash, ids)
   return { panel: { type: 'plan', suggestion: true, invalid: !plan }, plan: plan ?? initialPlan }
 }
@@ -312,7 +312,7 @@ export default function SiteApp() {
   const [start] = useState(invitation)
   const [plan, changePlan] = useState(start.plan)
   const [panel, show] = useState<Panel | null>(start.panel)
-  const returnToPlan = useRef<Panel | null>(null)
+  const previousPanel = useRef<Panel | null>(null)
   const returnToAlbum = useRef<{ route: string; y: number; link: HTMLAnchorElement } | null>(null)
   const hasNotes = draft.notes.size > 0
   const reviewing = hasNotes && panel?.type === 'plan' && !panel.shared && !panel.suggestion
@@ -330,16 +330,17 @@ export default function SiteApp() {
   const [route, setRoute] = useState(hash)
   const root = useSectionReveal()
   const exploring = route.startsWith('jelajah/')
-  const destination = route.slice('jelajah/'.length)
+  const preview = route.startsWith('jelajah/suasana/')
+  const destination = route.slice(preview ? 'jelajah/suasana/'.length : 'jelajah/'.length)
   useEffect(() => {
     const sync = () => {
-      if (returnToPlan.current && !hash().startsWith('jelajah/')) show(returnToPlan.current)
+      if (previousPanel.current && !hash().startsWith('jelajah/')) show(previousPanel.current)
       else {
         const next = invitation()
         if (next.panel) changePlan(next.plan)
         show(next.panel)
       }
-      returnToPlan.current = null
+      previousPanel.current = null
       setRoute(hash())
     }
     window.addEventListener('hashchange', sync)
@@ -373,7 +374,7 @@ export default function SiteApp() {
     history.replaceState(null, '', '#beranda')
     setRoute('beranda')
   }
-  const title = panel?.type === 'plan' ? 'Ngopi bareng' : panel?.type === 'conditions' ? 'Kondisi tempat' : panel?.type === 'area' ? panel.area.name : panel?.type === 'catalog' ? (panel.review ? 'Hitung patungan' : 'Semua menu')
+  const title = panel?.type === 'plan' ? 'Patungan' : panel?.type === 'conditions' ? 'Kondisi tempat' : panel?.type === 'area' ? panel.area.name : panel?.type === 'catalog' ? (panel.review ? 'Hitung patungan' : 'Semua menu')
     : panel?.type === 'credits' ? 'Kredit gambar dan 3D' : panel?.type === 'contact' && panel.menu ? 'Tanya menu' : 'Tanya tempat'
   return (
     <div ref={root} className={ribbon ? 'has-ribbon' : undefined} onClick={e => {
@@ -392,8 +393,8 @@ export default function SiteApp() {
         return
       }
       e.preventDefault()
-      returnToPlan.current = panel?.type === 'plan' ? panel : null
-      if (returnToPlan.current) editPlan({ ...activePlan, area: a.hash.slice('#jelajah/'.length) })
+      previousPanel.current = panel?.type === 'plan' || panel?.type === 'conditions' || panel?.type === 'area' ? panel : null
+      if (panel?.type === 'plan') editPlan({ ...activePlan, area: a.hash.slice('#jelajah/'.length) })
       history.pushState({ anthengWalk: true }, '', a.hash)
       show(null)
       setRoute(hash())
@@ -401,7 +402,7 @@ export default function SiteApp() {
       <a href="#konten" className="skip">Ke konten utama</a>
       <Header show={show} />
       <main id="konten">
-        <Roastery exploring={exploring} plan={() => show({ type: 'plan' })} resume={hasNotes} conditions={() => show({ type: 'conditions' })} />
+        <Roastery exploring={exploring} plan={() => show({ type: 'plan' })} draft={hasNotes ? draft : undefined} planValue={activePlan} conditions={() => show({ type: 'conditions' })} />
         <div id="tur">
           <Journey exploring={exploring} expanded={panel?.type === 'model'} initial={panel?.type === 'model' ? panel.group : undefined}
             expand={group => show({ type: 'model', group })} close={() => show(null)}
@@ -415,7 +416,7 @@ export default function SiteApp() {
       </main>
       <Footer show={show} />
       {exploring && <Explorer key={route} initial={stopIds.find(id => id === destination) ?? 'pintu'}
-        mapFirst={destination === 'denah'} onExit={exitWalk} />}
+        preview={preview} mapFirst={destination === 'denah'} onExit={exitWalk} />}
       {panel && panel.type !== 'model' && <Dialog key={panel.type === 'area' ? panel.area.id : panel.type}
         origin={panel.type === 'area' ? panel.origin : undefined} type={panel.type} title={title} close={() => {
         if (history.state?.anthengPhoto && returnToAlbum.current) return history.back()
@@ -425,7 +426,7 @@ export default function SiteApp() {
         <Suspense fallback={<p className="sheet-content" role="status">Sebentar…</p>}>
           {panel.type === 'plan' &&
             <PlanSheet plan={activePlan} change={editPlan} invalid={!!panel.invalid && plan === initialPlan}
-              notes={reviewing ? draft.notes : panel.shared} saved={hasNotes ? draft : undefined} reviewing={reviewing}
+              items={reviewing ? draft : panel.shared} saved={hasNotes ? draft : undefined} reviewing={reviewing}
               toggle={() => {
                 if (reviewing) changePlan(draft.plan)
                 clearInvite()

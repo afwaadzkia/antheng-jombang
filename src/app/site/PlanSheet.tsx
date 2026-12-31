@@ -3,8 +3,8 @@ import {
   IconArrowRight, IconArrowsShuffle, IconBox, IconChevronLeft, IconChevronRight, IconMinus, IconPlus,
 } from '@tabler/icons-react'
 import {
-  draftHash, limits, planHash, preferences, suggestedArea, suggestions, summarize,
-  type Draft, type Notes, type Plan,
+  draftHash, individualCosts, limits, planHash, preferences, suggestedArea, suggestions, summarize,
+  type Draft, type Plan,
 } from '../../domain/plan.ts'
 import { rupiah } from '../../domain/format.ts'
 import { areas } from './areas.ts'
@@ -18,14 +18,16 @@ type Props = {
   change: (next: Plan) => void
   edit: (draft: Draft) => void
   saved?: Draft
-  notes?: Notes
+  items?: Draft
   reviewing: boolean
   toggle: () => void
   ask: (area: string) => void
   invalid: boolean
 }
 
-export default function PlanSheet({ plan, change, edit, saved, notes, reviewing, toggle, ask, invalid }: Props) {
+export default function PlanSheet({ plan, change, edit, saved, items, reviewing, toggle, ask, invalid }: Props) {
+  const notes = items?.notes
+  const amounts = items?.payers ? individualCosts(items) : undefined
   const [replace, setReplace] = useState('')
   const { reports, error } = useBoard()
   const state = (id: string) => reports[id]?.status ?? 'unknown'
@@ -38,10 +40,10 @@ export default function PlanSheet({ plan, change, edit, saved, notes, reviewing,
   const options = notes ? [] : suggestions(plan)
   const choice = notes ? summarize(notes, people) : options[plan.pick]!
   const current = { ...plan, area: area.id }
-  const link = new URL(notes ? draftHash({ plan: current, notes }) : planHash(current), location.href).href
+  const link = new URL(notes ? draftHash({ ...items, plan: current, notes }) : planHash(current), location.href).href
   const text = 'Ngopi di Antheng Jombang, ' + area.name.toLowerCase() + ' · ' + people + ' orang. Perkiraan total ' + rupiah(choice.total) + '. Cek rincian dan kondisi area di sini.'
   const overwrite = saved && !reviewing
-  const editing = () => edit({ plan: current, notes: notes ?? new Map(choice.lines) })
+  const editing = () => edit({ ...items, plan: current, notes: notes ?? new Map(choice.lines) })
   const over = choice.total - people * limit
   const selectArea = (step: number) => change({ ...plan, area: areas[(index + step + areas.length) % areas.length]!.id })
   // Setelah mulai menyusun menu, perubahan laporan tidak boleh memindahkan pilihan pengunjung.
@@ -108,10 +110,17 @@ export default function PlanSheet({ plan, change, edit, saved, notes, reviewing,
       <div aria-live="polite" aria-atomic="true">
         <ul className="plan-lines">
           {choice.lines.map(([item, n]) => <li key={item.category + '-' + item.name}>
-            <span>{n} × {item.name}</span><span>{rupiah(n * item.price)}</span>
+            <span>{n} × {item.name}
+              {amounts && <small className="plan-payers">{items?.payers?.has(item)
+                ? 'Orang ' + amounts.flatMap((_, i) => items.payers!.get(item)! & (1 << i) ? [i+1] : []).join(', ')
+                : 'Bersama'}</small>}
+            </span><span>{rupiah(n * item.price)}</span>
           </li>)}
         </ul>
       </div>
+      {amounts && <ul className="plan-lines per-person" aria-label="Bagian tiap orang">
+        {amounts.map((amount, i) => <li key={i}><span>Orang {i+1}</span><b>{rupiah(amount)}</b></li>)}
+      </ul>}
       {notes && <p className="plan-balance" data-over={over > 0}>
         {over > 0 ? 'Melebihi bujet ' + rupiah(over) : over === 0 ? 'Pas sesuai bujet' : 'Sisa bujet ' + rupiah(-over)}
       </p>}
@@ -119,7 +128,8 @@ export default function PlanSheet({ plan, change, edit, saved, notes, reviewing,
     </div>
     <div className="plan-bottom">
       <div className="plan-total" aria-live="polite" aria-atomic="true">
-        <span>{choice.total % people > 0 && 'Maks. '}<b key={choice.each} className="price-change">{rupiah(choice.each)}</b> / orang</span>
+        {amounts ? <span><b>Sesuai menu</b> · {people} orang</span> :
+          <span>{choice.total % people > 0 && 'Maks. '}<b key={choice.each} className="price-change">{rupiah(choice.each)}</b> / orang</span>}
         <span>Total {rupiah(choice.total)}</span>
       </div>
       {overwrite && replace === link ? <>
@@ -131,7 +141,7 @@ export default function PlanSheet({ plan, change, edit, saved, notes, reviewing,
       </> : <div className="plan-actions">
         <Share key={link} link={link} text={text} />
         <button className="pill" onClick={() => overwrite ? setReplace(link) : editing()}>
-          {overwrite ? 'Pakai pilihan ini' : reviewing ? 'Ubah porsi' : 'Atur patungan'} <IconArrowRight aria-hidden="true" />
+          {overwrite ? 'Pakai pilihan ini' : reviewing ? 'Ubah patungan' : 'Atur patungan'} <IconArrowRight aria-hidden="true" />
         </button>
       </div>}
     </div>

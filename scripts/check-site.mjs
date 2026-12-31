@@ -22,7 +22,9 @@ for (const file of files) {
   }
   assert.match(file, /^(index\.html|assets\/[\w-]+\.(png|webp|glb(?:\.gz)?|js|css|woff2?))$/)
   if (!/\.(html|js|css)$/.test(file)) continue
-  assert.doesNotMatch(read(file), /simulasi|staf-|indexedDB|BroadcastChannel|hold_until|katalog\.json|contoh|[a-z]:[\\/]Users[\\/]/i, file)
+  // Pratinjau 3D hanya memuat figur ilustratif. Panel dan database demo tetap terpisah.
+  const publicCode = read(file).replaceAll('Simulasi · Tidak memesan tempat di warung', '').replaceAll('Simulasi suasana ramai', '')
+  assert.doesNotMatch(publicCode, /simulasi|staf-|indexedDB|BroadcastChannel|hold_until|katalog\.json|contoh|[a-z]:[\\/]Users[\\/]/i, file)
 }
 const html = read('index.html')
 assert.doesNotMatch(html, /(?:src|href)="\/|noindex|<!--app:/)

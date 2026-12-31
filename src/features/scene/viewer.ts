@@ -1,3 +1,4 @@
+import { createCrowd, type Crowd } from './crowd.ts'
 import { deviceProfile, yieldToInput } from './profile.ts'
 import { download } from './model-data.ts'
 import { createBag, materialsOf, meshesOf } from './resources.ts'
@@ -95,6 +96,7 @@ export interface ViewerOptions {
 }
 
 export interface Viewer {
+  setCrowd(states: Crowd): void
   ready: Promise<ViewerReady>
   select(areaId: string | null): void
   setRoofOpen(open: boolean): void
@@ -148,6 +150,7 @@ export function createViewer(options: ViewerOptions): Viewer {
     const nothing = () => {}
     return {
       ready: failure,
+      setCrowd: nothing,
       select: nothing,
       setRoofOpen: nothing,
       reset: nothing,
@@ -175,6 +178,7 @@ export function createViewer(options: ViewerOptions): Viewer {
   host.append(canvas)
 
   const scene = new Scene()
+  const visitors = createCrowd(scene, profile, requestDetails, abort.signal)
   const horizon = options.horizonUrl ? createHorizon(scene, options.horizonUrl, requestDetails) : null
   const panoramaView = options.panoramas && createPanorama(invalidate)
   const backdrop = CONCRETE.clone()
@@ -705,6 +709,7 @@ export function createViewer(options: ViewerOptions): Viewer {
     root = gltf.scene
     illuminateRoom(root)
     scene.add(root)
+    visitors.attach(root)
     bounds.setFromObject(root)
     const center = bounds.getCenter(new Vector3())
     const radius = bounds.getSize(new Vector3()).length() / 2
@@ -750,6 +755,7 @@ export function createViewer(options: ViewerOptions): Viewer {
 
   return {
     ready,
+    setCrowd: visitors.update,
     areaAt,
     holdDetails(hold) {
       if (holding === hold || disposed) return
@@ -827,6 +833,7 @@ export function createViewer(options: ViewerOptions): Viewer {
       resize.disconnect()
       events.abort()
       controls.removeEventListener('change', onCameraChange)
+      visitors.dispose()
       horizon?.dispose()
       panoramaView?.dispose()
       controls.dispose()

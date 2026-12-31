@@ -59,6 +59,7 @@
 .walk__tools { flex-direction: column; top: 39%; transform: translateY(-50%); right: var(--edge); z-index: 2; }
 .walk__bottom { inset: auto var(--edge) max(22px, env(safe-area-inset-bottom)); flex-direction: column; gap: 22px; }
 .walk__row, .walk__nav { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.visitors-note { display:block; font-size:.76rem; margin-top:6px; }
 .walk__caption { text-shadow: 0 2px 10px #080503bf; }
 .walk__caption h2 { font-size: clamp(2.125rem, 3.35vw, 3.5rem); margin: 4px 0 7px; }
 .walk__caption > p:last-child { font-size: .97rem; font-weight: 500; }

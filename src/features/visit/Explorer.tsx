@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
-import { Band, Status } from '../../app/site/ConditionsPanel.tsx'
+import { crowdFrom, type Crowd } from '../scene/crowd.ts'
+import { Band, Status, useBoard } from '../../app/site/ConditionsPanel.tsx'
 import { stops as originals } from '../tour/stops.ts'
 import pintuThumb from '../../assets/site/ringan/pintu-mini.webp'
 import masukThumb from '../../assets/site/ringan/masuk-mini.webp'
@@ -24,11 +25,12 @@ const stops = originals.map(item => {
 
 interface Props {
   initial: StopId
+  preview: boolean
   mapFirst: boolean
   onExit: () => void
 }
 
-export function Explorer({ initial, mapFirst, onExit }: Props) {
+export function Explorer({ initial, mapFirst, preview, onExit }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const canvas = useRef<HTMLDivElement>(null)
   const engine = useRef<TourEngine | null>(null)
@@ -44,6 +46,13 @@ export function Explorer({ initial, mapFirst, onExit }: Props) {
   const index = stops.findIndex((stop) => stop.id === current)
   const selected = stops[index]!
   const ready = stage === 'ready'
+  const { reports } = useBoard()
+  const busy = Object.values(crowdFrom(reports)).length > 0
+  useEffect(() => {
+    if (!ready) return
+    const states: Crowd = preview ? Object.fromEntries(areas.map(a => [a.id, 'limited' as const])) : crowdFrom(reports)
+    engine.current?.setCrowd(states)
+  }, [reports, ready, preview])
 
   useLayoutEffect(() => {
     const modal = dialog.current!
@@ -187,10 +196,11 @@ export function Explorer({ initial, mapFirst, onExit }: Props) {
       {stage !== 'loading' && <div className="walk__bottom">
         <div className="walk__row">
           <div className="walk__caption">
-            <Band />
+            {preview ? <span className="status-ribbon">Simulasi · Tidak memesan tempat di warung</span> : <Band />}
             {!ready && <p>Ilustrasi area</p>}
             <h2 aria-live="polite">{map ? 'Mau ke mana?' : selected.title}</h2>
-            {!map && <Status id={selected.id} time />}
+            {!map && !preview && <Status id={selected.id} time />}
+            {ready && (busy || preview) && <small className="visitors-note">Figur pengunjung hanya ilustrasi.</small>}
             {ready && <p>{map ? 'Pilih nomor di denah untuk pindah area.' : 'Geser untuk menoleh. Tarik tuas untuk berjalan.'}</p>}
           </div>
           {ready && !map && <Joystick onMove={(x,y) => engine.current?.stick(x,y)} />}

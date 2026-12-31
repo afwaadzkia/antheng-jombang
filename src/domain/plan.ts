@@ -9,7 +9,37 @@ export const initialPlan: Plan = { area: '', people: 4, limit: 20000, taste: 'ca
 type Item = typeof catalog[number]
 export type Suggestion = { lines: [Item, number][]; total: number; each: number }
 export type Notes = ReadonlyMap<Item, number>
-export type Draft = { plan: Plan; notes: Notes }
+// Setiap bit mewakili satu orang (maksimal 20). Menu tanpa pilihan dibagi bersama.
+export type Payers = ReadonlyMap<Item, number>
+export type Draft = { plan: Plan; notes: Notes; payers?: Payers }
+
+export function setPayers(draft: Draft, item: Item, mask: number): Draft {
+  const payers = new Map(draft.payers)
+  const everyone = (1 << draft.plan.people) - 1
+  if (mask > 0 && mask < everyone && draft.notes.has(item)) payers.set(item, mask)
+  else payers.delete(item)
+  if (payers.size) return { ...draft, payers }
+  return { plan: draft.plan, notes: draft.notes }
+}
+
+export function individualCosts({ notes, plan, payers }: Draft) {
+  const amounts = Array<number>(plan.people).fill(0)
+  // Geser penerima sisa rupiah agar pembulatan tidak selalu dibayar orang pertama.
+  let offset = 0
+  for (const [item, n] of notes) {
+    const mask = payers?.get(item)
+    const group = amounts.map((_, i) => i).filter(i => !mask || (mask & (1 << i)))
+    const subtotal = item.price * n
+    const base = Math.floor(subtotal / group.length)
+    const extra = subtotal % group.length
+    for (let i = 0; i < group.length; i++) {
+      const id = group[(i + offset) % group.length]!
+      amounts[id] = amounts[id]! + base + Number(i < extra)
+    }
+    offset = (offset + extra) % plan.people
+  }
+  return amounts
+}
 export const maxPortions = 999
 
 export function summarize(notes: Notes, people: number): Suggestion {
@@ -81,27 +111,37 @@ export function readPlan(fragment: string, areaIds: string[]): Plan | null {
 const itemKey = (item: Item) => (item.category + '-' + item.name).toLowerCase().replace(/[^a-z0-9]+/g, '-')
 const byKey = new Map(catalog.map(item => [itemKey(item), item]))
 
-export function draftHash({ plan, notes }: Draft) {
-  const lines = Array.from(notes, ([item, n]) => itemKey(item) + '~' + n)
-  return ['#ngopi', 'v2', plan.area || '-', plan.people, plan.limit, plan.taste, lines.join('.')].join('/')
+export function draftHash({ plan, notes, payers }: Draft) {
+  const lines = Array.from(notes, ([item, n]) => {
+    const mask = payers?.get(item)
+    return itemKey(item) + '~' + n + (mask ? '~' + mask.toString(36) : '')
+  })
+  return ['#ngopi', payers?.size ? 'v3' : 'v2', plan.area || '-', plan.people, plan.limit, plan.taste, lines.join('.')].join('/')
 }
 
 export function readDraft(fragment: string, areaIds: string[]): Draft | null {
-  if (!fragment.startsWith('#ngopi/v2/') || fragment.length > 4096) return null
+  if (!/^#ngopi\/v[23]\//.test(fragment) || fragment.length > 4096) return null
   const [, , area, count, budget, type, list] = fragment.split('/')
   if (!list || !area || (area !== '-' && !areaIds.includes(area))) return null
   const taste = preferences.find(value => value === type)
   const people = Number(count), limit = Number(budget)
   if (!taste || !Number.isInteger(people) || people < 1 || people > 20 || !limits.includes(limit)) return null
   const notes = new Map<Item, number>()
+  const payers = new Map<Item, number>()
   for (const line of list.split('.')) {
-    const [key, quantity] = line.split('~')
+    const [key, quantity, group] = line.split('~')
     const item = byKey.get(key ?? '')
     const n = Number(quantity)
     if (!item || notes.has(item) || !Number.isInteger(n) || n < 1 || n > maxPortions) return null
+    if (group) {
+      const mask = Number.parseInt(group, 36)
+      if (!Number.isSafeInteger(mask) || mask < 1 || mask >= (1 << people) - 1) return null
+      payers.set(item, mask)
+    }
     notes.set(item, n)
   }
-  const draft = { plan: { area: area === '-' ? '' : area, people, limit, taste, pick: 0 }, notes }
+  const draft = { plan: { area: area === '-' ? '' : area, people, limit, taste, pick: 0 }, notes,
+    ...(payers.size ? { payers } : {}) }
   return draftHash(draft) === fragment ? draft : null
 }
 

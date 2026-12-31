@@ -95,6 +95,8 @@
 .plan-tastes [aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: var(--cream); }
 .plan-heading h3 { font: 400 1.38rem/1.2 var(--serif); letter-spacing: -.02em; }
 .plan-heading button { font-size: .875rem; }
+.plan-payers { display:block; font-size:.8rem; font-weight:400; color:var(--muted); }
+.plan-lines.per-person { margin-block:12px; padding-top:8px; border-top:1px dashed var(--line); }
 .plan-lines { list-style: none; margin: 1px 0 8px; padding: 0; }
 .plan-lines li { font-size: .925rem; padding-block: 3px; }
 .plan-lines li span:last-child { white-space: nowrap; }

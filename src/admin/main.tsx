@@ -4,7 +4,7 @@ import {
   IconArrowUpRight, IconCheck, IconEye, IconEyeOff, IconLogout, IconKey, IconX,
 } from '@tabler/icons-react'
 import { areas } from '../app/site/areas.ts'
-import { expiryTime, nextCheck, words } from '../app/site/conditions.ts'
+import { expiryTime, nextCheck, validSeconds, words } from '../app/site/conditions.ts'
 import { useLiveBoard } from '../app/site/use-live-board.ts'
 import type { EffectiveStatus } from '../domain/types.ts'
 import logo from '../assets/site/ringan/logo.png'
@@ -58,6 +58,16 @@ function Password({ label, name, fresh = false }: { label: string; name: string;
       </button>
     </div>
   </div>
+}
+
+function Deadline({ checkedAt, now, received }: { checkedAt: string; now: number; received: number }) {
+  const [tick, setTick] = useState(() => performance.now())
+  useEffect(() => {
+    const timer = window.setInterval(() => setTick(performance.now()), 15000)
+    return () => clearInterval(timer)
+  }, [])
+  const seconds = Date.parse(checkedAt) / 1000 + validSeconds - now - Math.max(0, tick - received) / 1000
+  return seconds <= 120 ? <strong role="status" style={{ color: '#9a3b12' }}> · Cek lagi, sisa {Math.max(1, Math.ceil(seconds / 60))} menit</strong> : null
 }
 
 function Admin() {
@@ -181,7 +191,8 @@ function Admin() {
               <div>
                 <h2>{name}</h2>
                 <small>{loading ? live.error ? 'Koneksi terputus' : 'Memuat…' :
-                  report ? 'Berlaku hingga ' + expiryTime(report) : 'Belum dicek'}</small>
+                  report ? 'Berlaku hingga ' + expiryTime(report) : 'Belum dicek'}
+                  {report?.checkedAt && <Deadline checkedAt={report.checkedAt} now={live.board.now} received={live.board.received} />}</small>
               </div>
               {report && <button className="clear" disabled={busy} aria-label={'Batalkan laporan ' + name}
                 onClick={() => update(id, name, 'unknown')}><IconX /></button>}
