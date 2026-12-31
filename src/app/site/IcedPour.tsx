@@ -1,102 +1,94 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { deviceProfile } from '../../features/scene/profile.ts'
 import lightFilm from '../../assets/site/ringan/tuang-hemat.mp4'
 import film from '../../assets/site/ringan/tuang-es.mp4'
+import firstFrame from '../../assets/site/ringan/gelas-awal.webp'
+import still from '../../assets/site/ringan/gelas-besar.webp'
+import smallStill from '../../assets/site/ringan/gelas.webp'
 
-// Satu rekaman model 3D asli. Separuh kanan menyimpan alpha agar latar tetap transparan di iOS.
-export default function IcedPour({ revealStill }: { revealStill: () => void }) {
-  const ref = useRef<HTMLCanvasElement>(null)
+const reduced = '(prefers-reduced-motion: reduce)'
+
+// Video dan gambar akhir berasal dari kamera yang sama. Peramban mendekode
+// langsung ke layar tanpa menyalin piksel dari video ke kanvas setiap bingkai.
+export default function IcedPour() {
   const video = useRef<HTMLVideoElement>(null)
+  const [waiting, setWaiting] = useState(() => !document.hidden && !matchMedia(reduced).matches)
+  const [poster] = useState(() => matchMedia('(max-width: 800px)').matches ? smallStill : still)
+
   useEffect(() => {
-    const canvas = ref.current
     const clip = video.current
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (!clip || !canvas?.parentElement || motion.matches || document.hidden) return revealStill()
-    const ctx = canvas.getContext('2d', { willReadFrequently: true })
-    if (!ctx) return revealStill()
-    clip.muted = true
+    const motion = matchMedia(reduced)
+    if (!clip?.parentElement || motion.matches || document.hidden) {
+      setWaiting(false)
+      return
+    }
     let stopped = false
-    let frame = 0
-    let last = -1
+    let start = 0
     let timeout = 0
-    let opening = 0
-    const stop = (leaving = false) => {
+    const events = new AbortController()
+    const options = { signal: events.signal }
+    const stop = () => {
       if (stopped) return
       stopped = true
-      cancelAnimationFrame(frame)
-      window.clearTimeout(timeout)
-      window.clearTimeout(opening)
-      seen.disconnect()
-      motion.removeEventListener('change', finish)
-      document.removeEventListener('visibilitychange', finish)
-      document.removeEventListener('click', onAction, true)
-      if (!leaving) revealStill()
-      canvas.hidden = true
-      canvas.width = scratch.width = 0
-      clip.onended = clip.onerror = null
+      events.abort()
+      cancelAnimationFrame(start)
+      clearTimeout(timeout)
+      observer.disconnect()
+      delete clip.dataset.playing
       clip.pause()
       clip.removeAttribute('src')
       clip.load()
     }
-    const finish = () => stop()
-    const onAction = (event: MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest('a,button')) finish()
-    }
-    const compact = deviceProfile() === 'compact'
-    const w = canvas.width = Math.min(compact ? 350 : 560, Math.round(canvas.parentElement.clientWidth * Math.min(2, devicePixelRatio)))
-    const h = canvas.height = Math.round(w * 816 / 560)
-    if (!w) return revealStill()
-    const scratch = document.createElement('canvas')
-    scratch.width = w * 2
-    scratch.height = h
-    const buffer = scratch.getContext('2d', { willReadFrequently: true })
-    if (!buffer) return revealStill()
-    const paint = () => {
+    const finish = () => {
       if (stopped) return
-      if (clip.ended || clip.error) return stop()
-      if (clip.readyState >= 2 && last !== clip.currentTime) {
-        last = clip.currentTime
-        buffer.drawImage(clip, 0, 0, w * 2, h)
-        // Satu pembacaan per bingkai. Kanvas tujuan memotong separuh kanan (masker).
-        const packed = buffer.getImageData(0, 0, w * 2, h)
-        const pixels = packed.data
-        const stride = 4 * w
-        for (let row = 0; row < pixels.length; row += 2 * stride) {
-          for (let i = row; i < row + stride; i += 4) {
-            const a = pixels[i + stride]!
-            pixels[i + 3] = a < 7 ? 0 : a > 248 ? 255 : a
-          }
-        }
-        ctx.putImageData(packed, 0, 0, 0, 0, w, h)
-        if (canvas.hidden) {
-          canvas.hidden = false
-          // Muat gambar akhir saat video sedang diputar.
-          revealStill()
-        }
-      }
-      if (typeof clip.requestVideoFrameCallback === 'function') clip.requestVideoFrameCallback(paint)
-      else frame = requestAnimationFrame(paint)
+      setWaiting(false)
+      stop()
     }
-    const seen = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) stop()
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) finish()
     })
-    seen.observe(canvas.parentElement)
-    clip.onended = clip.onerror = finish
-    motion.addEventListener('change', finish)
-    document.addEventListener('visibilitychange', finish)
-    document.addEventListener('click', onAction, true)
-    clip.preload = 'auto'
-    clip.src = compact ? lightFilm : film
+    observer.observe(clip.parentElement)
+    motion.addEventListener('change', finish, options)
+    document.addEventListener('visibilitychange', finish, options)
+    document.addEventListener('click', event => {
+      if (event.target instanceof Element && event.target.closest('a,button')) finish()
+    }, { ...options, capture: true })
+    clip.addEventListener('ended', finish, options)
+    clip.addEventListener('error', finish, options)
+    clip.addEventListener('loadeddata', () => {
+      clip.dataset.playing = 'true'
+      // Gambar akhir dimuat di balik klip sebelum dekoder dilepas.
+      setWaiting(false)
+    }, { ...options, once: true })
     const mark = performance.getEntriesByName('antheng-open')[0]
-    const wait = mark ? Math.max(0, mark.startTime + 560 - performance.now()) : 0
-    opening = window.setTimeout(() => {
-      if (!stopped) void clip.play().then(paint).catch(finish)
-    }, wait)
-    timeout = window.setTimeout(finish, 8500)
-    return () => stop(true)
-  }, [revealStill])
-  return <>
+    const earliest = (mark?.startTime ?? 0) + 320
+    const link = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection
+    const limited = deviceProfile() === 'compact' || /2g|3g/.test(link?.effectiveType ?? '')
+    // Siapkan bingkai pertama saat tata letak dan font sedang dirender. Tunggu
+    // empat bingkai stabil, dengan tambahan waktu tunggu maksimal 800 ms.
+    start = requestAnimationFrame(() => {
+      clip.muted = true
+      clip.preload = 'auto'
+      clip.src = limited ? lightFilm : film
+      let previous = 0, stable = 0
+      const play = (now: number) => {
+        stable = now - previous <= 65 ? stable + 1 : 0
+        previous = now
+        if (now < earliest || (stable < 4 && now < earliest + 800)) {
+          start = requestAnimationFrame(play)
+          return
+        }
+        void clip.play().catch(finish)
+      }
+      start = requestAnimationFrame(play)
+    })
+    timeout = window.setTimeout(finish, 7500)
+    return stop
+  }, [])
+
+  return <div className="iced-pour">
+    <img src={waiting ? firstFrame : poster} width="700" height="1020"
+      fetchPriority={waiting ? 'high' : 'auto'} decoding="async" alt="Es kopi susu Antheng" />
     <video ref={video} muted playsInline disablePictureInPicture tabIndex={-1} aria-hidden="true" />
-    <canvas className="iced-pour" ref={ref} hidden aria-hidden="true" />
-  </>
+  </div>
 }

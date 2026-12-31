@@ -17,7 +17,10 @@ for (const file of files) {
     continue
   }
   if (/^assets\/tuang-(?:es|hemat)-[\w-]{8}\.mp4$/.test(file)) {
-    assert.ok(statSync(join(dir, file)).size <= (file.includes("tuang-hemat-") ? 240_000 : 450_000))
+    const clip = readFileSync(join(dir, file))
+    assert.ok(clip.length <= (file.includes('tuang-hemat-') ? 220_000 : 450_000), file)
+    const header = clip.indexOf('moov')
+    assert.ok(header > 0 && header < clip.indexOf('mdat'), 'MP4 harus dapat diputar lebih awal')
     continue
   }
   assert.match(file, /^(index\.html|assets\/[\w-]+\.(png|webp|glb(?:\.gz)?|js|css|woff2?))$/)
@@ -26,6 +29,7 @@ for (const file of files) {
   const publicCode = read(file).replaceAll('Simulasi · Tidak memesan tempat di warung', '').replaceAll('Simulasi suasana ramai', '')
   assert.doesNotMatch(publicCode, /simulasi|staf-|indexedDB|BroadcastChannel|hold_until|katalog\.json|contoh|[a-z]:[\\/]Users[\\/]/i, file)
 }
+assert.equal(files.filter(file => file.endsWith('.mp4')).length, 2, 'Kedua versi tuangan harus tersedia')
 const html = read('index.html')
 assert.doesNotMatch(html, /(?:src|href)="\/|noindex|<!--app:/)
 const entry = html.match(/src="\.\/(assets\/[^"]+\.js)"/)?.[1]

@@ -1,30 +1,29 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { IconBox, IconArrowUpRight, IconRotate3d } from '@tabler/icons-react'
 import IcedPour from './IcedPour.tsx'
 import { Ink } from './Ink.tsx'
 import { Summary } from './ConditionsPanel.tsx'
-import firstFrame from '../../assets/site/ringan/gelas-awal.webp'
-import still from '../../assets/site/ringan/gelas-besar.webp'
-import smallStill from '../../assets/site/ringan/gelas.webp'
 import latte from '../../assets/site/ringan/kopi.webp'
 import smallLatte from '../../assets/site/ringan/kopi-kecil.webp'
 import { suggestions, summarize, type Draft, type Plan } from '../../domain/plan.ts'
 import { rupiah } from '../../domain/format.ts'
 import { useNear } from './use-near.ts'
 
-function CoffeeCup({ preview, autoplay }: { preview: boolean; autoplay: boolean }) {
+function CoffeeCup({ preview }: { preview: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const [state, setState] = useState<'idle' | 'ready' | 'failed'>('idle')
   const [requested, setRequested] = useState(false)
-  const [waiting, setWaiting] = useState(() => !autoplay && matchMedia('(prefers-reduced-motion: no-preference)').matches)
-  const revealStill = useCallback(() => setWaiting(false), [])
   const ready = state === 'ready'
-  const load = (autoplay && preview) || requested
 
   useEffect(() => {
-    if (!load || !canvas.current) return
+    if (!requested || !canvas.current) return
     const surface = canvas.current
+    const replay = () => {
+      setRequested(false)
+      setState('idle')
+      if (document.activeElement === surface) requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }))
+    }
     const lost = () => setState('failed')
     surface.addEventListener('webglcontextlost', lost)
     let gone = false
@@ -41,18 +40,14 @@ function CoffeeCup({ preview, autoplay }: { preview: boolean; autoplay: boolean 
       dispose = studio.startStudio(surface, drink, () => {
         setState('ready')
         if (document.activeElement === trigger.current) surface.focus({ preventScroll: true })
-      })
+      }, replay)
     }).catch(() => { if (!gone) setState('failed') })
     return () => { gone = true; surface.removeEventListener('webglcontextlost', lost); dispose?.() }
-  }, [load])
+  }, [requested])
 
-  // Di koneksi lambat, pertahankan posisi awal gelas sampai video sudah menggambar bingkai pertama.
-  const poster = waiting && !requested ? firstFrame : matchMedia('(max-width: 800px)').matches ? smallStill : still
   return <div className="roast-object">
-    <img src={preview ? poster : undefined}
-      fetchPriority="high" decoding="async" width="1400" height="1360" alt={ready ? '' : 'Ilustrasi gelas kopi Antheng'} />
-    {preview && !autoplay && !requested && <IcedPour revealStill={revealStill} />}
-    {!autoplay && !ready && state !== 'failed' && (
+    {preview && !ready && <IcedPour />}
+    {!ready && state !== 'failed' && (
       <button className="cup-start" ref={trigger} type="button"
         aria-label="Putar gelas kopi dalam 3D" title="Putar gelas" aria-busy={requested} onClick={() => setRequested(true)}>
         <span aria-live="polite"><IconRotate3d size={20} aria-hidden="true" />
@@ -76,12 +71,8 @@ export default function Roastery({ conditions, plan, draft, planValue, exploring
   // Tautan langsung ke menu, tur atau peta tidak membutuhkan WebGL gelas.
   const onHome = !location.hash || location.hash === '#beranda'
   const preview = useNear(section, '-120px 0px 0px', { initial: onHome, disabled: exploring })
-  // Di layar sentuh, unduh Three.js dan tekstur hanya saat pengunjung mengetuk gelas.
-  const [autoplay] = useState(() => matchMedia(
-    '(min-width: 851px) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
-  ).matches)
   return <section ref={section} id="beranda" className="roast" aria-label="Antheng Jombang">
-    <CoffeeCup autoplay={autoplay} preview={preview} />
+    <CoffeeCup preview={preview} />
     <div className="roast-copy">
       <h1>Antheng <em><span>Jombang<Ink name="sweep" /></span></em></h1>
       <p className="roast-purpose">{draft ? 'Patungan' : 'Ngopi'} {current.people} orang · {draft?.payers

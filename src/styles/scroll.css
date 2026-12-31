@@ -130,11 +130,3 @@
     }
   }
 }
-
-/* Ruang ekstra di atas gelas untuk aliran kopi, tanpa menggeser tata letak. */
-.roast-object canvas[data-pouring="true"] { height:150%; transform:translateY(-33.333333%); }
-@media (max-aspect-ratio: 1/1) {
-  .roast-object canvas[data-pouring="true"] {
-    mask-image: linear-gradient(transparent 24%, black 34%);
-  }
-}

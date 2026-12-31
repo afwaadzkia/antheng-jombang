@@ -53,7 +53,7 @@ npm ci
 npm run dev
 ```
 
-Buka [halaman pengunjung](http://localhost:5180/). Di ponsel, es kopi dituang otomatis sekali saat beranda dibuka. Ketuk **Putar gelas** untuk memuat versi 3D yang bisa diputar. Jika pemutaran otomatis diblokir atau pengaturan kurangi gerakan aktif, gelas tampil sebagai gambar. Ringkasan di bawah gelas membuka daftar lima area. Buka **Lihat menu** untuk mencari hidangan, mencatat pilihan dan menghitung patungan. Peta interaktif di bagian lokasi membutuhkan internet.
+Buka [halaman pengunjung](http://localhost:5180/). Di ponsel dan desktop, animasi tuang es kopi susu berjalan sekali selama 3,2 detik saat beranda dibuka. Peramban memutar satu MP4 tanpa suara. HP dengan sumber daya terbatas memakai berkas yang lebih kecil. Ketuk **Putar gelas** untuk memuat versi 3D yang bisa diputar. Klik dua kali pada model atau tekan Enter untuk mengulang tuangan. Jika pemutaran otomatis diblokir atau pengaturan kurangi gerakan aktif, gelas tampil sebagai gambar. Ringkasan di bawah gelas membuka daftar lima area. Buka **Lihat menu** untuk mencari hidangan, mencatat pilihan dan menghitung patungan. Peta interaktif di bagian lokasi membutuhkan internet.
 
 ## Lihat Tempat
 
