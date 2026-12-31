@@ -23,27 +23,27 @@ import windowSide from '../../assets/site/hd/Sisi_kaca2304.webp'
 
 export const areas = [
   {
-    id: 'teras', name: 'Teras depan', image: terasCard, small: terasSmall, thumb: terasThumb, large: teras, group: 'area-b',
+    id: 'teras', name: 'Teras depan', detail: 'Bangku panjang', image: terasCard, small: terasSmall, thumb: terasThumb, large: teras, group: 'area-b',
     alt: 'Kursi kayu dan meja panjang di bawah lampu teras',
     text: 'Begitu masuk, lihat ke kanan. Bangku panjang ada di bawah atap teras.',
   },
   {
-    id: 'halaman', name: 'Halaman tengah', image: gardenCard, small: gardenSmall, thumb: gardenThumb, large: garden, group: 'area-a',
+    id: 'halaman', name: 'Halaman tengah', detail: 'Area terbuka', image: gardenCard, small: gardenSmall, thumb: gardenThumb, large: garden, group: 'area-a',
     alt: 'Jalur terbuka di antara meja-meja hitam di halaman',
     text: 'Dari ujung kasir, turun tangga lalu belok kanan.',
   },
   {
-    id: 'teras-belakang', name: 'Teras belakang', image: backCard, small: backSmall, thumb: backThumb, large: back, group: 'area-b',
+    id: 'teras-belakang', name: 'Teras belakang', detail: 'Dekat jendela', image: backCard, small: backSmall, thumb: backThumb, large: back, group: 'area-b',
     alt: 'Deretan meja dan bangku di bawah atap rangka baja',
     text: 'Seberangi halaman untuk sampai ke bangku dekat jendela.',
   },
   {
-    id: 'selasar', name: 'Selasar', image: sideCard, small: sideSmall, thumb: sideThumb, large: side, other: roster, group: 'area-b',
+    id: 'selasar', name: 'Selasar', detail: 'Tepi halaman', image: sideCard, small: sideSmall, thumb: sideThumb, large: side, other: roster, group: 'area-b',
     alt: 'Meja roster dan bangku logam di sepanjang selasar beratap',
     text: 'Meja di sepanjang selasar menghadap halaman, dekat tangga kasir.',
   },
   {
-    id: 'indoor', name: 'Ruang dalam', image: indoorCard, small: indoorSmall, thumb: indoorThumb, large: indoor, group: 'indoor',
+    id: 'indoor', name: 'Ruang dalam', detail: 'Meja komunal', image: indoorCard, small: indoorSmall, thumb: indoorThumb, large: indoor, group: 'indoor',
     alt: 'Meja komunal dan kursi biru di depan dua rak album yang mengapit susunan speaker.',
     text: 'Masuk dari selasar. Meja panjang ada di depan rak album.',
     other: windowSide,

@@ -57,6 +57,11 @@ span.density, .place span.density {
 .condition-list button:hover { color: var(--rust); }
 .condition-question, .observer nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
 .condition-question { border-top: 1px solid var(--line); justify-content: space-between; }
+.condition-key { font-size:.87rem; }
+.condition-key summary { color:var(--rust); font-weight:600; line-height:44px; cursor:pointer; }
+.condition-key[open] { width:100%; }
+.condition-key dl div { display:grid; grid-template-columns: 130px 1fr; gap:6px; align-items:center; margin:6px 0; }
+.condition-key dd { margin:0; color:var(--muted); }
 .condition-question .pill { padding: 12px 18px; }
 .observer .frame { width: min(100% - 36px, 1040px); padding: 42px 0; }
 .observer h1 { font-size: clamp(2.6rem, 5vw, 4.2rem); margin-bottom: 16px; }

@@ -25,7 +25,7 @@ npm ci
 npm run dev
 ```
 
-Buka [halaman pengunjung](http://localhost:5180/). Di ponsel, ketuk **Putar 3D** pada gelas untuk memuat animasinya. Untuk melihat tempat, mulai dari **Tur 3D**, pilih satu titik di denah dan geser panorama untuk melihat sekeliling. Buka **Menu** untuk mencari hidangan, mencatat pilihan dan menghitung patungan. Peta interaktif di bagian lokasi membutuhkan internet.
+Buka [halaman pengunjung](http://localhost:5180/). Di ponsel, es kopi dituang otomatis sekali saat beranda dibuka. Ketuk **Putar gelas** untuk memuat versi 3D yang bisa diputar. Jika pemutaran otomatis diblokir atau pengaturan kurangi gerakan aktif, gelas tampil sebagai gambar. **Cek kondisi 5 area** menampilkan suasana dan status setiap area. Dalam mode live, laporan staf berlaku 10 menit. Untuk melihat tempat, mulai dari **Tur 3D**, pilih satu titik di denah dan geser panorama untuk melihat sekeliling. Buka **Menu & patungan** untuk mencari hidangan, mencatat pilihan dan menghitung patungan. Peta interaktif di bagian lokasi membutuhkan internet.
 
 ## Coba demo dua tab
 

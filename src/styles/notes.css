@@ -1,3 +1,5 @@
+.notes-hint { margin:14px var(--inset) 0; color:var(--muted); font-size:.88rem; }
+.notes-hint + .menu__list { padding-top:12px; }
 .notes [hidden] { display: none; }
 .notes .menu__list .price-list small { display: none; }
 .notes .price-list li { gap: 12px; }

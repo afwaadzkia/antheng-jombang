@@ -62,10 +62,11 @@ export function MenuNotes({ notes, update, review, setReview }: {
 
   return <div ref={body} className="notes">
     <div hidden={review}>
+      <p className="notes-hint">Ketuk + untuk menghitung patungan.</p>
       <Catalog action={controls} />
       {count > 0 && <div className="notes-dock">
         <button className="notes-open" onClick={() => open(true)}>
-          <IconNotes /><span>Catatan ({count})</span><strong aria-live="polite">{rupiah(total)}</strong><IconChevronRight />
+          <IconNotes /><span>Patungan ({count})</span><strong aria-live="polite">{rupiah(total)}</strong><IconChevronRight />
         </button>
       </div>}
     </div>

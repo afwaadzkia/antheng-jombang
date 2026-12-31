@@ -279,7 +279,7 @@ export default function SiteApp() {
     history.replaceState(null, '', '#beranda')
     setRoute('beranda')
   }
-  const title = panel?.type === 'conditions' ? 'Kondisi area' : panel?.type === 'area' ? panel.area.name : panel?.type === 'catalog' ? (panel.review ? 'Catatan ngopi' : 'Semua menu')
+  const title = panel?.type === 'conditions' ? 'Kondisi area' : panel?.type === 'area' ? panel.area.name : panel?.type === 'catalog' ? (panel.review ? 'Hitung patungan' : 'Semua menu')
     : panel?.type === 'credits' ? 'Kredit gambar dan 3D' : panel?.type === 'contact' && panel.menu ? 'Tanya menu' : 'Tanya tempat'
   return (
     <div ref={root} className={ribbon ? 'has-ribbon' : undefined} onClick={e => {
@@ -295,7 +295,7 @@ export default function SiteApp() {
       <a href="#konten" className="skip">Ke konten utama</a>
       <Header show={show} />
       <main id="konten">
-        <Roastery exploring={exploring} conditions={() => show({ type: 'conditions' })} />
+        <Roastery exploring={exploring} catalog={() => show({ type: 'catalog' })} conditions={() => show({ type: 'conditions' })} />
         <div id="tur">
           <Journey exploring={exploring} expanded={panel?.type === 'model'} initial={panel?.type === 'model' ? panel.group : undefined}
             expand={group => show({ type: 'model', group })} close={() => show(null)}

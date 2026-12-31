@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { IconArrowDownRight, IconArrowUpRight, IconPlayerPlayFilled } from '@tabler/icons-react'
+import { IconBox, IconArrowUpRight, IconRotate3d } from '@tabler/icons-react'
+import IcedPour from './IcedPour.tsx'
 import { Summary } from './ConditionsPanel.tsx'
 import still from '../../assets/site/ringan/gelas-besar.webp'
 import smallStill from '../../assets/site/ringan/gelas.webp'
@@ -42,22 +43,23 @@ function CoffeeCup({ preview, autoplay }: { preview: boolean; autoplay: boolean 
   return <div className="roast-object">
     <img src={preview ? (matchMedia('(max-width: 800px)').matches ? smallStill : still) : undefined}
       fetchPriority="high" decoding="async" width="1400" height="1360" alt={ready ? '' : 'Ilustrasi gelas kopi Antheng'} />
+    {preview && !autoplay && !requested && <IcedPour />}
     {!autoplay && !ready && state !== 'failed' && (
       <button className="cup-start" ref={trigger} type="button"
-        aria-label="Putar 3D gelas kopi" aria-busy={requested} onClick={() => setRequested(true)}>
-        <span aria-live="polite"><IconPlayerPlayFilled size={14} aria-hidden="true" />
-          {requested ? 'Memuat…' : 'Putar 3D'}
+        aria-label="Putar gelas kopi dalam 3D" title="Putar gelas" aria-busy={requested} onClick={() => setRequested(true)}>
+        <span aria-live="polite"><IconRotate3d size={20} aria-hidden="true" />
+          {requested ? 'Memuat…' : 'Putar gelas'}
         </span>
       </button>
     )}
     {state === 'failed' && requested && <span className="cup-error" role="status">Gelas 3D tidak tersedia</span>}
-    <canvas ref={canvas} tabIndex={ready ? 0 : -1} data-ready={ready} role="group" aria-hidden={!ready}
+    <canvas className="cup-model" ref={canvas} tabIndex={ready ? 0 : -1} data-ready={ready} role="group" aria-hidden={!ready}
       title="Seret untuk memutar · Klik dua kali untuk menuang lagi"
       aria-label="Gelas es kopi susu Antheng 3D. Seret atau gunakan tombol panah kiri dan kanan untuk memutar. Tekan Enter untuk mengulang tuangan." />
   </div>
 }
 
-export default function Roastery({ conditions, exploring }: { conditions: () => void; exploring: boolean }) {
+export default function Roastery({ conditions, catalog, exploring }: { conditions: () => void; catalog: () => void; exploring: boolean }) {
   const section = useRef<HTMLElement>(null)
   // Tautan langsung ke menu, tur atau peta tidak membutuhkan WebGL gelas.
   const onHome = !location.hash || location.hash === '#beranda'
@@ -71,10 +73,10 @@ export default function Roastery({ conditions, exploring }: { conditions: () => 
     <div className="roast-copy">
       <h1>Antheng <em>Jombang</em></h1>
       <div className="roast-links">
-        <a href="#menu">Lihat menu <IconArrowUpRight /></a>
-        <a href="#tur">Tur 3D <IconArrowDownRight /></a>
+        <a href="#tur"><IconBox aria-hidden="true" /> Tur 3D</a>
+        <button type="button" onClick={catalog}>Menu &amp; patungan <IconArrowUpRight aria-hidden="true" /></button>
       </div>
     </div>
-    <Summary open={conditions} />
+    <Summary open={conditions} hero />
   </section>
 }

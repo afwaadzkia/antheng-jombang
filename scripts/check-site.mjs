@@ -16,6 +16,10 @@ for (const file of files) {
     assert.match(read(file), /noindex/)
     continue
   }
+  if (/^assets\/tuang-es-[\w-]{8}\.mp4$/.test(file)) {
+    assert.ok(statSync(join(dir, file)).size <= 450_000)
+    continue
+  }
   assert.match(file, /^(index\.html|assets\/[\w-]+\.(png|webp|glb(?:\.gz)?|js|css|woff2?))$/)
   if (!/\.(html|js|css)$/.test(file)) continue
   assert.doesNotMatch(read(file), /simulasi|staf-|indexedDB|BroadcastChannel|hold_until|katalog\.json|contoh|[a-z]:[\\/]Users[\\/]/i, file)

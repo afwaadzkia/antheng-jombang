@@ -6,8 +6,8 @@ import react from '@vitejs/plugin-react'
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 const text = {
-  title: 'Antheng Jombang | Tur 3D, menu dan lokasi',
-  description: 'Jelajahi Antheng Jombang dalam 3D, lihat pilihan menu, dan temukan jalan ke Jl. Mayjend Sungkono No. 59, Jombang.',
+  title: 'Antheng Jombang | Tur 3D, kondisi area dan menu',
+  description: 'Cek kondisi lima area di Antheng Jombang, jelajahi warung dalam 3D, lalu pilih menu dan hitung patungan sebelum berangkat.',
   noscript:
       '<h1>Antheng Jombang</h1><p>Jl. Mayjend Sungkono No. 59, Sengon, Jombang.</p><p><a href="https://anthengwarkop.vercel.app/menu.html">Daftar menu</a></p><p>Aktifkan JavaScript untuk menjelajahi area dalam 3D.</p>',
   head: '<link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/ooohbaby.woff2" crossorigin /><meta property="og:type" content="website" /><meta property="og:locale" content="id_ID" /><meta property="og:title" content="Antheng Jombang" />',
