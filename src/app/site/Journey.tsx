@@ -9,10 +9,12 @@ import { ramp, stillAt, stopIds } from '../../features/tour/path.ts'
 import { walkPose, type Destination } from '../../features/tour/destinations.ts'
 import poster from '../../assets/site/ringan/denah.webp'
 import entrance from '../../assets/site/hd/Pintu_Sela2304.webp'
+import entrancePreview from '../../assets/site/ringan/pintu.webp'
 import path from '../../assets/site/hd/Masuk_Sela2304.webp'
 import counter from '../../assets/site/hd/Kasir_Sela2304.webp'
 import evening from '../../assets/site/hd/Malam2304.webp'
 import { areas } from './areas.ts'
+import { deviceProfile } from '../../features/scene/profile.ts'
 import { useNear } from './use-near.ts'
 import LookAround from './LookAround.tsx'
 import '../../styles/journey.css'
@@ -42,11 +44,15 @@ const stops = [
   seat(4, .49),
 ]
 const stills = stops.map(stop => stop.image)
+const previews = stops.map((stop, index) =>
+  index === 0 ? entrancePreview : areas.find(area => area.large === stop.image)?.image ?? stop.image,
+)
 const last = stops.length
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 interface Props {
   exploring: boolean
+  tourSelected: boolean
   expanded: boolean
   initial?: string
   expand: (group?: string) => void
@@ -55,14 +61,20 @@ interface Props {
   ask: (area: string) => void
 }
 
-export default function Journey({ exploring, expanded, initial, expand, close, ask, conditions }: Props) {
+export default function Journey({ exploring, tourSelected, expanded, initial, expand, close, ask, conditions }: Props) {
   const track = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   // Abaikan area di balik navigasi atas (maksimum 115px) saat langsung ke #area.
   const near = useNear(track, '-120px 0px -5px', {
     initial: !exploring && location.hash === '#tur', disabled: exploring, delay: 120,
   })
+  // Pengunjung yang hanya menggulir lewat denah di HP tidak perlu memuat Three.js.
+  const [requested, setRequested] = useState(() => deviceProfile() === 'desktop' || tourSelected)
+  useLayoutEffect(() => {
+    if (tourSelected) setRequested(true)
+  }, [tourSelected])
   const active = !exploring && (near || expanded)
+  const showModel = requested || expanded
   const intro = useRef<HTMLDivElement>(null)
   const photos = useRef<(HTMLImageElement | null)[]>([])
   const [viewer, setViewer] = useState<Viewer | null>(null)
@@ -240,6 +252,7 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
   }
 
   function begin() {
+    setRequested(true)
     if (expanded) {
       close()
       requestAnimationFrame(() => go(1))
@@ -257,7 +270,11 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
             <Summary open={conditions} />
           </div>
           <div className="diorama">
-            {active && <Suspense fallback={<Preview />}>
+            {active && !showModel && <div className="model">
+              <img className="poster" src={poster} alt="Denah Antheng Jombang" decoding="async" />
+              <button type="button" className="model-status map-activate" onClick={() => setRequested(true)}>Buka denah 3D</button>
+            </div>}
+            {active && showModel && <Suspense fallback={<Preview />}>
               <Model stills={stills} expanded={expanded} initial={initial} expand={expand} close={close} start={begin} visit={visit} onViewer={setViewer} />
             </Suspense>}
           </div>
@@ -265,7 +282,7 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
         <div className="walk-photos" aria-hidden="true" data-riding={looking || (!!trip && !!viewer)}>
           {/* Batasi gambar 4 MP yang perlu didekode selama perjalanan. */}
           {active && stop > 0 && stops.slice(0, reached).map((item, i) => Math.abs(i + 1 - (trip?.stop ?? stop)) > 1 ? null : (
-            <img key={item.title} decoding="async" alt="" ref={node => { photos.current[i] = node }} src={item.image}
+            <img key={item.title} decoding="async" alt="" ref={node => { photos.current[i] = node }} src={showModel ? item.image : previews[i]}
               style={{ objectPosition: item.focus * 100 + '% center' }} fetchPriority="low" />
           ))}
           {night && showNight && <img className="walk-night" src={evening} alt="" />}
@@ -308,6 +325,9 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
                 <IconMessageCircle /> Tanya tempat
               </button>}
               {current.image === counter && <a href="#menu" className="pill"><IconBook2 /> Lihat menu</a>}
+              {!showModel && <a className="look-open" href={'#jelajah/' + stopIds[stop - 1]}>
+                <IconBox /> Jelajah 3D
+              </a>}
               {viewer && <button className="look-open" onClick={() => look(stop)}>
                 <IconView360 /> {night && showNight ? 'Siang 360°' : 'Lihat 360°'}
               </button>}

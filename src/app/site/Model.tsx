@@ -9,7 +9,6 @@ import { destinations, zoneAt, type Destination } from '../../features/tour/dest
 import manifest from '../../../public-demo/scene.json'
 import { camera } from '../../../public-demo/katalog.json'
 import horizonUrl from '../../assets/site/hd/Latar6144.webp'
-import modelUrl from '../../assets/site/antheng-sela.glb?url'
 import poster from '../../assets/site/ringan/denah.webp'
 import gate from '../../assets/site/hd/P_Pintu_Sela4096.webp'
 import entry from '../../assets/site/hd/P_Masuk_Sela4096.webp'
@@ -53,7 +52,6 @@ export default function Model({ stills, expanded, initial, start, visit, onViewe
   const [open, setOpen] = useState(true)
   const [ready, setReady] = useState<ViewerReady | null>(null)
   const [failed, setFailed] = useState(false)
-  const [progress, setProgress] = useState(0)
   const [attempt, setAttempt] = useState(0)
   // Pindahkan kanvas yang sama ke dalam dialog tanpa mengunduh atau membuat model kedua.
   useLayoutEffect(() => {
@@ -86,9 +84,8 @@ export default function Model({ stills, expanded, initial, start, visit, onViewe
     }
     try {
       const instance = createViewer({
-        host, anchor, centered: true, detail: prepareDetail, horizonUrl, panoramas, stills, manifest: scene, modelUrl, camera: parseCamera(camera),
+        host, anchor, centered: true, detail: prepareDetail, horizonUrl, panoramas, stills, manifest: scene, camera: parseCamera(camera),
         reducedMotion,
-        onProgress: ratio => { if (active) setProgress(Math.round((ratio ?? 0) * 100)) },
         pickZone: (origin, direction) => zoneAt(destinations, origin, direction),
         onPick: id => pick(id),
         onFrame: place => {
@@ -173,9 +170,8 @@ export default function Model({ stills, expanded, initial, start, visit, onViewe
       {!ready && <div className="model-status" role="status">
         {failed ? <button onClick={() => {
           setFailed(false)
-          setProgress(0)
           setAttempt(attempt + 1)
-        }}>Denah belum bisa dibuka. Coba lagi</button> : progress === 100 ? 'Menyiapkan denah…' : 'Memuat denah ' + progress + '%'}
+        }}>Denah belum bisa dibuka. Coba lagi</button> : 'Menyiapkan denah…'}
       </div>}
     </div>
   )

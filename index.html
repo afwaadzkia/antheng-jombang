@@ -5,7 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="<!--app:description-->" />
     <!--app:robots-->
-    <meta name="theme-color" content="#faf8f3" />
+    <meta name="theme-color" content="#160f0b" />
+    <style>
+      #salam { display:none }
+      @media (prefers-reduced-motion:no-preference) {
+        html.intro #salam {
+          position:fixed; inset:0; z-index:9999; display:grid; place-items:center;
+          color:#fff2db; background:radial-gradient(ellipse at 58% 42%,#3d2418,#150f0b 70%);
+          pointer-events:none; animation:buka .25s ease .53s forwards;
+        }
+        #salam img { width:clamp(136px,36vw,182px); height:auto; animation:sambut .64s ease-out both; }
+        @keyframes sambut { from { transform:translateY(5px) scale(.94); opacity:.3 } }
+        @keyframes buka { to { opacity:0; visibility:hidden } }
+      }
+    </style>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23153B33' d='M0 0h16v16H0z'/%3E%3Cpath stroke='%23FFF7E8' d='M4.5 3v10M8 3v10M11.5 3v10M3 6h10M3 10h10'/%3E%3C/svg%3E"
@@ -14,6 +27,14 @@
     <title><!--app:title--></title>
   </head>
   <body>
+    <script>
+      if ((!location.hash || location.hash === '#beranda') && !document.hidden &&
+          matchMedia('(prefers-reduced-motion:no-preference)').matches) {
+        document.documentElement.classList.add('intro')
+        performance.mark('antheng-open')
+      }
+    </script>
+    <div id="salam" aria-hidden="true"><img src="/src/assets/site/ringan/logo.png" alt="" fetchpriority="high" /></div>
     <div id="root"></div>
     <noscript><!--app:noscript--></noscript>
     <script type="module" src="/src/main.tsx"></script>

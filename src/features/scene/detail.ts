@@ -1,3 +1,4 @@
+import { deviceProfile } from './profile.ts'
 import {
   Float32BufferAttribute, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, RepeatWrapping, Vector3,
   SRGBColorSpace, TextureLoader, type Object3D, type Texture, type WebGLRenderer,
@@ -55,7 +56,8 @@ function attachMaps(
   root: Object3D, renderer: WebGLRenderer, bag: Bag, signal: AbortSignal, refresh: () => void,
 ) {
   const loader = new TextureLoader()
-  const anisotropy = Math.max(1, Math.min(8, renderer.capabilities.getMaxAnisotropy()))
+  const mobile = deviceProfile() !== 'desktop'
+  const anisotropy = Math.max(1, Math.min(mobile ? 2 : 8, renderer.capabilities.getMaxAnisotropy()))
   const pending = new Map<string, Promise<Texture | null>>()
   const request = (url: string, color: boolean) => {
     const cached = pending.get(url)
@@ -92,7 +94,10 @@ function attachMaps(
     if (material.map) material.map.anisotropy = anisotropy
     const finish = surfaces[material.name]
     if (!finish) continue
-    void Promise.all(finish.maps.map((url, i) => request(url, i === 0))).then(([diffuse, normal, rough]) => {
+    // Warna asli, tekstur lantai dan tajuk tetap dipakai. Hindari peta relief dan
+    // kekasaran tambahan untuk permukaan kecil di HP.
+    const maps = mobile && material.name !== 'HD_CVO' ? [finish.maps[0]] : finish.maps
+    void Promise.all(maps.map((url, i) => request(url, i === 0))).then(([diffuse, normal, rough]) => {
       if (signal.aborted || !diffuse) return
       material.color.setRGB(...finish.tint)
       material.map = diffuse

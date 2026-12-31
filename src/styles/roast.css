@@ -239,6 +239,10 @@
 .diorama > .model .tools { align-self:start; justify-self:end; top:24px; margin-right:var(--edge); bottom:auto; }
 .diorama > .model .model-anchor { width: 90%; margin: 74px auto 0; height:calc(100% - 190px); }
 .diorama > .model .poster { width:90%; height:82%; align-self:center; }
+.diorama > .model .map-activate {
+  color:var(--ink); background:var(--cream); border:1px solid #d4c4b2; min-height:44px;
+  font-weight:600; box-shadow:0 4px 14px #43280912;
+}
 .welcome::before { mask-image:none; opacity:.48; }
 .welcome[data-walking=true] .invitation { visibility:hidden; }
 /* Judul halaman dan petunjuk tur */

@@ -297,7 +297,7 @@ export default function SiteApp() {
       <main id="konten">
         <Roastery exploring={exploring} catalog={() => show({ type: 'catalog' })} conditions={() => show({ type: 'conditions' })} />
         <div id="tur">
-          <Journey exploring={exploring} expanded={panel?.type === 'model'} initial={panel?.type === 'model' ? panel.group : undefined}
+          <Journey exploring={exploring} tourSelected={route === 'tur'} expanded={panel?.type === 'model'} initial={panel?.type === 'model' ? panel.group : undefined}
             expand={group => show({ type: 'model', group })} close={() => show(null)}
             conditions={() => show({ type: 'conditions' })} ask={area => show({ type: 'contact', area })} />
         </div>

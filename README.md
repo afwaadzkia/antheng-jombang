@@ -27,6 +27,12 @@ npm run dev
 
 Buka [halaman pengunjung](http://localhost:5180/). Di ponsel, es kopi dituang otomatis sekali saat beranda dibuka. Ketuk **Putar gelas** untuk memuat versi 3D yang bisa diputar. Jika pemutaran otomatis diblokir atau pengaturan kurangi gerakan aktif, gelas tampil sebagai gambar. **Cek kondisi 5 area** menampilkan suasana dan status setiap area. Dalam mode live, laporan staf berlaku 10 menit. Untuk melihat tempat, mulai dari **Tur 3D**, pilih satu titik di denah dan geser panorama untuk melihat sekeliling. Buka **Menu & patungan** untuk mencari hidangan, mencatat pilihan dan menghitung patungan. Peta interaktif di bagian lokasi membutuhkan internet.
 
+## Mengapa tur di ponsel dimuat saat dipilih
+
+Tim meminta tuangan es kopi berjalan saat halaman dibuka dan guliran tetap lancar di HP. Pengukuran dengan bantuan Codex menunjukkan bahwa versi awal ikut memuat model saat pengunjung hanya menggulir ke menu. Tim mempertahankan tuangan otomatis dan memisahkan pratinjau denah dari tur interaktif.
+
+Logo tampil singkat saat beranda dibuka. Pada jaringan yang memadai, aplikasi mulai mengambil model terkompresi di latar belakang dan memakai hasil yang sama untuk denah serta jelajah. Jaringan 2G, 3G dan mode hemat data yang terdeteksi menunggu permintaan pengguna. Saat digulir, pratinjau denah cukup memakai gambar. Ketuk **Tur 3D** di beranda atau **Buka denah 3D** di pratinjau untuk memuat model. Perangkat dengan sedikit memori, empat inti atau kurang, atau penghemat data aktif memperoleh klip 219 KB dan bayangan lebih ringan. Foto panorama 360° asli tetap dipakai. Uji Chrome dengan layar sentuh virtual 390 × 844, empat inti yang dilaporkan dan RAM 2 GB memeriksa bahwa mesin 3D belum dijalankan saat denah dilewati. Hasil setiap perangkat fisik bisa berbeda.
+
 ## Coba demo dua tab
 
 > **Simulasi · Tidak memesan tempat di warung**

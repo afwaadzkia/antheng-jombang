@@ -1,3 +1,4 @@
+import { deviceProfile } from './profile.ts'
 import {
   BackSide, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, Scene, SphereGeometry,
   SRGBColorSpace, TextureLoader, type PerspectiveCamera, type Texture,
@@ -13,8 +14,10 @@ export type DetailView = { url: string; pose: Pose }
  * memegang posisi, sudut, pergeseran lensa dan kontrol sentuh yang sama.
  */
 export function createPanorama(invalidate: () => void, radius = 32) {
+  const profile = deviceProfile()
+  const mobile = profile !== 'desktop'
   const room = new Scene()
-  const geometry = new SphereGeometry(radius, 160, 96)
+  const geometry = new SphereGeometry(radius, mobile ? 80 : 160, mobile ? 48 : 96)
   const material = new MeshBasicMaterial({ side: BackSide, toneMapped: false, depthWrite: false })
   const screen = new Mesh(geometry, material)
   screen.scale.z = -1
@@ -61,21 +64,35 @@ export function createPanorama(invalidate: () => void, radius = 32) {
           loader.load(detail.url, texture => {
             if (disposed || source !== url) { texture.dispose(); return }
             texture.colorSpace = SRGBColorSpace
-            texture.anisotropy = 4
+            texture.anisotropy = mobile ? 2 : 4
             frontMaterial.map = texture
             frontMaterial.needsUpdate = true
             front.visible = true
             invalidate()
           })
         }
-        loader.load(url, texture => {
+        loader.load(url, (texture: Texture) => {
           if (disposed || source !== url) {
             texture.dispose()
             return
           }
+          // Latar jauh 6144 × 3072 menghabiskan sekitar 96 MiB GPU dengan mipmap.
+          // Sisakan panorama detail asli saat pengunjung membuka tampilan 360°.
+          const maxWidth = profile === 'compact' ? 2048 : 3072
+          const image = texture.image as HTMLImageElement
+          if (mobile && radius > 32 && image.width > maxWidth) {
+            const layer = document.createElement('canvas')
+            layer.width = maxWidth
+            layer.height = maxWidth / 2
+            const ctx = layer.getContext('2d')
+            if (ctx) {
+              ctx.drawImage(image, 0, 0, layer.width, layer.height)
+              texture.image = layer
+            }
+          }
           texture.colorSpace = SRGBColorSpace
           texture.wrapS = RepeatWrapping
-          texture.anisotropy = 4
+          texture.anisotropy = mobile ? 2 : 4
           loaded = material.map = texture
           material.needsUpdate = true
           invalidate()

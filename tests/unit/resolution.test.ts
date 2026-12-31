@@ -1,9 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createViewport, displayScale } from '../../src/features/scene/resolution.ts'
+import { chooseProfile } from '../../src/features/scene/profile.ts'
+import { createViewport, displayScale, renderScale } from '../../src/features/scene/resolution.ts'
 
-test('tur dan jelajah menargetkan Full HD pada desktop dan ponsel', () => {
+test('skala dasar tanpa pembatasan profil menargetkan Full HD di kedua orientasi', () => {
   for (const [w, h, dpr] of [[390, 774, 3], [320, 548, 1], [1265, 717, 1], [1920, 900, 1], [812, 320, 2], [1440, 810, 2]] as const) {
     const factor = displayScale(w, h, dpr, 8192)
     assert.ok(Math.floor(factor * Math.min(w, h)) >= 1080)
@@ -58,4 +59,27 @@ test('setiap titik di situs memiliki gambar asli 2304 dan panorama 4096', () => 
     for (const type of ['Diffuse', 'nor_gl', 'Rough']) verify('hd/' + name + '-' + type, 1024, 1024)
   }
   for (const i of [0, 1, 2]) verify('hd/cvo-' + i, 2048, 2048)
+})
+
+test('profil hemat di layar sentuh mengikuti keterbatasan yang dilaporkan', () => {
+  assert.equal(chooseProfile(true, 8, 2), 'compact')
+  assert.equal(chooseProfile(true, 4), 'compact')
+  assert.equal(chooseProfile(true, 8, 8, true), 'compact')
+  assert.equal(chooseProfile(true), 'mobile')
+  assert.equal(chooseProfile(true, 8, 8), 'mobile')
+  assert.equal(chooseProfile(false, 4, 2), 'desktop')
+})
+
+test('tur memakai batas piksel tetap per profil di dua orientasi', () => {
+  for (const profile of ['compact', 'mobile'] as const) {
+    for (const [w, h] of [[390, 775], [320, 560], [412, 915], [812, 320], [1024, 1366]] as const) {
+      const scale = renderScale(w, h, 3, 8192, profile)
+      assert.equal(scale, renderScale(h, w, 3, 8192, profile))
+      assert.ok(w * h * scale * scale <= (profile === 'compact' ? 1080001 : 2450001))
+      assert.ok(scale * Math.max(w, h) <= 8192)
+    }
+  }
+  assert.equal(Math.round(390 * renderScale(390, 775, 3, 8192, 'compact')), 720)
+  assert.equal(Math.round(390 * renderScale(390, 775, 3, 8192, 'mobile')), 1080)
+  assert.equal(renderScale(1920, 1080, 2, 8192, 'desktop'), 2)
 })

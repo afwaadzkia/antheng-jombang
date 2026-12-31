@@ -1,9 +1,10 @@
+import { deviceProfile, yieldToInput } from '../scene/profile.ts'
 import { prepareDetail } from '../scene/detail.ts'
 import { createViewport } from '../scene/resolution.ts'
 import { createHorizon } from '../scene/panorama.ts'
 import { illuminateRoom } from '../scene/indoor.ts'
 import horizonUrl from '../../assets/site/hd/Latar6144.webp'
-import modelUrl from '../../assets/site/antheng-sela.glb?url'
+import { download } from '../scene/model-data.ts'
 import {
   Box3, Color, DirectionalLight, HemisphereLight, MathUtils, Mesh, MeshStandardMaterial,
   NeutralToneMapping, OrthographicCamera, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene,
@@ -11,7 +12,7 @@ import {
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { createBag, download, materialsOf, meshesOf } from '../scene/resources.ts'
+import { createBag, materialsOf, meshesOf } from '../scene/resources.ts'
 import type { StopId } from '../tour/path.ts'
 import { floorY, move, nearestStation, spreadPins, stations } from './navigation.ts'
 
@@ -23,7 +24,6 @@ export interface TourEngine {
   dispose: () => void
 }
 interface Events {
-  progress: (value: number) => void
   ready: () => void
   error: (error: unknown) => void
   position: (id: StopId) => void
@@ -34,14 +34,15 @@ const clamp = MathUtils.clamp
 const keys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyQ', 'KeyE'])
 
 export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean, events: Events): TourEngine {
-  const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+  const profile = deviceProfile()
+  const renderer = new WebGLRenderer({ antialias: profile !== 'compact', powerPreference: 'high-performance' })
   const abort = new AbortController()
   const options = { signal: abort.signal }
   const bag = createBag()
   const canvas = renderer.domElement
   canvas.setAttribute('aria-label', 'Pemandangan 3D. Seret untuk melihat sekeliling.')
   canvas.setAttribute('role', 'img')
-  const resizeBuffer = createViewport(renderer)
+  const resizeBuffer = createViewport(renderer, profile)
   renderer.toneMapping = NeutralToneMapping
   renderer.shadowMap.enabled = true
   renderer.shadowMap.autoUpdate = false
@@ -53,7 +54,7 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
   const paper = new Color('#efe8da')
   const sun = new DirectionalLight('#fff4e6', 2.3)
   sun.castShadow = true
-  sun.shadow.mapSize.setScalar(Math.min(renderer.capabilities.maxTextureSize, 4096))
+  sun.shadow.mapSize.setScalar(Math.min(renderer.capabilities.maxTextureSize, profile === 'compact' ? 1024 : profile === 'mobile' ? 2048 : 4096))
   sun.shadow.normalBias = .032
   sun.shadow.bias = -.00029
   const ambient = new HemisphereLight('#f3f5f9', '#d5cfc6', 2.15)
@@ -235,14 +236,15 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
   }, options)
 
   async function load() {
-    const url = new URL(modelUrl, document.baseURI)
-    const data = await download(url.href, abort.signal, (n) => events.progress(n ?? .05))
+    const data = await download(abort.signal)
+    if (profile !== 'desktop') await yieldToInput(abort.signal)
     const { scene: model } = await new GLTFLoader().parseAsync(data, '')
     bag.addTree(model)
     if (abort.signal.aborted) {
       bag.release()
       return
     }
+    if (profile !== 'desktop') await yieldToInput(abort.signal)
     for (const name of ['HIT_A', 'HIT_B', 'LANDMARK_CASHIER']) {
       const hit = model.getObjectByName(name)
       if (hit) hit.visible = false

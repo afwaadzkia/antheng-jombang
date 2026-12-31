@@ -35,7 +35,6 @@ export function Explorer({ initial, mapFirst, onExit }: Props) {
   const pins = useRef(new Map<StopId, HTMLButtonElement>())
   const strip = useRef<HTMLDivElement>(null)
   const [stage, setStage] = useState<'loading' | 'ready' | 'failed'>('loading')
-  const [progress, setProgress] = useState(0)
   const [attempt, setAttempt] = useState(0)
   const [current, setCurrent] = useState(initial)
   const [map, setMap] = useState(mapFirst)
@@ -78,7 +77,6 @@ export function Explorer({ initial, mapFirst, onExit }: Props) {
           setMap(mapFirst)
           setStage('ready')
         },
-        progress: (ratio) => setProgress(Math.min(99, Math.round(ratio * 100))),
         error: fail,
         position: setCurrent,
         marker(id, left, top, visible) {
@@ -160,14 +158,13 @@ export function Explorer({ initial, mapFirst, onExit }: Props) {
       {stage === 'loading' && (
         <div className="walk__loading" role="status">
           <Icon name="cube" size={34} />
-          <span>{progress < 99 ? `Memuat ruang 3D ${progress}%` : 'Menyiapkan ruang 3D…'}</span>
-          <progress value={progress} max={100} />
+          <span>Masuk ke Antheng…</span>
         </div>
       )}
       {stage === 'failed' && (
         <div className="walk__failed" role="alert">
           <p>Tampilan 3D belum bisa dibuka. Pilih gambar di bawah untuk melihat tiap area.</p>
-          <button type="button" onClick={() => { setStage('loading'); setProgress(0); setAttempt((x) => x + 1) }}>Coba lagi</button>
+          <button type="button" onClick={() => { setStage('loading'); setAttempt((x) => x + 1) }}>Coba lagi</button>
         </div>
       )}
       {/* Pasang penanda sebelum frame WebGL pertama agar proyeksi awal tidak hilang. */}

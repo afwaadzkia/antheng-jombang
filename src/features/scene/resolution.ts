@@ -1,3 +1,4 @@
+import type { Profile } from './profile.ts'
 import type { WebGLRenderer } from 'three'
 
 /**
@@ -13,12 +14,22 @@ export function displayScale(width: number, height: number, dpr: number, maxSide
   return Math.min(ceiling, Math.ceil(target * 1e6) / 1e6)
 }
 
-export function createViewport(renderer: WebGLRenderer) {
+// Resolusi stabil ketika bergerak. Jangan paksa layar HP kecil merender hingga 4K.
+export function renderScale(width: number, height: number, dpr: number, maxSide: number, profile: Profile) {
+  const original = displayScale(width, height, dpr, maxSide)
+  if (profile === 'desktop' || width <= 0 || height <= 0) return original
+  const short = Math.min(width, height)
+  const budget = profile === 'compact' ? 1_080_000 : 2_450_000
+  const target = profile === 'compact' ? 720 : 1080
+  return Math.min(original, Math.sqrt(budget / (width * height)), Math.max(1, target / short))
+}
+
+export function createViewport(renderer: WebGLRenderer, profile: Profile = 'desktop') {
   const gl = renderer.getContext()
   const maxSide = Math.min(renderer.capabilities.maxTextureSize, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE))
   let w = 0, h = 0, scale = 0
   const size = (width: number, height: number, dpr = window.devicePixelRatio || 1) => {
-    const next = displayScale(width, height, dpr, maxSide)
+    const next = renderScale(width, height, dpr, maxSide, profile)
     if (width === w && height === h && next === scale) return
     // setDrawingBufferSize menyetel ketiga nilai sekaligus sehingga kanvas
     // tidak sempat digambar di resolusi CSS selama transisi atau rotasi layar.

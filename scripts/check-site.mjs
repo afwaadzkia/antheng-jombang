@@ -16,8 +16,8 @@ for (const file of files) {
     assert.match(read(file), /noindex/)
     continue
   }
-  if (/^assets\/tuang-es-[\w-]{8}\.mp4$/.test(file)) {
-    assert.ok(statSync(join(dir, file)).size <= 450_000)
+  if (/^assets\/tuang-(?:es|hemat)-[\w-]{8}\.mp4$/.test(file)) {
+    assert.ok(statSync(join(dir, file)).size <= (file.includes("tuang-hemat-") ? 240_000 : 450_000))
     continue
   }
   assert.match(file, /^(index\.html|assets\/[\w-]+\.(png|webp|glb(?:\.gz)?|js|css|woff2?))$/)

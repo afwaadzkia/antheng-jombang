@@ -1,4 +1,6 @@
-import { createBag, download, materialsOf, meshesOf } from './resources.ts'
+import { deviceProfile, yieldToInput } from './profile.ts'
+import { download } from './model-data.ts'
+import { createBag, materialsOf, meshesOf } from './resources.ts'
 import { createViewport } from './resolution.ts'
 import type { prepareDetail } from './detail.ts'
 import { createHorizon, createPanorama } from './panorama.ts'
@@ -81,13 +83,11 @@ export interface ViewerOptions {
   horizonUrl?: string
   panoramas?: Readonly<Record<number, string>>
   stills?: readonly string[]
-  modelUrl: string
   manifest: SceneManifest
   camera: CatalogCamera
   reducedMotion: () => boolean
   onPick: (areaId: string) => void
   pickZone?: (origin: Vec3, direction: Vec3) => string | null
-  onProgress: (ratio: number | null) => void
   /** Dipanggil setelah tiap gambar. Hasil penempatan dalam piksel terhadap kanvas. */
   onFrame: (place: PinPlacer) => void
   onIntroEnd: () => void
@@ -133,9 +133,11 @@ export function createViewer(options: ViewerOptions): Viewer {
   let frame = 0
   let motion: { from: number; length: number; step: (t: number) => void; end: () => void } | null = null
 
+  const profile = deviceProfile()
+  const mobile = profile !== 'desktop'
   let renderer: WebGLRenderer
   try {
-    renderer = new WebGLRenderer({ antialias: true, alpha: options.centered, powerPreference: 'high-performance' })
+    renderer = new WebGLRenderer({ antialias: profile !== 'compact', alpha: options.centered, powerPreference: 'high-performance' })
   } catch (cause) {
     const failure = Promise.reject(new SceneError('webgl', cause))
     const nothing = () => {}
@@ -156,7 +158,7 @@ export function createViewer(options: ViewerOptions): Viewer {
   canvas.setAttribute('role', 'img')
   canvas.setAttribute('aria-label', options.centered ? 'Ilustrasi 3D Antheng Jombang' : 'Diorama 3D warung, ilustrasi. Pilih area lewat penanda atau daftar.')
   const small = matchMedia('(max-width: 639px), (pointer: coarse)').matches
-  const resizeBuffer = createViewport(renderer)
+  const resizeBuffer = createViewport(renderer, profile)
   if (!options.detail) renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2))
   renderer.toneMapping = NeutralToneMapping
   renderer.autoClear = false
@@ -278,7 +280,10 @@ export function createViewer(options: ViewerOptions): Viewer {
     const drop = ramp(e, 0.25, 0.7)
     const visible = !roofOpen || drop > 0
     const height = roofHome.y + (roofOpen ? (1 - drop) * 16 : 0)
-    if (visible !== roof.visible || height !== roof.position.y) renderer.shadowMap.needsUpdate = true
+    // Saat atap bergerak, hitung ulang bayangan ponsel hanya di ujung transisi.
+    if (visible !== roof.visible || (height !== roof.position.y && (!mobile || height === roofHome.y))) {
+      renderer.shadowMap.needsUpdate = true
+    }
     roof.visible = visible
     roof.position.y = height
   }
@@ -514,7 +519,7 @@ export function createViewer(options: ViewerOptions): Viewer {
 
   /** Denah rata, dinding naik, lalu warna menyapu dari sisi pintu. */
   function playIntro(content: Object3D) {
-    if (options.reducedMotion() || inWalk()) {
+    if (mobile || options.reducedMotion() || inWalk()) {
       options.onIntroEnd()
       return
     }
@@ -568,10 +573,11 @@ export function createViewer(options: ViewerOptions): Viewer {
   async function load(): Promise<ViewerReady> {
     let buffer: ArrayBuffer
     try {
-      buffer = await download(options.modelUrl, abort.signal, options.onProgress)
+      buffer = await download(abort.signal)
     } catch (cause) {
       throw new SceneError('download', cause)
     }
+    if (mobile) await yieldToInput(abort.signal)
     let gltf
     try {
       gltf = await new GLTFLoader().parseAsync(buffer, '')
@@ -585,6 +591,7 @@ export function createViewer(options: ViewerOptions): Viewer {
       throw new DOMException('Penampil sudah ditutup', 'AbortError')
     }
 
+    if (mobile) await yieldToInput(abort.signal)
     const counts = new Map<string, number>()
     for (const { name } of (gltf.parser.json.nodes ?? []) as { name?: string }[])
       if (name) counts.set(name, (counts.get(name) ?? 0) + 1)
@@ -665,7 +672,7 @@ export function createViewer(options: ViewerOptions): Viewer {
     sun.target.position.copy(center)
     sun.position.copy(center).add(new Vector3(0.62, 1.15, 0.72).normalize().multiplyScalar(radius * 1.4))
     Object.assign(sun.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius, near: 1, far: radius * 3 })
-    sun.shadow.mapSize.setScalar(Math.min(renderer.capabilities.maxTextureSize, small && !options.detail ? 2048 : 4096))
+    sun.shadow.mapSize.setScalar(Math.min(renderer.capabilities.maxTextureSize, profile === 'compact' ? 1024 : small ? 2048 : 4096))
     sun.shadow.normalBias = 0.06
     sun.shadow.radius = 2
 
@@ -675,6 +682,7 @@ export function createViewer(options: ViewerOptions): Viewer {
     ground.receiveShadow = true
     scene.add(ground)
 
+    if (mobile) await yieldToInput(abort.signal)
     loaded = true
     renderer.shadowMap.needsUpdate = true
     goHome()

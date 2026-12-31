@@ -1,3 +1,4 @@
+import { deviceProfile } from '../../features/scene/profile.ts'
 import {
   AmbientLight, CanvasTexture, DirectionalLight, DoubleSide, Group,
   LatheGeometry, Mesh, MeshPhongMaterial, OrthographicCamera, Scene, SRGBColorSpace,
@@ -130,7 +131,9 @@ function takeaway(photo: HTMLImageElement) {
   return { cup: group, pour: pourInto(group,body,surface,lid) }
 }
 export function startStudio(canvas: HTMLCanvasElement, photo: HTMLImageElement, onReady: () => void) {
-  const gl = new WebGLRenderer({canvas, antialias:true, alpha:true})
+  const profile = deviceProfile()
+  const limit = profile === 'compact' ? 540 : profile === 'mobile' ? 900 : 2100
+  const gl = new WebGLRenderer({canvas, antialias:profile !== 'compact', alpha:true})
   gl.setClearColor(0,0)
   const stage = new Scene()
   const camera = new OrthographicCamera(-350,350,340,-340,1,2400)
@@ -152,7 +155,7 @@ export function startStudio(canvas: HTMLCanvasElement, photo: HTMLImageElement, 
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let begin = 0, pouring = false
   function size() {
-    const width = canvas.clientWidth ? Math.min(2100,Math.round(canvas.clientWidth*Math.max(1.5,window.devicePixelRatio))) : 1400
+    const width = canvas.clientWidth ? Math.min(limit,Math.round(canvas.clientWidth*Math.max(1.5,window.devicePixelRatio))) : 1400
     const height = Math.round(width*(pouring ? 1020 : 680)/700)
     if(canvas.width !== width || canvas.height !== height) gl.setSize(width,height,false)
     camera.top=pouring?680:340
