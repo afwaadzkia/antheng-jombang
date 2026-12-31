@@ -4,6 +4,7 @@ import {
   IconHome, IconMessageCircle, IconMoon, IconPlayerPause, IconPlayerPlay, IconSun, IconView360,
 } from '@tabler/icons-react'
 import type { Viewer } from '../../features/scene/viewer.ts'
+import { prepareModel } from '../../features/scene/model-data.ts'
 import { Status, Summary } from './ConditionsPanel.tsx'
 import { ramp, stillAt, stopIds } from '../../features/tour/path.ts'
 import { walkPose, type Destination } from '../../features/tour/destinations.ts'
@@ -27,7 +28,11 @@ const Preview = ({ failed = false }: { failed?: boolean }) => (
     </div>
   </div>
 )
-const Model = lazy(() => import('./Model.tsx').catch(() => ({ default: () => <Preview failed /> })))
+const Model = lazy(() => {
+  // Mulai unduhan bersama modul 3D tanpa menunggu inisialisasi WebGL.
+  prepareModel()
+  return import('./Model.tsx').catch(() => ({ default: () => <Preview failed /> }))
+})
 
 const seat = (i: number, focus: number) => {
   const area = areas[i]!

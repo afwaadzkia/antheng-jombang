@@ -3,6 +3,7 @@ import {
   IconArrowRight, IconChevronLeft, IconChevronRight, IconHome, IconWalk, IconMaximize, IconMinus, IconPlus, IconRotate, IconRotateClockwise,
 } from '@tabler/icons-react'
 import { prepareDetail } from '../../features/scene/detail.ts'
+import { deviceProfile } from '../../features/scene/profile.ts'
 import { type Viewer, type ViewerReady, createViewer } from '../../features/scene/viewer.ts'
 import { parseManifest, parseCamera } from '../../features/scene/manifest.ts'
 import { destinations, zoneAt, type Destination } from '../../features/tour/destinations.ts'
@@ -82,7 +83,8 @@ export default function Model({ stills, expanded, initial, start, visit, onViewe
       viewer.current?.dispose()
       viewer.current = null
     }
-    try {
+    function startViewer() {
+      if (!active) return
       const instance = createViewer({
         host, anchor, centered: true, detail: prepareDetail, horizonUrl, panoramas, stills, manifest: scene, camera: parseCamera(camera),
         reducedMotion,
@@ -101,11 +103,18 @@ export default function Model({ stills, expanded, initial, start, visit, onViewe
       })
       viewer.current = instance
       instance.ready.then(info => { if (active && viewer.current) setReady(info) }, fail)
-    } catch {
-      fail()
     }
+    function begin() {
+      try { startViewer() } catch { fail() }
+    }
+    // Dahulukan respons gulir dan sentuhan ketika konteks WebGL pertama dibuat.
+    let idle: number | undefined
+    if (deviceProfile() !== 'desktop' && typeof window.requestIdleCallback === 'function') {
+      idle = window.requestIdleCallback(begin, { timeout: 220 })
+    } else begin()
     return () => {
       active = false
+      if (idle !== undefined) window.cancelIdleCallback(idle)
       viewer.current?.dispose()
       viewer.current = null
     }

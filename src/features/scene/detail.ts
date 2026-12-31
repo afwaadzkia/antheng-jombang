@@ -1,10 +1,10 @@
 import { deviceProfile } from './profile.ts'
 import {
   Float32BufferAttribute, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, RepeatWrapping, Vector3,
-  SRGBColorSpace, TextureLoader, type Object3D, type Texture, type WebGLRenderer,
+  SRGBColorSpace, TextureLoader, Texture, DataTexture, type Object3D, type WebGLRenderer,
 } from 'three'
 import { materialsOf, meshesOf } from './resources.ts'
-import { loadCanopy } from './canopy.ts'
+import { loadCanopy, supportsCanopy } from './canopy.ts'
 import contactUrl from '../../assets/site/ringan/Lantai2048.webp'
 import timber from '../../assets/site/ringan/kayu-Diffuse.webp'
 import grain from '../../assets/site/ringan/kayu-nor_gl.webp'
@@ -59,30 +59,73 @@ function attachMaps(
   const mobile = deviceProfile() !== 'desktop'
   const anisotropy = Math.max(1, Math.min(mobile ? 2 : 8, renderer.capabilities.getMaxAnisotropy()))
   const pending = new Map<string, Promise<Texture | null>>()
-  const request = (url: string, color: boolean) => {
+  // Unduh secara paralel. Di HP, buka hanya satu WebP ukuran penuh pada
+  // satu waktu, lalu lepaskan salinan di RAM setelah tekstur masuk ke GPU.
+  let queue: Promise<unknown> = Promise.resolve()
+  const request = (url: string, color: boolean, flipY = false) => {
     const cached = pending.get(url)
     if (cached) return cached
-    const result = loader.loadAsync(url).then(texture => {
+    async function prepare(blob?: Blob) {
+      signal.throwIfAborted()
+      const bitmap = blob ? await createImageBitmap(blob, {
+        imageOrientation: flipY ? 'flipY' : 'from-image', premultiplyAlpha: 'none', colorSpaceConversion: 'none',
+      }).catch(() => null) : null
+      if (signal.aborted) { bitmap?.close(); return null }
+      const texture = bitmap ? new Texture(bitmap) : await loader.loadAsync(url)
       if (signal.aborted) { texture.dispose(); return null }
-      texture.flipY = false
+      texture.flipY = flipY
       texture.wrapS = texture.wrapT = RepeatWrapping
       texture.anisotropy = anisotropy
       if (color) texture.colorSpace = SRGBColorSpace
-      return bag.add(texture)
-    }).catch(() => null)
+      bag.add(texture)
+      if (mobile) {
+        if (bitmap) {
+          texture.needsUpdate = true
+          texture.onUpdate = () => bitmap.close()
+        }
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+        if (signal.aborted) return null
+        renderer.initTexture(texture)
+      }
+      return texture
+    }
+    async function load() {
+      if (!mobile) return prepare()
+      let blob: Blob | undefined
+      if (typeof createImageBitmap === 'function') {
+        const response = await fetch(url, { signal })
+        if (!response.ok) return null
+        blob = await response.blob()
+      }
+      const upload = queue.then(() => prepare(blob))
+      queue = upload.catch(() => null)
+      return upload
+    }
+    const result = load().catch(() => null)
     pending.set(url, result)
     return result
   }
   const contact = request(contactUrl, false)
-  void loadCanopy(request, bag, signal).then(decorate => {
+  void loadCanopy(request, bag, signal, mobile).then(decorate => {
     if (signal.aborted) return
     decorate(root)
     renderer.shadowMap.needsUpdate = true
     refresh()
   })
+  // Tekstur netral menjaga program GPU tetap sama saat gambar asli tiba.
+  function pixel(r = 255, g = 255, b = 255) {
+    const tex = bag.add(new DataTexture(new Uint8Array([r, g, b, 255]), 1, 1))
+    tex.needsUpdate = true
+    return tex
+  }
+  const white = mobile ? pixel() : null
+  const flat = mobile ? pixel(128, 128) : null
+  const ao = mobile ? pixel() : null
+  if (ao) ao.channel = 1
   const materials = new Set(meshesOf(root).flatMap(materialsOf))
   for (const material of materials) {
     if (!(material instanceof MeshStandardMaterial)) continue
+    if (ao && material.userData.contactShadow) material.aoMap = ao
     if (material.userData.contactShadow) void contact.then(map => {
       if (!map || signal.aborted) return
       map.channel = 1
@@ -97,19 +140,27 @@ function attachMaps(
     // Warna asli, tekstur lantai dan tajuk tetap dipakai. Hindari peta relief dan
     // kekasaran tambahan untuk permukaan kecil di HP.
     const maps = mobile && material.name !== 'HD_CVO' ? [finish.maps[0]] : finish.maps
+    if (mobile) {
+      material.map ??= white
+      if (material.name === 'HD_CVO') {
+        material.normalMap ??= flat
+        material.roughnessMap ??= white
+        material.metalnessMap ??= white
+      }
+    }
+    if (material.name === 'concrete') {
+      // Samakan saturasi beton halus dengan hasil grading pada salinan Blender.
+      material.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+          #include <map_fragment>
+          float luminanceHD = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+          diffuseColor.rgb = mix(vec3(luminanceHD), diffuseColor.rgb, 0.18);`)
+      }
+    }
     void Promise.all(maps.map((url, i) => request(url, i === 0))).then(([diffuse, normal, rough]) => {
       if (signal.aborted || !diffuse) return
       material.color.setRGB(...finish.tint)
       material.map = diffuse
-      if (material.name === 'concrete') {
-        // Samakan saturasi beton halus dengan hasil grading pada salinan Blender.
-        material.onBeforeCompile = shader => {
-          shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
-            #include <map_fragment>
-            float luminanceHD = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-            diffuseColor.rgb = mix(vec3(luminanceHD), diffuseColor.rgb, 0.18);`)
-        }
-      }
       material.normalMap = normal ?? null
       material.normalScale.set(finish.relief, -finish.relief)
       if (rough) {
@@ -157,6 +208,7 @@ function prepareFloors(root: Object3D, bag: Bag) {
  * Pindahkan geometri dalam koordinat lokal agar efek naik dan buka atap tetap sama. */
 function batchFurniture(root: Object3D, bag: Bag) {
   root.updateWorldMatrix(true, true)
+  const mobile = deviceProfile() !== 'desktop'
   const buckets = new Map<string, { parent: Object3D; parts: Mesh[] }>()
   for (const part of meshesOf(root)) {
     if (!part.visible || part.children.length || Array.isArray(part.material) || part.material.transparent) continue
@@ -164,7 +216,9 @@ function batchFurniture(root: Object3D, bag: Bag) {
     while (parent && parent !== root && !/^(AREA_[AB]|Ruang_album|ROOF_MAIN|Pohon_halaman)$/.test(parent.name)) {
       parent = parent.parent
     }
-    if (!parent || parent === root) continue
+    // Di HP, gabungkan juga bagian kendaraan dan bangunan di luar kelompok
+    // kursi. Biarkan titik pemasangan daun dan bidang yang bisa dipilih tetap utuh.
+    if (!parent || (parent === root && !mobile) || part.layers.mask !== 1 || supportsCanopy(part)) continue
     const key = [parent.uuid, part.geometry.uuid, part.material.uuid].join('/')
     const bucket = buckets.get(key)
     if (bucket) bucket.parts.push(part)
@@ -172,7 +226,7 @@ function batchFurniture(root: Object3D, bag: Bag) {
   }
   const matrix = new Matrix4()
   for (const { parent, parts } of buckets.values()) {
-    if (parts.length < 3 || parts.some(o => o.matrixWorld.determinant() <= 0)) continue
+    if (parts.length < (mobile ? 2 : 3) || parts.some(o => o.matrixWorld.determinant() <= 0)) continue
     const first = parts[0]!
     const group = bag.add(new InstancedMesh(first.geometry, first.material, parts.length))
     const inverse = parent.matrixWorld.clone().invert()

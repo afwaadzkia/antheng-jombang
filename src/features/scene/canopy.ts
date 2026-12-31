@@ -1,4 +1,4 @@
-import { DoubleSide, FrontSide, Mesh, MeshBasicMaterial, PlaneGeometry, type Object3D, type Texture } from 'three'
+import { DoubleSide, FrontSide, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, type Object3D, type Texture } from 'three'
 import TajukY0 from '../../assets/site/ringan/TajukY0.webp'
 import TajukY1 from '../../assets/site/ringan/TajukY1.webp'
 import TajukX0 from '../../assets/site/ringan/TajukX0.webp'
@@ -18,47 +18,67 @@ const crowns = [
     urls: [JacarandaY0, JacarandaY1, JacarandaX0, JacarandaX1, JacarandaZ0] },
 ]
 
+export function supportsCanopy(node: Object3D) {
+  return crowns.some(crown => crown.match.test(node.name))
+}
+
 /**
  * tajuk.py memotret dua irisan berbeda pada tiap sumbu mendatar dan satu
  * dari atas. Posisi mengikuti ruang lokal pohon glTF. Ranting dan dedaunan
  * model dasar tetap tampak dari dekat dan saat berkas tambahan gagal dimuat.
  */
 export async function loadCanopy(
-  request: (url: string, color: boolean) => Promise<Texture | null>,
-  bag: Bag, signal: AbortSignal,
+  request: (url: string, color: boolean, flipY: boolean) => Promise<Texture | null>,
+  bag: Bag, signal: AbortSignal, mobile: boolean,
 ) {
   const layers = await Promise.all(crowns.map(async crown => {
-    const maps = await Promise.all(crown.urls.map(url => request(url, true)))
+    const maps = await Promise.all(crown.urls.map(url => request(url, true, true)))
     return { ...crown, maps }
   }))
   return (root: Object3D) => {
     if (signal.aborted) return
     const plane = bag.add(new PlaneGeometry())
+    const inverse = new Matrix4()
+    if (mobile) {
+      root.updateWorldMatrix(true, true)
+      inverse.copy(root.matrixWorld).invert()
+    }
     for (const { match, size, x, y, z, maps } of layers) {
       const trees: Object3D[] = []
       root.traverse(node => { if (match.test(node.name)) trees.push(node) })
+      if (!trees.length) continue
       maps.forEach((map, i) => {
         if (!map) return
-        map.flipY = true
         const material = bag.add(new MeshBasicMaterial({
           // Tampak atas khusus denah. Dari bawah, bidang ini akan tampak
           // seperti garis datar di tengah pohon.
           map, side: i === 4 ? FrontSide : DoubleSide,
           toneMapped: false, alphaTest: .27, alphaToCoverage: true,
         }))
-        for (const tree of trees) {
-          const slice = new Mesh(plane, material)
-          slice.name = 'Tajuk_' + i
-          slice.castShadow = true
-          slice.position.set(x, y, z)
-          slice.scale.set(size, size, 1)
-          if (i === 4) slice.rotation.x = -Math.PI / 2
-          else {
-            if (i >= 2) slice.rotation.y = Math.PI / 2
-            slice.translateZ(size * (i % 2 === 0 ? .13 : -.13))
-          }
-          tree.add(slice)
+        const slice = new Mesh(plane, material)
+        slice.name = 'Tajuk_' + i
+        slice.castShadow = true
+        slice.position.set(x, y, z)
+        slice.scale.set(size, size, 1)
+        if (i === 4) slice.rotation.x = -Math.PI / 2
+        else {
+          if (i >= 2) slice.rotation.y = Math.PI / 2
+          slice.translateZ(size * (i % 2 === 0 ? .13 : -.13))
         }
+        if (!mobile) {
+          for (const tree of trees) tree.add(slice.clone())
+          return
+        }
+        // Posisi pohon tetap. Gambar semua salinan satu irisan dengan sekali panggil.
+        slice.updateMatrix()
+        const group = bag.add(new InstancedMesh(plane, material, trees.length))
+        group.castShadow = true
+        group.name = slice.name
+        const matrix = new Matrix4()
+        trees.forEach((tree, index) => {
+          group.setMatrixAt(index, matrix.multiplyMatrices(inverse, tree.matrixWorld).multiply(slice.matrix))
+        })
+        root.add(group)
       })
     }
   }

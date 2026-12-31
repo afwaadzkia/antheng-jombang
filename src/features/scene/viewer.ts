@@ -721,14 +721,26 @@ export function createViewer(options: ViewerOptions): Viewer {
     ground.receiveShadow = true
     scene.add(ground)
 
-    if (mobile) await yieldToInput(abort.signal)
+    if (mobile) {
+      await yieldToInput(abort.signal)
+      batch?.(requestDetails)
+      await yieldToInput(abort.signal)
+      // Selama GPU menyiapkan pencahayaan, poster dan navigasi tetap tersedia.
+      await renderer.compileAsync(scene, model)
+      await yieldToInput(abort.signal)
+    }
     loaded = true
     renderer.shadowMap.needsUpdate = true
     goHome()
     fit()
     playIntro(root)
-    batch?.(requestDetails)
+    if (!mobile) batch?.(requestDetails)
     paintSelection()
+    // Lepas poster setelah kesempatan menggambar bingkai interaktif pertama.
+    if (mobile) {
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+      abort.signal.throwIfAborted()
+    }
     return { disabledAreas, hasRoof: roof !== null }
   }
 

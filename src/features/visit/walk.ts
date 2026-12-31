@@ -265,6 +265,7 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
     const batch = prepareDetail(model, renderer, bag, abort.signal)
     if (abort.signal.aborted) { bag.release(); return }
     const center = new Box3().setFromObject(model).getCenter(new Vector3())
+    if (profile !== 'desktop') await yieldToInput(abort.signal)
     batch(redraw)
     sun.target.position.copy(center)
     sun.position.copy(center).add(new Vector3(22, 39, 12))
@@ -272,6 +273,11 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
     sun.shadow.camera.updateProjectionMatrix()
     illuminateRoom(model)
     scene.add(model)
+    if (profile !== 'desktop') {
+      await yieldToInput(abort.signal)
+      await renderer.compileAsync(scene, mapFirst ? map : eye)
+      await yieldToInput(abort.signal)
+    }
     ready = true
     fit()
     viewMap(mapFirst)
