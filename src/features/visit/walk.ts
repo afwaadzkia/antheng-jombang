@@ -5,6 +5,7 @@ import { createHorizon } from '../scene/panorama.ts'
 import { illuminateRoom } from '../scene/indoor.ts'
 import horizonUrl from '../../assets/site/hd/Latar6144.webp'
 import { download } from '../scene/model-data.ts'
+import manifest from '../../../public-demo/scene.json' with { type: 'json' }
 import {
   Box3, Color, DirectionalLight, HemisphereLight, MathUtils, Mesh, MeshStandardMaterial,
   NeutralToneMapping, OrthographicCamera, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene,
@@ -245,8 +246,9 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
       return
     }
     if (profile !== 'desktop') await yieldToInput(abort.signal)
-    for (const name of ['HIT_A', 'HIT_B', 'LANDMARK_CASHIER']) {
-      const hit = model.getObjectByName(name)
+    // Hanya sembunyikan bidang ketuk denah. LANDMARK_CASHIER memuat seluruh konter.
+    for (const { hit_node } of manifest.areas) {
+      const hit = model.getObjectByName(hit_node)
       if (hit) hit.visible = false
     }
     roof = model.getObjectByName('ROOF_MAIN')
