@@ -1,0 +1,322 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  IconArrowLeft, IconArrowRight, IconArrowUp, IconArrowUpRight,
+  IconBox, IconBrandInstagram, IconMapPin, IconMenu2, IconMessageCircle,
+  IconMoon, IconSun, IconX,
+} from '@tabler/icons-react'
+import { address, instagram, mapUrl } from '../content/site.ts'
+import { Band, ConditionsPanel, Status, useBoard } from './site/ConditionsPanel.tsx'
+import { useNear } from './site/use-near.ts'
+import { useSectionReveal } from './use-section-reveal.ts'
+import { Contact, Copy, Credits, Dialog, external } from './site/Details.tsx'
+import { areas, type Area } from './site/areas.ts'
+import logo from '../assets/site/ringan/logo.png'
+import windowPreview from '../assets/site/ringan/jendela.webp'
+import evening from '../assets/site/hd/Malam2304.webp'
+import '../styles/base.css'
+import '../styles/site.css'
+import { Explorer } from '../features/visit/Explorer.tsx'
+import { stopIds } from '../features/tour/path.ts'
+import { MenuNotes, type Notes } from './site/MenuNotes.tsx'
+import Cover from './site/Cover.tsx'
+import Journey from './site/Journey.tsx'
+import Roastery from './site/Roastery.tsx'
+import MenuBook from './site/MenuBook.tsx'
+import LocationMap from './site/LocationMap.tsx'
+
+import '../styles/walk.css'
+import '../styles/sela.css'
+import '../styles/notes.css'
+import '../styles/conditions.css'
+import '../styles/studio.css'
+import '../styles/roast.css'
+import '../styles/scroll.css'
+
+const sections = [
+  ['beranda', 'Beranda'], ['tur', 'Tur 3D'], ['area', 'Area'], ['menu', 'Menu'], ['tentang', 'Tentang'], ['lokasi', 'Lokasi'],
+] as const
+type Panel =
+  | { type: 'model'; group?: string }
+  | { type: 'contact'; area?: string; menu?: string }
+  | { type: 'area'; area: Area }
+  | { type: 'credits' }
+  | { type: 'conditions' }
+  | { type: 'catalog'; review?: boolean }
+type Show = (panel: Panel) => void
+
+function Brand() {
+  return (
+    <a className="brand" href="#beranda" aria-label="Antheng Jombang, beranda">
+      <img src={logo} alt="Antheng Jombang" />
+    </a>
+  )
+}
+
+function Header({ show }: { show: Show }) {
+  const [expanded, setExpanded] = useState(false)
+  const [active, setActive] = useState<string>('beranda')
+  const toggle = useRef<HTMLButtonElement>(null)
+  const header = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const blocks = sections.map(([id]) => document.getElementById(id)!)
+    let frame = 0
+    let last = ''
+    const update = () => {
+      frame = 0
+      const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2
+      const current = blocks.findLast(block => block.getBoundingClientRect().top <= innerHeight * 0.36)
+      const section = end ? 'lokasi' : current?.id ?? 'beranda'
+      header.current?.classList.toggle('scrolled', scrollY > 24)
+      if (last !== section) {
+        last = section
+        setActive(section)
+      }
+    }
+    const schedule = () => { frame ||= requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
+  }, [])
+  useEffect(() => {
+    if (!expanded) return
+    const outside = (e: Event) => {
+      if (!header.current?.contains(e.target as Node)) setExpanded(false)
+    }
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setExpanded(false)
+        toggle.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [expanded])
+
+  return (
+    <header className="topbar" ref={header} onClick={e => {
+      if ((e.target as Element).closest('a')) setExpanded(false)
+    }}>
+      <Band top />
+      <div className="frame bar-inner">
+        <Brand />
+        <button className="menu-toggle round" aria-controls="main-links" aria-expanded={expanded}
+          aria-label={expanded ? 'Tutup navigasi' : 'Buka navigasi'} ref={toggle} onClick={() => setExpanded(!expanded)}>
+          {expanded ? <IconX /> : <IconMenu2 />}
+        </button>
+        <nav id="main-links" aria-label="Utama" className={expanded ? 'expanded' : ''}>
+          {sections.map(([id, name]) => <a key={id} href={'#' + id} aria-current={id === active ? 'location' : undefined}>{name}</a>)}
+          <button className="nav-condition" onClick={() => { setExpanded(false); show({ type: 'conditions' }) }}>Kondisi</button>
+        </nav>
+        <button className="pill ask" onClick={() => { setExpanded(false); show({ type: 'contact' }) }}>
+          Tanya tempat <IconArrowUpRight />
+        </button>
+      </div>
+    </header>
+  )
+}
+
+function Gallery({ show }: { show: Show }) {
+  const rail = useRef<HTMLDivElement>(null)
+  const nearby = useNear(rail, 220, { delay: 55 })
+  const move = (way: number) => {
+    const list = rail.current!
+    const first = list.children[0] as HTMLElement
+    const next = list.children[1] as HTMLElement
+    const step = next.offsetLeft - first.offsetLeft
+    const last = list.scrollWidth - list.clientWidth
+    const target = way < 0 && list.scrollLeft < 2 ? last
+      : way > 0 && list.scrollLeft >= last - 2 ? 0
+      : list.scrollLeft + way * step
+    list.scrollTo({ left: target })
+  }
+  return (
+    <section className="frame block" id="area" aria-labelledby="area-title">
+      <div className="gallery-head" data-appear="heading">
+        <h2 id="area-title">Tempat duduk</h2>
+        <div className="arrows">
+          <button className="round" onClick={() => move(-1)} aria-label="Area sebelumnya"><IconArrowLeft /></button>
+          <button className="round" onClick={() => move(1)} aria-label="Area berikutnya"><IconArrowRight /></button>
+        </div>
+      </div>
+      <div className="gallery" ref={rail}>
+        {[areas[4]!, ...areas.slice(0, 4)].map(a => <button key={a.name} className="place" data-appear="place" aria-label={a.name} onPointerMove={e => {
+          if (e.pointerType !== 'mouse') return
+          const box = e.currentTarget.getBoundingClientRect()
+          e.currentTarget.style.setProperty('--lean', ((e.clientX - box.left) / box.width - .5) * 6 + 'deg')
+        }} onClick={() => show({ type: 'area', area: a })}>
+          <div className="place-image"><img src={nearby ? a.image : undefined}
+            srcSet={nearby ? a.small + ' 640w, ' + a.image + ' 960w' : undefined}
+            sizes="(max-width: 640px) 81vw, (max-width: 1000px) 46vw, 34vw" width="960" height="720" alt="" loading="lazy" decoding="async" /><Status id={a.id} /></div>
+          <span>{a.name}<IconArrowUpRight /></span>
+        </button>)}
+      </div>
+      <div className="tour-options" data-appear="links">
+        <a href="#tur"><IconBox /> Ikuti tur</a>
+        <a href="#jelajah/denah">Jelajahi sendiri <IconArrowUpRight /></a>
+      </div>
+    </section>
+  )
+}
+
+function About() {
+  const photo = useRef<HTMLDivElement>(null)
+  const visible = useNear(photo, 60, { delay: 55 })
+  return (
+    <section className="frame block about" id="tentang" aria-labelledby="about-title">
+      <div className="about-photo" ref={photo} data-appear="image">
+        <img src={visible ? windowPreview : undefined} width="1152" height="864" loading="lazy" decoding="async"
+          alt="Ilustrasi bangku kayu dekat jendela di Antheng Jombang" />
+      </div>
+      <div>
+        <h2 id="about-title" data-appear="heading">Tentang Antheng Jombang</h2>
+        <h3 data-appear>Visi</h3>
+        <p data-appear>Menjadi tempat ngopi pilihan dengan sajian yang enak dan suasana sehangat kampung halaman.</p>
+        <h3 data-appear>Misi</h3>
+        <p data-appear>Menjaga cita rasa setiap sajian dan melayani tamu dengan ramah dan cepat. Warung juga perlu bersih dan nyaman agar warga sekitar betah duduk dan mengobrol.</p>
+        <p className="about-source" data-appear>Dirangkum dari <a href="https://anthengwarkop.vercel.app/bantuan.html" {...external}>profil Antheng Tambak Beras <IconArrowUpRight /></a></p>
+      </div>
+    </section>
+  )
+}
+
+function Location() {
+  return (
+    <section className="frame block split visit" id="lokasi" aria-labelledby="visit-title">
+      <div>
+        <h2 id="visit-title" data-appear="heading">Lokasi</h2>
+        <address data-appear><IconMapPin />{address}</address>
+        <p data-appear>Posisi pintu masuk di peta masih perkiraan.</p>
+        <div className="button-row" data-appear="links">
+          <a className="pill" href={mapUrl} {...external} aria-label="Buka Google Maps">
+            <span><span className="map-prefix">Buka </span>Google Maps</span> <IconArrowUpRight />
+          </a>
+          <Copy value={address} label="Salin alamat" />
+        </div>
+      </div>
+      <LocationMap />
+    </section>
+  )
+}
+
+function Footer({ show }: { show: Show }) {
+  return (
+    <footer className="foot">
+      <div className="frame">
+        <div className="foot-main" data-appear="links">
+          <Brand />
+          <a href={instagram} {...external}><IconBrandInstagram /> @warkopantheng.jbg</a>
+          <a className="round" href="#beranda" aria-label="Kembali ke atas"><IconArrowUp /></a>
+        </div>
+        <div className="foot-bottom" data-appear="links">
+          <small>© {new Date().getFullYear()} Antheng Jombang</small>
+          <button onClick={() => show({ type: 'credits' })}>Kredit gambar dan 3D</button>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+function AreaDetails({ area, show }: { area: Area; show: Show }) {
+  const [night, setNight] = useState(false)
+  const [side, setSide] = useState(false)
+  return (
+    <>
+      <div className="place-photo">
+        <img key={String(night || side)} src={side ? area.other : night ? evening : area.large} alt={side ? (area.id === 'selasar' ? 'Meja roster dan bangku logam di sisi halaman' : 'Deretan bangku kayu di dekat jendela') : night ? 'Suasana halaman pada malam hari' : area.alt} />
+        {area.other && <button className="pill" onClick={() => setSide(!side)}>
+          {area.id === 'selasar' ? (side ? 'Lihat selasar' : 'Lihat meja di tepi halaman') : (side ? 'Lihat rak album' : 'Lihat sisi jendela')} <IconArrowRight />
+        </button>}
+        {area.group === 'area-a' && <button className="pill" onClick={() => setNight(!night)}>
+          {night ? <><IconSun /> Lihat saat siang</> : <><IconMoon /> Lihat saat malam</>}
+        </button>}
+      </div>
+      <div className="sheet-content">
+        <button type="button" className="area-conditions" onClick={() => show({ type: 'conditions' })}>
+          <Status id={area.id} time /> <span>Lihat area lain</span>
+        </button>
+        <p>{area.text}</p>
+        <div className="button-row">
+          <button className="pill" onClick={() => show({ type: 'contact', area: area.name })}><IconMessageCircle /> Tanya tempat</button>
+          <a className="inline-action" href={'#jelajah/' + area.id}><IconBox /> Lihat dalam 3D</a>
+        </div>
+      </div>
+    </>
+  )
+}
+
+const hash = () => window.location.hash.slice(1)
+
+export default function SiteApp() {
+  const { ribbon } = useBoard()
+  const [notes, update] = useState<Notes>(() => new Map())
+  const [panel, show] = useState<Panel | null>(null)
+  const [route, setRoute] = useState(hash)
+  const root = useSectionReveal()
+  const exploring = route.startsWith('jelajah/')
+  const destination = route.slice('jelajah/'.length)
+  useEffect(() => {
+    const sync = () => { show(null); setRoute(hash()) }
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+  useLayoutEffect(() => {
+    if (!exploring && (!scrollY || route === 'tur' || route === 'beranda')) document.getElementById(route || 'beranda')?.scrollIntoView({ behavior: 'instant' })
+  }, [route, exploring])
+
+  const exitWalk = () => {
+    if (history.state?.anthengWalk) return history.back()
+    history.replaceState(null, '', '#beranda')
+    setRoute('beranda')
+  }
+  const title = panel?.type === 'conditions' ? 'Kondisi area' : panel?.type === 'area' ? panel.area.name : panel?.type === 'catalog' ? (panel.review ? 'Catatan ngopi' : 'Semua menu')
+    : panel?.type === 'credits' ? 'Kredit gambar dan 3D' : panel?.type === 'contact' && panel.menu ? 'Tanya menu' : 'Tanya tempat'
+  return (
+    <div ref={root} className={ribbon ? 'has-ribbon' : undefined} onClick={e => {
+      // Simpan posisi baca untuk tombol kembali dan tombol Esc di ruang 3D.
+      if (e.defaultPrevented || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#jelajah/"]')
+      if (!a) return
+      e.preventDefault()
+      history.pushState({ anthengWalk: true }, '', a.hash)
+      show(null)
+      setRoute(hash())
+    }}>
+      <a href="#konten" className="skip">Ke konten utama</a>
+      <Header show={show} />
+      <main id="konten">
+        <Roastery exploring={exploring} conditions={() => show({ type: 'conditions' })} />
+        <div id="tur">
+          <Journey exploring={exploring} expanded={panel?.type === 'model'} initial={panel?.type === 'model' ? panel.group : undefined}
+            expand={group => show({ type: 'model', group })} close={() => show(null)}
+            conditions={() => show({ type: 'conditions' })} ask={area => show({ type: 'contact', area })} />
+        </div>
+        <Gallery show={show} />
+        <Cover />
+        <MenuBook browse={() => show({ type: 'catalog' })} ask={menu => show({ type: 'contact', menu })} />
+        <About />
+        <Location />
+      </main>
+      <Footer show={show} />
+      {exploring && <Explorer key={route} initial={stopIds.find(id => id === destination) ?? 'pintu'}
+        mapFirst={destination === 'denah'} onExit={exitWalk} />}
+      {panel && panel.type !== 'model' && <Dialog key={panel.type} type={panel.type} title={title} close={() => show(null)}>
+        {panel.type === 'conditions' && <ConditionsPanel choose={area => show({ type: 'area', area })} ask={() => show({ type: 'contact' })} />}
+        {panel.type === 'area' && <AreaDetails area={panel.area} show={show} />}
+        {panel.type === 'contact' && <Contact area={panel.area} menu={panel.menu} />}
+        {panel.type === 'catalog' && <MenuNotes notes={notes} update={update} review={!!panel.review} setReview={review => show({ type: 'catalog', review })} />}
+        {panel.type === 'credits' && <Credits />}
+      </Dialog>}
+    </div>
+  )
+}

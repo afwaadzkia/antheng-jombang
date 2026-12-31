@@ -1,0 +1,174 @@
+.book-frame { max-width: 1060px; padding-block: clamp(30px, 5svh, 60px); }
+.book-top, .book-actions, .turns {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.book-top { margin-bottom: 30px; }
+.book {
+  display: grid;
+  position: relative;
+  grid-template-columns: 1fr 1fr;
+  height: clamp(465px, min(41vw, 100svh - 345px), 565px);
+  perspective: 1840px;
+  border-radius: 14px;
+  box-shadow: 0 2px #e8dfc9, 0 4px #bdaa8b, 0 6px #fff7e7, 0 8px #12382a,
+    0 14px 20px -12px #26190580, 0 24px 50px -24px #3a290e5e;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.book-photo, .book-cover, .paper { position: relative; height: 100%; min-width: 0; overflow: hidden; }
+.book-photo { background: #402f19; border-radius: 14px 3px 3px 14px; }
+.book-photo img { width: 100%; height: 100%; object-fit: cover; }
+.book-photo::after, .paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(270deg, #2b1a093d, transparent 9%);
+}
+.book-cover, .paper {
+  border-radius: 3px 14px 14px 3px;
+  background: #fffcf0;
+  width: 100%;
+}
+.book-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(90deg, #00181288, #00342b00 3%, #ffffff0a 4%, #001c1577 5%, transparent 7%),
+    radial-gradient(ellipse at 70% 0%, #235446 0%, #103c31 58%, #0f3128);
+  color: #f8d380;
+  padding-left: 4%;
+  font: 500 1rem/1.5 var(--isi);
+}
+.book-cover::after {
+  content: '';
+  position: absolute;
+  inset: 5% 6% 5% 10%;
+  border: 1px solid #e6bd638f;
+  outline: 1px solid #e6bd634d;
+  outline-offset: 6px;
+  border-radius: 3px;
+}
+.book-cover > img { width: 155px; margin-block: -30px -14px; }
+.book-cover strong {
+  font: italic 700 clamp(5.2rem, 8.2vw, 8rem)/1.15 Georgia, serif;
+  margin: 4px 0 18px;
+  text-transform: none;
+  letter-spacing: -.065em;
+  color: #ffefbc;
+  text-shadow: 0 2px 1px #061910;
+}
+.book-cover b {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  text-transform: none;
+  letter-spacing: 0;
+  background: var(--gold);
+  color: var(--ink);
+  border-radius: 100px;
+  margin-top: 40px;
+  padding: 12px 23px;
+  font: 600 .93rem var(--judul);
+  transition: transform .32s var(--ease);
+}
+.book-cover:hover b { transform: translateX(5px); }
+.book-cover:focus-visible { outline-color: white; outline-offset: -6px; }
+.paper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6% 9% 7% 10%;
+}
+.paper::after { transform: scaleX(-1); background: linear-gradient(270deg, #38251338, #6752360a 6%, transparent 11%); }
+.paper h3 { font: italic 700 clamp(2.4rem, 4vw, 3.8rem)/1.1 Georgia, serif; margin: 19px 0 15px; }
+.paper .prices li:last-child { border: 0; }
+.leaf, .stationary { position: absolute; top: 0; bottom: 0; right: 0; width: 50%; pointer-events: none; }
+.stationary.left { left: 0; }
+.leaf {
+  transform-style: preserve-3d;
+  transform-origin: left;
+  animation: turn .72s cubic-bezier(.37,.05,.19,1) both;
+}
+.backward { animation-direction: reverse; }
+.leaf > div { backface-visibility: hidden; position: absolute; inset: 0; box-shadow: 2px 4px 20px #482f1626; }
+.leaf .back { transform: rotateY(180deg); }
+.leaf-banner { display: none; }
+@keyframes turn {
+  from { transform: rotateY(0); }
+  to { transform: rotateY(-180deg); }
+}
+.book-actions { margin: 28px auto 12px; }
+.book-actions .inline-action { min-width: 140px; }
+.book-actions :disabled { cursor: default; opacity: .46; text-decoration: none; }
+.turns span { text-align: center; min-width: 118px; font: 600 .9rem var(--judul); }
+.book-frame .note { text-align: center; }
+.book-frame .note a { color: var(--ink); text-decoration: underline; }
+.book-frame .note svg { width: 1.1em; height: 1.1em; }
+
+@media (min-width: 741px) and (max-height: 820px) {
+  .book-frame { padding-block: 28px; }
+  .book-top { margin-bottom: 22px; }
+  .book { height: clamp(415px, 100svh - 300px, 490px); }
+  .paper h3 { font-size: 2.8rem; margin-block: 10px; }
+  .paper .prices li { padding-block: 9px; }
+  .book-cover > img { width: 134px; }
+  .book-cover b { margin-top: 20px; }
+}
+@media (max-width: 950px) {
+  .paper { padding-inline: 7%; }
+  .paper .prices li { font-size: .94rem; gap: 8px; }
+  .prices strong { font-size: .9rem; }
+}
+@media (max-width: 740px) {
+  .book-top { flex-direction: column; margin-bottom: 20px; gap: 18px; }
+  .book-frame { max-width: 520px; }
+  .book { display: block; height: 488px; background: #d8ccb3; }
+  .book > .book-photo { height: 132px; border-radius: 12px 12px 0 0; }
+  .book > .book-photo span, .stationary, .leaf .back { display: none; }
+  .book > .book-cover { position: absolute; inset: 0; }
+  .book-cover strong { font-size: min(20vw, 5.1rem); }
+  .book-cover { font-size:.94rem; }
+  .paper, .book-cover { border-radius: 10px; }
+  .paper { height: calc(100% - 132px); border-top-left-radius: 0; border-top-right-radius: 0; padding: 16px 6%; }
+  .paper h3 { font-size: 2rem; margin: 8px 0 4px; }
+  .paper .prices li { padding-block: 8px; line-height: 1.35; }
+  .leaf { width: 100%; animation: turn-mobile .51s var(--ease) both; }
+  .leaf .paper { position: absolute; bottom: 0; }
+  .leaf .book-photo { height: 132px; border-radius: 12px 12px 0 0; }
+  .leaf .book-photo span { display: none; }
+  .leaf .front { background: #faf2dd; border-radius: 10px; }
+  .leaf-banner { display: block; }
+  .leaf.backward { animation-direction: reverse; }
+  .book-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 24px auto 4px; }
+  .book-actions .inline-action { min-width: auto; }
+  .turns { grid-column: 1/-1; grid-row: 1; }
+  .book-frame .note { font-size: .845rem; }
+  .book-frame .switches { width: 100%; }
+}
+@media (max-width: 374px) {
+  .book-frame .switches button { font-size:.81rem; padding-inline:5px; }
+  .book-actions .inline-action { font-size:.85rem; }
+  .paper .prices li, .paper .prices strong { font-size: .86rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaf, .stationary { display: none; }
+}
+@media (max-width: 740px) and (max-height: 800px) {
+  .book-frame { padding-block: 24px; }
+  .book-top { margin-bottom: 14px; gap: 12px; }
+  .book { height: 430px; }
+  .book .book-photo { height: 96px; }
+  .paper { height: calc(100% - 96px); }
+  .paper .prices li { padding-block: 6px; }
+  .book-cover > img { width: 134px; }
+  .book-cover b { margin-top: 25px; }
+}
+@keyframes turn-mobile {
+  from { transform: rotateY(0); }
+  to { transform: rotateY(-90deg); }
+}

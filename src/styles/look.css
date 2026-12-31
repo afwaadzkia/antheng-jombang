@@ -1,0 +1,134 @@
+.look, .look-surface { position: absolute; inset: 0; }
+.look {
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  color: var(--cream);
+  background: linear-gradient(#19120f50, transparent 22%, transparent 58%, #19120fd9);
+  animation: fade .3s ease;
+}
+.look-surface {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.look-surface:focus { outline: 0; box-shadow: none; }
+.look-surface:active { cursor: grabbing; }
+.look > .frame { position: relative; }
+.look :is(button, a) { pointer-events: auto; }
+.look-bottom {
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+  padding-bottom: max(5svh, env(safe-area-inset-bottom), 24px);
+}
+.look-title p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 8px;
+  font: 500 .95rem/1.35 var(--isi);
+  color: var(--gold);
+}
+.look-title svg { width: 25px; height: 25px; }
+.look-title h2 { font-size: clamp(1.7rem, 3.1vw, 3.2rem); }
+.look-action { justify-self: end; }
+.look-action .pill {
+  color: var(--ink);
+  background: var(--gold);
+  font-size: .9rem;
+  min-height: 48px;
+  padding: 12px 20px;
+}
+.look-action .pill:hover { background: #ffdd79; }
+.look-turn {
+  display: flex;
+  justify-self: center;
+  align-items: center;
+  background: #271f19db;
+  border: 1px solid #ffffff63;
+  border-radius: 40px;
+  padding: 3px;
+  box-shadow: 0 5px 24px #061a1426;
+}
+.look-turn button {
+  min-height: 46px;
+  min-width: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 40px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background .2s;
+}
+.look-turn button:hover { background: #ffffff20; }
+.look-turn button:nth-child(2) { min-width: 94px; }
+.look-turn button:nth-child(2) span:first-child { color: var(--gold); line-height: 1; }
+.look-turn button:nth-child(2) span:last-child { min-width: 4ch; text-align: left; }
+.look-hint {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(max(5svh, env(safe-area-inset-bottom), 24px) + 68px);
+  text-shadow: 0 1px 7px #001910cc;
+  font-size: .92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: opacity .25s;
+}
+.look-hint[aria-hidden="true"] { opacity: 0; }
+.walk-info .look-open {
+  margin-top: 12px;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font: 600 .89rem var(--judul);
+  border-radius: 50px;
+  background: #271f19db;
+  border: 1px solid #ffffff85;
+  padding: 8px 15px;
+}
+.walk-info .look-open:hover { background: var(--ink); }
+.walk-info .pill + .look-open { margin-left: 10px; }
+@media (max-width: 850px) {
+  .look-title h2 { font-size: 1.65rem; }
+  .look-action .pill { padding: 10px 14px; font-size: .835rem; }
+}
+@media (max-width: 700px) {
+  .look-bottom { grid-template-columns: 1fr auto; gap: 16px 6px; align-items: center; }
+  .look-title { grid-column: 1/-1; }
+  .look-turn { justify-self: start; }
+  .look-turn button { min-width: 43px; min-height: 44px; }
+  .look-turn button:nth-child(2) { min-width: 69px; font-size: .87rem; gap: 5px; }
+  .look-action .pill { padding-inline: 13px; gap: 5px; font-size: .79rem; }
+  .look-hint { position: static; transform: none; grid-column: 1/-1; text-align: center; font-size: .85rem; }
+  .walk-info .pill + .look-open { font-size: .815rem; padding-inline: 11px; }
+  .walk-bottom .walk-info .pill { padding-inline: 13px; font-size: .83rem; }
+}
+@media (max-width: 390px) {
+  .look-action .pill svg { display: none; }
+  .look-action .pill { padding-inline: 9px; font-size: .74rem; }
+  .walk-info .pill + .look-open { margin-left: 6px; }
+  .walk-bottom .walk-info .pill { font-size: .78rem; }
+}
+@media (max-width: 350px) {
+  .look-bottom { grid-template-columns: 1fr; gap: 10px; text-align: center; }
+  .look-action, .look-turn { justify-self: center; }
+  .look-title p { justify-content: center; }
+  .walk-info .pill + .look-open svg, .walk-bottom .walk-info .pill svg { display: none; }
+}
+@media (max-height: 490px) {
+  .look-bottom { padding-bottom: 12px; gap: 7px; }
+  .look-hint, .look-title p { display: none; }
+  .look-title h2 { font-size: 1.35rem; }
+  .look .walk-top { padding-top: 10px; }
+}

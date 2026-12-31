@@ -1,0 +1,82 @@
+/* Animasi masuk hanya berjalan sekali. Posisi awal tetap dipakai untuk perhitungan tata letak. */
+@keyframes rise {
+  from { opacity: 0; translate: 0 var(--rise, 14px); }
+  to   { opacity: 1; translate: 0 0; }
+}
+@keyframes uncover {
+  from { opacity: .35; clip-path: inset(5% 0 9%); }
+  to   { opacity: 1; clip-path: inset(0); }
+}
+@keyframes cup-depth {
+  from { translate: 0 0; }
+  to   { translate: 0 var(--cup-drift, min(10svh, 90px)); }
+}
+@keyframes title-depth {
+  from { translate: 0 0; }
+  to   { translate: 0 -4svh; }
+}
+@keyframes photo-depth {
+  from { translate: 0 -2%; scale: 1.05; }
+  to   { translate: 0 2%; scale: 1.05; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-appear][data-reveal="pending"]:not(:focus-within) { opacity: 0; }
+  [data-appear][data-reveal="visible"] {
+    animation: rise .58s var(--ease) var(--wait, 0s) backwards;
+  }
+  [data-appear="heading"][data-reveal="visible"] {
+    --rise: 21px;
+    animation-duration: .68s;
+  }
+  [data-appear="image"][data-reveal="visible"] {
+    animation: uncover .78s var(--ease) backwards;
+  }
+  [data-appear="place"] { --rise: 22px; }
+  .place:nth-child(2) { --wait: 65ms; }
+  .place:nth-child(3) { --wait: 130ms; }
+  [data-appear="book"] { --rise: 24px; --wait: 60ms; }
+  [data-appear="links"] { --rise: 9px; --wait: 60ms; }
+  .about h3 + p, .visit address { --wait: 55ms; }
+  .visit address + p { --wait: 85ms; }
+  .observer-area { --rise: 8px; }
+  .foot { overflow: clip; }
+  .walk-bottom nav button::before { transition: background-color .32s ease; }
+  .walk-bottom nav button { transition: color .28s ease; }
+
+  /* Gerak mengikuti posisi gulir. Kamera tur tetap diatur oleh Journey. */
+  @supports (animation-timeline: view()) and (animation-range: exit 0% exit 100%) {
+    .roast { view-timeline: --intro block; }
+    @media (max-aspect-ratio: 1/1) {
+      .roast { --cup-drift: min(4svh, 30px); }
+    }
+    .roast-object {
+      animation: lift-coffee .55s var(--ease) backwards, cup-depth auto linear both;
+      animation-timeline: auto, --intro;
+      animation-range: normal, exit 0% exit 100%;
+    }
+    .roast-copy {
+      animation: title-depth auto linear both;
+      animation-timeline: --intro;
+      animation-range: exit 0% exit 100%;
+    }
+    .about-photo, .still-image { view-timeline: --photo block; }
+    .about-photo img {
+      animation: photo-depth auto linear both;
+      animation-timeline: --photo;
+      animation-range: entry 0% exit 100%;
+    }
+    .still-image img {
+      animation: fade .42s ease backwards, photo-depth auto linear both;
+      animation-timeline: auto, --photo;
+      animation-range: normal, entry 0% exit 100%;
+    }
+  }
+}
+
+.roast-object canvas[data-pouring="true"] { position: absolute; left: 0; height: 150%; top: -50%; }
+@media (max-aspect-ratio: 1/1) {
+  .roast-object canvas[data-pouring="true"] {
+    mask-image: linear-gradient(transparent 24%, black 34%);
+  }
+}
