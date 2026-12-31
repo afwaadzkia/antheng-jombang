@@ -114,4 +114,10 @@ span.density, .place span.density {
 .observer > .status-ribbon { position: sticky; z-index: 2; top: 0; }
 .observer .inline-action { cursor: pointer; }
 .has-ribbon .walk__tools { top: max(42%, 168px); }
+.condition-list.compare button { grid-template-columns: auto 1fr auto; }
+.condition-list.compare img { width: clamp(72px, 19vw, 94px); }
+.condition-list.compare button > svg { display: block; color: var(--rust); }
+.condition-question > span { font-size: .88rem; color: var(--muted); }
+.condition-panel .filters button { min-height: 44px; }
+.condition-panel .filters { gap: 8px; }
 @media (max-height: 530px) { .has-ribbon .walk__tools { top: 92px; } }

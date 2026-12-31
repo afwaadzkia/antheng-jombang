@@ -1,39 +1,33 @@
 import { useState } from 'react'
 import {
-  IconArrowRight, IconArrowsShuffle, IconBox, IconChevronLeft, IconChevronRight, IconMinus, IconPlus, IconShare,
+  IconArrowRight, IconArrowsShuffle, IconBox, IconChevronLeft, IconChevronRight, IconMinus, IconPlus,
 } from '@tabler/icons-react'
-import { limits, planHash, preferences, suggestedArea, suggestions, type Plan, type Suggestion } from '../../domain/plan.ts'
+import {
+  draftHash, limits, planHash, preferences, suggestedArea, suggestions, summarize,
+  type Draft, type Notes, type Plan,
+} from '../../domain/plan.ts'
 import { rupiah } from '../../domain/format.ts'
 import { areas } from './areas.ts'
 import { Status, useBoard } from './ConditionsPanel.tsx'
 import { checkTime } from './conditions.ts'
-import { Copy } from './Details.tsx'
+import { Share } from './Details.tsx'
 import '../../styles/plan.css'
 
 type Props = {
   plan: Plan
   change: (next: Plan) => void
-  add: (choice: Suggestion, people: number) => void
-  hasNotes: boolean
+  edit: (draft: Draft) => void
+  saved?: Draft
+  notes?: Notes
+  reviewing: boolean
+  toggle: () => void
   ask: (area: string) => void
   invalid: boolean
 }
 const ids = areas.map(a => a.id)
 
-function Share({ link, text }: { link: string; text: string }) {
-  const [fallback, setFallback] = useState(false)
-  if (fallback || typeof navigator.share !== 'function') return <Copy label="Salin tautan" value={link} />
-  async function send() {
-    try {
-      await navigator.share({ title: 'Ngopi di Antheng Jombang', text, url: link })
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) setFallback(true)
-    }
-  }
-  return <button className="inline-action" onClick={send}><IconShare aria-hidden="true" /> Bagikan</button>
-}
-
-export default function PlanSheet({ plan, change, add, hasNotes, ask, invalid }: Props) {
+export default function PlanSheet({ plan, change, edit, saved, notes, reviewing, toggle, ask, invalid }: Props) {
+  const [replace, setReplace] = useState('')
   const { reports, error } = useBoard()
   const state = (id: string) => reports[id]?.status ?? 'unknown'
   const preferred = suggestedArea(ids, state)
@@ -42,10 +36,14 @@ export default function PlanSheet({ plan, change, add, hasNotes, ask, invalid }:
   const status = state(area.id)
   const alternative = areas.find(a => a.id === preferred && a.id !== area.id && state(a.id) === 'open')
   const { people, taste, limit } = plan
-  const options = suggestions(plan)
-  const choice = options[plan.pick]!
-  const link = new URL(planHash({ ...plan, area: area.id }), location.href).href
-  const text = 'Ngopi di Antheng Jombang, ' + area.name.toLowerCase() + ' · ' + people + ' orang. Perkiraan ' + rupiah(choice.each) + ' per orang. Cek kondisi area di sini.'
+  const options = notes ? [] : suggestions(plan)
+  const choice = notes ? summarize(notes, people) : options[plan.pick]!
+  const current = { ...plan, area: area.id }
+  const link = new URL(notes ? draftHash({ plan: current, notes }) : planHash(current), location.href).href
+  const text = 'Ngopi di Antheng Jombang, ' + area.name.toLowerCase() + ' · ' + people + ' orang. Perkiraan total ' + rupiah(choice.total) + '. Cek rincian dan kondisi area di sini.'
+  const overwrite = saved && !reviewing
+  const editing = () => edit({ plan: current, notes: notes ?? new Map(choice.lines) })
+  const over = choice.total - people * limit
   const selectArea = (step: number) => change({ ...plan, area: areas[(index + step + areas.length) % areas.length]!.id })
   // Setelah mulai menyusun menu, perubahan laporan tidak boleh memindahkan pilihan pengunjung.
   const input = (next: Partial<Plan>) => change({ ...plan, area: area.id, ...next, pick: 0 })
@@ -65,58 +63,78 @@ export default function PlanSheet({ plan, change, add, hasNotes, ask, invalid }:
       </div>
     </div>
     <div className="plan-status" aria-live="polite">
-      <span>{error ? 'Laporan tidak tersedia' : !preferred ? 'Semua area penuh atau tutup' : status === 'unknown' ? 'Belum ada laporan baru' : checkTime(reports[area.id])}</span>
+      <span>{error ? 'Laporan tidak tersedia' : !preferred ? 'Semua area penuh atau tutup' : status === 'unknown' ? 'Cek untuk ' + people + ' orang' : checkTime(reports[area.id])}</span>
       {alternative && status !== 'open'
         ? <button onClick={() => change({ ...plan, area: alternative.id })}>{alternative.name} longgar <IconArrowRight aria-hidden="true" /></button>
         : <button onClick={() => ask(area.name)}>Tanya tempat <IconArrowRight aria-hidden="true" /></button>}
     </div>
     <div className="plan-body">
-      <div className="plan-inputs">
-        <div>
-          <span id="party-label">Berapa orang?</span>
-          <div className="party" role="group" aria-labelledby="party-label">
-            <button aria-label="Kurangi orang" disabled={people === 1} onClick={() => input({ people: people - 1 })}><IconMinus /></button>
-            <output aria-label="Jumlah orang">{people}</output>
-            <button aria-label="Tambah orang" disabled={people === 20} onClick={() => input({ people: people + 1 })}><IconPlus /></button>
-          </div>
+      {overwrite && <button className="plan-return" onClick={() => { setReplace(''); toggle() }}>
+        <IconChevronLeft aria-hidden="true" /> Catatanmu · {rupiah(summarize(saved.notes, saved.plan.people).total)}
+      </button>}
+      {notes ? <>
+        <div className="plan-heading">
+          <h3>{reviewing ? 'Catatanmu' : 'Catatan teman'}</h3>
+          {reviewing && <button onClick={toggle}>Cari saran <IconArrowRight aria-hidden="true" /></button>}
         </div>
-        <label>Bujet per orang
-          <select value={limit} onChange={e => input({ limit: Number(e.target.value) })}>
-            {limits.map(value => <option key={value} value={value}>{rupiah(value)}</option>)}
-          </select>
-        </label>
-      </div>
-      <div className="plan-tastes" role="group" aria-label="Pilihan minuman">
-        {preferences.map(pref => <button key={pref} aria-pressed={taste === pref} onClick={() => input({ taste: pref })}>
-          {pref === 'campur' ? people > 1 ? 'Campur' : 'Bebas' : pref === 'kopi' ? 'Kopi' : 'Nonkopi'}
-        </button>)}
-      </div>
-      <div className="plan-heading">
-        <h3>Saran menu</h3>
-        <button onClick={() => change({ ...plan, area: area.id, pick: (plan.pick + 1) % options.length })}>
-          <IconArrowsShuffle aria-hidden="true" /> Ganti menu
-        </button>
-      </div>
+        <p className="plan-party">{people} orang · Bujet {rupiah(limit)} per orang</p>
+      </> : <>
+        <div className="plan-inputs">
+          <div>
+            <span id="party-label">Berapa orang?</span>
+            <div className="party" role="group" aria-labelledby="party-label">
+              <button aria-label="Kurangi orang" disabled={people === 1} onClick={() => input({ people: people - 1 })}><IconMinus /></button>
+              <output aria-label="Jumlah orang">{people}</output>
+              <button aria-label="Tambah orang" disabled={people === 20} onClick={() => input({ people: people + 1 })}><IconPlus /></button>
+            </div>
+          </div>
+          <label>Bujet per orang
+            <select value={limit} onChange={e => input({ limit: Number(e.target.value) })}>
+              {limits.map(value => <option key={value} value={value}>{rupiah(value)}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="plan-tastes" role="group" aria-label="Pilihan minuman">
+          {preferences.map(pref => <button key={pref} aria-pressed={taste === pref} onClick={() => input({ taste: pref })}>
+            {pref === 'campur' ? people > 1 ? 'Campur' : 'Bebas' : pref === 'kopi' ? 'Kopi' : 'Nonkopi'}
+          </button>)}
+        </div>
+        <div className="plan-heading">
+          <h3>Saran menu</h3>
+          <button onClick={() => change({ ...plan, area: area.id, pick: (plan.pick + 1) % options.length })}>
+            <IconArrowsShuffle aria-hidden="true" /> Ganti menu
+          </button>
+        </div>
+      </>}
       <div aria-live="polite" aria-atomic="true">
         <ul className="plan-lines">
-          {choice.lines.map(([item, n]) => <li key={item.name}>
+          {choice.lines.map(([item, n]) => <li key={item.category + '-' + item.name}>
             <span>{n} × {item.name}</span><span>{rupiah(n * item.price)}</span>
           </li>)}
         </ul>
       </div>
+      {notes && <p className="plan-balance" data-over={over > 0}>
+        {over > 0 ? 'Melebihi bujet ' + rupiah(over) : over === 0 ? 'Pas sesuai bujet' : 'Sisa bujet ' + rupiah(-over)}
+      </p>}
       <p className="plan-note">Harga perkiraan. Tempat dan menu belum dipesan.</p>
     </div>
     <div className="plan-bottom">
       <div className="plan-total" aria-live="polite" aria-atomic="true">
-        <span><b>{rupiah(choice.each)}</b> / orang</span>
+        <span>{choice.total % people > 0 && 'Maks. '}<b>{rupiah(choice.each)}</b> / orang</span>
         <span>Total {rupiah(choice.total)}</span>
       </div>
-      <div className="plan-actions">
+      {overwrite && replace === link ? <>
+        <p role="alert" className="plan-confirm">Ganti catatan {rupiah(summarize(saved.notes, saved.plan.people).total)} dengan pilihan ini?</p>
+        <div className="plan-actions">
+          <button className="inline-action" onClick={() => setReplace('')}>Batal</button>
+          <button className="pill" onClick={editing}>Ya, ganti</button>
+        </div>
+      </> : <div className="plan-actions">
         <Share key={link} link={link} text={text} />
-        <button className="pill" onClick={() => add(choice, people)}>
-          {hasNotes ? 'Tambah ke catatan' : 'Atur patungan'} <IconArrowRight aria-hidden="true" />
+        <button className="pill" onClick={() => overwrite ? setReplace(link) : editing()}>
+          {overwrite ? 'Pakai pilihan ini' : reviewing ? 'Ubah porsi' : 'Atur patungan'} <IconArrowRight aria-hidden="true" />
         </button>
-      </div>
+      </div>}
     </div>
   </div>
 }

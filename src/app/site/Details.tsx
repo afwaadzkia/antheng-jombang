@@ -1,13 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  IconArrowUpRight, IconBrandInstagram, IconBrandWhatsapp, IconCheck, IconCopy, IconX,
+  IconBrandInstagram, IconBrandWhatsapp, IconCheck, IconCopy, IconShare, IconX,
 } from '@tabler/icons-react'
 import { chatLink, instagram, whatsapp } from '../../content/site.ts'
-import { LICENSE_URL, polyhaven, polyhavenLicense, vehicles } from '../../content/demo/credits.ts'
-import dm from '../../assets/lisensi/dm.txt?raw'
-import script from '../../assets/lisensi/ooohbaby.txt?raw'
-import poppins from '../../assets/lisensi/poppins.txt?raw'
-import tabler from '../../assets/lisensi/tabler.txt?raw'
 import { Band } from './ConditionsPanel.tsx'
 import { areas } from './areas.ts'
 
@@ -118,24 +113,15 @@ export function Contact({ area, menu, count: initial = 2 }: { area?: string; men
   )
 }
 
-const materials = [...polyhaven, { title: 'Smooth Concrete Floor', url: 'https://polyhaven.com/a/smooth_concrete_floor' }]
-
-export function Credits() {
-  return (
-    <div className="sheet-content attribution">
-      <p>Gelas, denah, dan tampilan warung dibuat dalam 3D. Ilustrasi makanan dan minuman dibuat dengan bantuan AI.</p>
-      <h3>Model kendaraan</h3>
-      <p>Model Sketchfab dengan lisensi <a href={LICENSE_URL} {...external}>CC BY 4.0 <IconArrowUpRight /></a></p>
-      <ul>{vehicles.map(v => <li key={v.url}>
-        <a href={v.url} {...external}>{v.title}</a> oleh {v.author}
-        <p className="note">{v.title.startsWith('Harley-Davidson') ? 'Skala dan kilap disesuaikan. Bentuk disederhanakan untuk web dengan UV dan tiga tekstur sumber 2K.' : v.changes}</p>
-      </li>)}</ul>
-      <h3>Tipografi dan ikon</h3>
-      {Object.entries({ 'Oooh Baby': script, 'DM Serif Display': dm, Poppins: poppins, Tabler: tabler }).map(([name, text]) =>
-        <details key={name}><summary>{name}</summary><pre>{text}</pre></details>)}
-      <h3>Material dan lingkungan</h3>
-      <p>Poly Haven · <a href={polyhavenLicense} {...external}>CC0</a></p>
-      <ul>{materials.map(item => <li key={item.url}><a href={item.url} {...external}>{item.title}</a></li>)}</ul>
-    </div>
-  )
+export function Share({ link, text }: { link: string; text: string }) {
+  const [fallback, setFallback] = useState(false)
+  if (fallback || typeof navigator.share !== 'function') return <Copy label="Salin tautan" value={link} />
+  async function send() {
+    try {
+      await navigator.share({ title: 'Ngopi di Antheng Jombang', text, url: link })
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setFallback(true)
+    }
+  }
+  return <button className="inline-action" onClick={send}><IconShare aria-hidden="true" /> Bagikan</button>
 }

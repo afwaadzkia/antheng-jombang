@@ -64,7 +64,9 @@ function CoffeeCup({ preview, autoplay }: { preview: boolean; autoplay: boolean 
   </div>
 }
 
-export default function Roastery({ conditions, catalog, exploring }: { conditions: () => void; catalog: () => void; exploring: boolean }) {
+export default function Roastery({ conditions, plan, resume, exploring }: {
+  conditions: () => void; plan: () => void; resume: boolean; exploring: boolean
+}) {
   const section = useRef<HTMLElement>(null)
   // Tautan langsung ke menu, tur atau peta tidak membutuhkan WebGL gelas.
   const onHome = !location.hash || location.hash === '#beranda'
@@ -78,8 +80,10 @@ export default function Roastery({ conditions, catalog, exploring }: { condition
     <div className="roast-copy">
       <h1>Antheng <em>Jombang</em></h1>
       <div className="roast-links">
-        <a href="#tur"><IconBox aria-hidden="true" /> Lihat Tempat</a>
-        <button type="button" onClick={catalog}>Menu &amp; patungan <IconArrowUpRight aria-hidden="true" /></button>
+        <a href="#tur"><IconBox aria-hidden="true" /> Jelajahi tempat</a>
+        <button type="button" onClick={plan}>
+          {resume ? 'Lanjut patungan' : <>Hitung bujet<span> bareng</span></>} <IconArrowUpRight aria-hidden="true" />
+        </button>
       </div>
     </div>
     <Summary open={conditions} hero />

@@ -8,7 +8,7 @@ import { address, instagram, mapUrl } from '../content/site.ts'
 import { Band, ConditionsPanel, Status, useBoard } from './site/ConditionsPanel.tsx'
 import { useNear } from './site/use-near.ts'
 import { useSectionReveal } from './use-section-reveal.ts'
-import { Contact, Copy, Credits, Dialog, external } from './site/Details.tsx'
+import { Contact, Copy, Dialog, external } from './site/Details.tsx'
 import { areas, type Area } from './site/areas.ts'
 import logo from '../assets/site/ringan/logo.png'
 import windowPreview from '../assets/site/ringan/jendela.webp'
@@ -17,8 +17,7 @@ import '../styles/base.css'
 import '../styles/site.css'
 import { Explorer } from '../features/visit/Explorer.tsx'
 import { stopIds } from '../features/tour/path.ts'
-import { MenuNotes, type Notes } from './site/MenuNotes.tsx'
-import { initialPlan, readPlan, type Plan } from '../domain/plan.ts'
+import { draftHash, initialPlan, readDraft, readPlan, type Draft, type Notes } from '../domain/plan.ts'
 import Cover from './site/Cover.tsx'
 import Journey from './site/Journey.tsx'
 import Roastery from './site/Roastery.tsx'
@@ -27,22 +26,24 @@ import LocationMap from './site/LocationMap.tsx'
 
 import '../styles/walk.css'
 import '../styles/sela.css'
-import '../styles/notes.css'
 import '../styles/conditions.css'
 import '../styles/studio.css'
 import '../styles/roast.css'
 import '../styles/scroll.css'
 
-const PlanSheet = lazy(() => import('./site/PlanSheet.tsx').catch(() => ({
-  default: () => <p className="sheet-content" role="alert">Rencana belum bisa dimuat. <button className="inline-action" onClick={() => location.reload()}>Muat ulang</button></p>,
-})))
+const unavailable = () => ({
+  default: () => <p className="sheet-content" role="alert">Belum bisa dimuat. <button className="inline-action" onClick={() => location.reload()}>Muat ulang</button></p>,
+})
+const PlanSheet = lazy(() => import('./site/PlanSheet.tsx').catch(unavailable))
+const MenuNotes = lazy(() => import('./site/MenuNotes.tsx').catch(unavailable))
+const Credits = lazy(() => import('./site/Credits.tsx').catch(unavailable))
 const sections = [
   ['beranda', 'Beranda'], ['tur', 'Lihat Tempat'], ['area', 'Area'], ['menu', 'Menu'], ['tentang', 'Tentang'], ['lokasi', 'Lokasi'],
 ] as const
 type Panel =
   | { type: 'model'; group?: string }
   | { type: 'contact'; area?: string; menu?: string; count?: number }
-  | { type: 'plan'; invalid?: boolean }
+  | { type: 'plan'; invalid?: boolean; suggestion?: boolean; shared?: Notes }
   | { type: 'area'; area: Area }
   | { type: 'credits' }
   | { type: 'conditions' }
@@ -123,8 +124,8 @@ function Header({ show }: { show: Show }) {
           {sections.map(([id, name]) => <a key={id} href={'#' + id} aria-current={id === active ? 'location' : undefined}>{name}</a>)}
           <button className="nav-condition" onClick={() => { setExpanded(false); show({ type: 'conditions' }) }}>Kondisi</button>
         </nav>
-        <button className="pill ask" onClick={() => { setExpanded(false); show({ type: 'plan' }) }}>
-          Ngopi bareng <IconArrowUpRight aria-hidden="true" />
+        <button className="pill ask" onClick={() => { setExpanded(false); show({ type: 'catalog' }) }}>
+          Lihat menu <IconArrowUpRight aria-hidden="true" />
         </button>
       </div>
     </header>
@@ -232,7 +233,7 @@ function Footer({ show }: { show: Show }) {
   )
 }
 
-function AreaDetails({ area, show, plan }: { area: Area; show: Show; plan: () => void }) {
+function AreaDetails({ area, show, plan, count }: { area: Area; show: Show; plan: () => void; count?: number }) {
   const [night, setNight] = useState(false)
   const [side, setSide] = useState(false)
   return (
@@ -254,7 +255,7 @@ function AreaDetails({ area, show, plan }: { area: Area; show: Show; plan: () =>
         <div className="button-row">
           <button className="pill" onClick={plan}>Ngopi bareng <IconArrowUpRight aria-hidden="true" /></button>
           <a className="inline-action" href={'#jelajah/' + area.id}><IconBox /> Lihat dalam 3D</a>
-          <button className="inline-action" onClick={() => show({ type: 'contact', area: area.name })}><IconMessageCircle /> Tanya tempat</button>
+          <button className="inline-action" onClick={() => show({ type: 'contact', area: area.name, count })}><IconMessageCircle /> Tanya tempat</button>
         </div>
       </div>
     </>
@@ -262,31 +263,57 @@ function AreaDetails({ area, show, plan }: { area: Area; show: Show; plan: () =>
 }
 
 const hash = () => window.location.hash.slice(1)
-const invite = () => readPlan(location.hash, areas.map(a => a.id))
-const invitePanel = (value: Plan | null): Panel | null =>
-  location.hash.startsWith('#ngopi/') ? { type: 'plan', invalid: !value } : null
+const ids = areas.map(a => a.id)
+const draftKey = 'antheng-patungan-v2'
+function restoreDraft(): Draft {
+  try {
+    const saved = readDraft(sessionStorage.getItem(draftKey) ?? '', ids)
+    if (saved) return saved
+  } catch { /* Mode privat tetap bisa memakai catatan di memori. */ }
+  return { plan: { ...initialPlan, people: 1 }, notes: new Map() }
+}
+
+function invitation(): { panel: Panel | null; plan: Draft['plan'] } {
+  if (!location.hash.startsWith('#ngopi/')) return { panel: null, plan: initialPlan }
+  const shared = readDraft(location.hash, ids)
+  if (shared) return { panel: { type: 'plan', shared: shared.notes }, plan: shared.plan }
+  const plan = readPlan(location.hash, ids)
+  return { panel: { type: 'plan', suggestion: true, invalid: !plan }, plan: plan ?? initialPlan }
+}
 
 export default function SiteApp() {
   const { ribbon } = useBoard()
-  const [notes, update] = useState<Notes>(() => new Map())
-  const [people, setPeople] = useState(1)
-  const [plan, changePlan] = useState(() => invite() ?? initialPlan)
-  const [panel, show] = useState<Panel | null>(() => invitePanel(invite()))
-  const returnToPlan = useRef(false)
+  const [draft, setDraft] = useState(restoreDraft)
+  const [start] = useState(invitation)
+  const [plan, changePlan] = useState(start.plan)
+  const [panel, show] = useState<Panel | null>(start.panel)
+  const returnToPlan = useRef<Panel | null>(null)
+  const hasNotes = draft.notes.size > 0
+  const reviewing = hasNotes && panel?.type === 'plan' && !panel.shared && !panel.suggestion
+  const activePlan = reviewing ? draft.plan : plan
+  const editPlan = (next: Draft['plan']) => {
+    if (reviewing) setDraft({ ...draft, plan: next })
+    else changePlan(next)
+  }
+  useEffect(() => {
+    try {
+      if (draft.notes.size) sessionStorage.setItem(draftKey, draftHash(draft))
+      else sessionStorage.removeItem(draftKey)
+    } catch { /* Penyimpanan peramban bersifat opsional. */ }
+  }, [draft])
   const [route, setRoute] = useState(hash)
   const root = useSectionReveal()
   const exploring = route.startsWith('jelajah/')
   const destination = route.slice('jelajah/'.length)
   useEffect(() => {
     const sync = () => {
-      const shared = invite()
-      if (returnToPlan.current) show({ type: 'plan' })
+      if (returnToPlan.current && !hash().startsWith('jelajah/')) show(returnToPlan.current)
       else {
-        const next = invitePanel(shared)
-        if (next) changePlan(shared ?? initialPlan)
-        show(next)
+        const next = invitation()
+        if (next.panel) changePlan(next.plan)
+        show(next.panel)
       }
-      returnToPlan.current = false
+      returnToPlan.current = null
       setRoute(hash())
     }
     window.addEventListener('hashchange', sync)
@@ -295,6 +322,12 @@ export default function SiteApp() {
   useLayoutEffect(() => {
     if (!exploring && (!scrollY || route === 'tur' || route === 'beranda')) document.getElementById(route || 'beranda')?.scrollIntoView({ behavior: 'instant' })
   }, [route, exploring])
+
+  const clearInvite = () => {
+    if (!route.startsWith('ngopi/')) return
+    history.replaceState(null, '', location.pathname + location.search)
+    setRoute('')
+  }
 
   const exitWalk = () => {
     if (history.state?.anthengWalk) return history.back()
@@ -310,8 +343,8 @@ export default function SiteApp() {
       const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#jelajah/"]')
       if (!a) return
       e.preventDefault()
-      returnToPlan.current = panel?.type === 'plan'
-      if (returnToPlan.current) changePlan(current => ({ ...current, area: a.hash.slice('#jelajah/'.length) }))
+      returnToPlan.current = panel?.type === 'plan' ? panel : null
+      if (returnToPlan.current) editPlan({ ...activePlan, area: a.hash.slice('#jelajah/'.length) })
       history.pushState({ anthengWalk: true }, '', a.hash)
       show(null)
       setRoute(hash())
@@ -319,7 +352,7 @@ export default function SiteApp() {
       <a href="#konten" className="skip">Ke konten utama</a>
       <Header show={show} />
       <main id="konten">
-        <Roastery exploring={exploring} catalog={() => show({ type: 'catalog' })} conditions={() => show({ type: 'conditions' })} />
+        <Roastery exploring={exploring} plan={() => show({ type: 'plan' })} resume={hasNotes} conditions={() => show({ type: 'conditions' })} />
         <div id="tur">
           <Journey exploring={exploring} expanded={panel?.type === 'model'} initial={panel?.type === 'model' ? panel.group : undefined}
             expand={group => show({ type: 'model', group })} close={() => show(null)}
@@ -335,34 +368,38 @@ export default function SiteApp() {
       {exploring && <Explorer key={route} initial={stopIds.find(id => id === destination) ?? 'pintu'}
         mapFirst={destination === 'denah'} onExit={exitWalk} />}
       {panel && panel.type !== 'model' && <Dialog key={panel.type} type={panel.type} title={title} close={() => {
-        if (route.startsWith('ngopi/')) {
-          history.replaceState(null, '', location.pathname + location.search)
-          setRoute('')
-        }
+        clearInvite()
         show(null)
       }}>
-        {panel.type === 'plan' && <Suspense fallback={<p className="sheet-content" role="status">Menyiapkan pilihan menu…</p>}>
-          <PlanSheet plan={plan} change={changePlan} invalid={!!panel.invalid && plan === initialPlan} hasNotes={notes.size > 0}
-            ask={area => show({ type: 'contact', area, count: plan.people })}
-            add={(choice, count) => {
-              update(current => {
-                const next = new Map(current)
-                for (const [item, n] of choice.lines) next.set(item, (next.get(item) ?? 0) + n)
-                return next
-              })
-              setPeople(count)
-              show({ type: 'catalog', review: true })
-            }} />
-        </Suspense>}
-        {panel.type === 'conditions' && <ConditionsPanel choose={area => show({ type: 'area', area })} ask={() => show({ type: 'contact' })} />}
-        {panel.type === 'area' && <AreaDetails area={panel.area} show={show} plan={() => {
-          changePlan(current => ({ ...current, area: panel.area.id }))
-          show({ type: 'plan' })
-        }} />}
-        {panel.type === 'contact' && <Contact area={panel.area} menu={panel.menu} count={panel.count} />}
-        {panel.type === 'catalog' && <MenuNotes notes={notes} update={update} people={people} setPeople={setPeople}
-          plan={() => show({ type: 'plan' })} review={!!panel.review} setReview={review => show({ type: 'catalog', review })} />}
-        {panel.type === 'credits' && <Credits />}
+        <Suspense fallback={<p className="sheet-content" role="status">Sebentar…</p>}>
+          {panel.type === 'plan' &&
+            <PlanSheet plan={activePlan} change={editPlan} invalid={!!panel.invalid && plan === initialPlan}
+              notes={reviewing ? draft.notes : panel.shared} saved={hasNotes ? draft : undefined} reviewing={reviewing}
+              toggle={() => {
+                if (reviewing) changePlan(draft.plan)
+                clearInvite()
+                show({ type: 'plan', suggestion: reviewing })
+              }}
+              ask={area => show({ type: 'contact', area, count: activePlan.people })}
+              edit={next => {
+                clearInvite()
+                setDraft(next)
+                show({ type: 'catalog', review: true })
+              }} />}
+          {panel.type === 'conditions' && <ConditionsPanel choose={area => show({ type: 'area', area })} ask={area => show({ type: 'contact', area, count: hasNotes ? draft.plan.people : undefined })} />}
+          {panel.type === 'area' && <AreaDetails area={panel.area} show={show} count={hasNotes ? draft.plan.people : undefined} plan={() => {
+            if (hasNotes) setDraft({ ...draft, plan: { ...draft.plan, area: panel.area.id } })
+            else changePlan(current => ({ ...current, area: panel.area.id }))
+            show({ type: 'plan' })
+          }} />}
+          {panel.type === 'contact' && <Contact area={panel.area} menu={panel.menu} count={panel.count} />}
+          {panel.type === 'catalog' && <MenuNotes draft={draft} update={setDraft}
+            plan={suggestion => {
+              if (hasNotes && suggestion) changePlan(draft.plan)
+              show({ type: 'plan', suggestion })
+            }} review={!!panel.review} setReview={review => show({ type: 'catalog', review })} />}
+          {panel.type === 'credits' && <Credits />}
+        </Suspense>
       </Dialog>}
     </div>
   )

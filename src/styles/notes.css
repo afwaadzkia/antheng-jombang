@@ -18,7 +18,19 @@
 .notes-open:hover { background: var(--rust); }
 .notes-open strong { margin-left: auto; }
 .notes-open svg { width: 20px; height: 20px; }
-.notes-back { font-weight: 600; font-size: .9rem; min-height: 42px; color: var(--rust); }
+.notes-navigation { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.notes-back { font-weight: 600; font-size: .88rem; min-height: 44px; color: var(--rust); gap: 4px; }
+.notes .notes-over { color: #9c3d1d; font-weight: 600; }
+.notes-step button:disabled { opacity: .45; cursor: default; }
+.notes .button-row .inline-action { min-height: 46px; padding-inline: 12px; }
+.notes .button-row .inline-action:first-child { background: transparent; color: var(--ink); padding-left: 0; }
+.notes .button-row { justify-content: space-between; gap: 8px; }
+.notes .button-row .manual { order: 3; width: 100%; }
+@media(max-width: 374px) {
+  .notes-back, .notes .button-row .inline-action { font-size: .8rem; }
+  .notes .button-row .inline-action { gap: 4px; padding-inline: 8px; }
+  .notes-navigation svg { display: none; }
+}
 .notes .note { margin:6px 0 18px; }
 .notes-total, .notes-split { justify-content: space-between; flex-wrap: wrap; }
 .notes-total { padding-block: 18px; border-top: 1px solid var(--ink); font-weight: 600; }
@@ -50,6 +62,5 @@
 .notes .price-list strong, .notes-total strong, .notes-split span {
   font-variant-numeric: tabular-nums; letter-spacing:normal;
 }
-.notes > .sheet-content .price-list li:last-child { border-bottom: 0; }
-.notes > .sheet-content .price-list li { border-bottom-style: dashed; }
+.notes > .sheet-content .price-list li { border-top: 1px dashed #d0c5b7; }
 .notes .notes-total strong { color: #783515; }

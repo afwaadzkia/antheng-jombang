@@ -2,11 +2,19 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from '@app-entry'
 import { prepareModel } from './features/scene/model-data.ts'
+import { deviceProfile } from './features/scene/profile.ts'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Elemen #root tidak ditemukan')
 
-if (!location.hash || location.hash === '#beranda') prepareModel()
+const onHome = () => !location.hash || location.hash === '#beranda'
+if (onHome()) {
+  // Beri klip pembuka prioritas di HP. Guliran ke denah tetap bisa memulai unduhan lebih dulu.
+  if (deviceProfile() === 'desktop') prepareModel()
+  else window.setTimeout(() => {
+    if (onHome() && !document.querySelector('dialog[open]')) prepareModel()
+  }, 1600)
+}
 const greeting = document.getElementById('salam')
 if (greeting) {
   const dismiss = () => {

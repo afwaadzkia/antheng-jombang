@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { catalog } from '../../src/content/demo/katalog-menu.ts'
-import { initialPlan, limits, planHash, preferences, readPlan, splitCost, suggestedArea, suggestions } from '../../src/domain/plan.ts'
+import {
+  draftHash, initialPlan, limits, maxPortions, planHash, preferences, readDraft, readPlan,
+  splitCost, suggestedArea, suggestions, summarize,
+} from '../../src/domain/plan.ts'
 import type { EffectiveStatus } from '../../src/domain/types.ts'
 
 const ids = ['teras', 'halaman', 'teras-belakang', 'selasar', 'indoor']
@@ -52,6 +55,44 @@ test('tautan yang rusak, jumlah tidak wajar dan harga sisipan tidak diterima', (
     assert.equal(readPlan('#ngopi/v1/' + fragment, ids), null)
   }
   assert.equal(readPlan('#menu', ids), null)
+})
+
+test('catatan setelah tambah mendoan tetap Rp90.000 saat dibagikan tanpa menggandakan saran', () => {
+  const plan = { ...initialPlan, area: 'halaman' }
+  const notes = new Map(suggestions(plan)[0]!.lines)
+  const snack = catalog.find(item => item.name === 'Mendoan')!
+  notes.set(snack, notes.get(snack)! + 1)
+  const fragment = draftHash({ plan, notes })
+  assert.doesNotMatch(fragment, /90000|12000|22500|open|full/)
+  const received = readDraft(fragment, ids)!
+  assert.deepEqual(received, { plan, notes })
+  assert.equal(received.notes.get(snack), 3)
+  const { total, each } = summarize(received.notes, received.plan.people)
+  assert.equal(total, 90000)
+  assert.equal(each, 22500)
+  assert.equal(suggestions(plan)[0]!.total, 78000)
+  assert.equal(readPlan(fragment, ids), null)
+})
+
+test('nama serupa di kategori berbeda dan pilihan tanpa area kembali ke item katalog yang tepat', () => {
+  const notes = new Map(catalog.map(item => [item, maxPortions]))
+  const fragment = draftHash({ plan: initialPlan, notes })
+  const received = readDraft(fragment, ids)!
+  assert.equal(received.notes.size, catalog.length)
+  for (const item of catalog) assert.equal(received.notes.get(item), maxPortions)
+  assert.equal(received.plan.area, '')
+})
+
+test('tautan suntingan yang diubah tidak menyisipkan harga, baris ganda, atau porsi di luar batas', () => {
+  const good = draftHash({ plan: { ...initialPlan, area: 'teras' }, notes: new Map([[catalog[0]!, 1]]) })
+  assert.ok(readDraft(good, ids))
+  const prefix = good.slice(0, good.lastIndexOf('/') + 1)
+  const line = good.slice(prefix.length)
+  for (const bad of [prefix, good + '.' + line, good + '/harga', good + '~9000', good + '\n',
+    good.replace('teras', 'kasir'), good.replace('/4/', '/21/'), good.replace('20000', '0'), good.replace('campur', 'teh'),
+    prefix + 'asing~1', ...['0', '-1', '1.5', '01', '1000', 'Infinity', '1'.repeat(4096)].map(x => good.slice(0, -1) + x)]) {
+    assert.equal(readDraft(bad, ids), null)
+  }
 })
 
 test('utamakan longgar, pilih ramai bila perlu, jangan memilih penuh atau tutup', () => {

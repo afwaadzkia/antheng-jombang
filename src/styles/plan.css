@@ -4,7 +4,7 @@
   width: min(546px, 100% - 24px);
   scroll-padding-block: 98px 135px;
 }
-.sheet-plan .sheet-head { padding-block: 10px; }
+.sheet-plan .sheet-head { padding-block: calc(10px + var(--ribbon, 0px)) 10px; }
 .gather { font: 500 .94rem/1.4 var(--isi); font-variant-numeric: tabular-nums; }
 .gather :where(button, a, select) { min-height: 44px; touch-action: manipulation; }
 .gather :is(button, a, select):focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
@@ -71,6 +71,11 @@
 }
 .plan-status button:hover, .plan-heading button:hover { text-decoration: underline; }
 .plan-body { padding: 14px var(--inset); }
+.plan-return { display: flex; align-items: center; gap: 5px; color: var(--rust); font-weight: 600; font-size: .88rem; margin-bottom: 6px; }
+.plan-party { color: var(--muted); font-size: .89rem; margin-bottom: 14px; }
+.plan-balance { font-size: .88rem; color: #285c45; font-weight: 600; }
+.plan-balance[data-over=true] { color: #9c3d1d; }
+.plan-confirm { margin: 4px 0 10px; font-size: .92rem; }
 .plan-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-weight: 600; font-size: .89rem; }
 .party, .plan-inputs select {
   border: 1px solid #b6ab9f; border-radius: 8px; margin-top: 7px;

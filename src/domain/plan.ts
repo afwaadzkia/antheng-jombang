@@ -8,6 +8,15 @@ export type Plan = { area: string; people: number; limit: number; taste: Prefere
 export const initialPlan: Plan = { area: '', people: 4, limit: 20000, taste: 'campur', pick: 0 }
 type Item = typeof catalog[number]
 export type Suggestion = { lines: [Item, number][]; total: number; each: number }
+export type Notes = ReadonlyMap<Item, number>
+export type Draft = { plan: Plan; notes: Notes }
+export const maxPortions = 999
+
+export function summarize(notes: Notes, people: number): Suggestion {
+  const lines = Array.from(notes)
+  const total = lines.reduce((sum, [item, n]) => sum + item.price * n, 0)
+  return { lines, total, each: Math.ceil(total / people) }
+}
 
 // Satu minuman per orang. Dua daftar dipasangkan agar pilihan campur tetap bervariasi.
 const coffee = ['Es Kopsu Antheng', 'Kopi Susu', 'Americano', 'Kopi Hitam', 'Es Kopsu Gula Aren']
@@ -66,6 +75,34 @@ export function readPlan(fragment: string, areaIds: string[]): Plan | null {
   const plan = { area, people, limit, taste, pick }
   if (planHash(plan) !== fragment || !Number.isInteger(pick) || pick < 0 || pick >= suggestions(plan).length) return null
   return plan
+}
+
+// Versi 2 mencatat porsi hasil suntingan. Nama dan kategori tetap stabil jika katalog diurutkan ulang.
+const itemKey = (item: Item) => (item.category + '-' + item.name).toLowerCase().replace(/[^a-z0-9]+/g, '-')
+const byKey = new Map(catalog.map(item => [itemKey(item), item]))
+
+export function draftHash({ plan, notes }: Draft) {
+  const lines = Array.from(notes, ([item, n]) => itemKey(item) + '~' + n)
+  return ['#ngopi', 'v2', plan.area || '-', plan.people, plan.limit, plan.taste, lines.join('.')].join('/')
+}
+
+export function readDraft(fragment: string, areaIds: string[]): Draft | null {
+  if (!fragment.startsWith('#ngopi/v2/') || fragment.length > 4096) return null
+  const [, , area, count, budget, type, list] = fragment.split('/')
+  if (!list || !area || (area !== '-' && !areaIds.includes(area))) return null
+  const taste = preferences.find(value => value === type)
+  const people = Number(count), limit = Number(budget)
+  if (!taste || !Number.isInteger(people) || people < 1 || people > 20 || !limits.includes(limit)) return null
+  const notes = new Map<Item, number>()
+  for (const line of list.split('.')) {
+    const [key, quantity] = line.split('~')
+    const item = byKey.get(key ?? '')
+    const n = Number(quantity)
+    if (!item || notes.has(item) || !Number.isInteger(n) || n < 1 || n > maxPortions) return null
+    notes.set(item, n)
+  }
+  const draft = { plan: { area: area === '-' ? '' : area, people, limit, taste, pick: 0 }, notes }
+  return draftHash(draft) === fragment ? draft : null
 }
 
 export function suggestedArea(ids: string[], state: (id: string) => EffectiveStatus) {

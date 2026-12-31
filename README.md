@@ -10,10 +10,12 @@ Sebelum berangkat ngopi, pengunjung bisa menjelajahi lima area Warkop Antheng Jo
 
 Empat teman punya bujet Rp20.000 per orang. Dua ingin kopi, dua lainnya ingin minuman tanpa kopi. Dengan harga acuan di katalog, dua Es Kopsu Antheng, dua Es Dawet Antheng, dan dua porsi mendoan berjumlah Rp78.000. Masing-masing cukup menyiapkan **Rp19.500**.
 
-1. Pilih **Ngopi bareng** di beranda. Ubah jumlah orang, bujet, atau pilihan minuman. **Ganti menu** menampilkan kombinasi lain yang masih sesuai bujet.
+1. Pilih **Hitung bujet bareng** di beranda. Ubah jumlah orang, bujet, atau pilihan minuman. **Ganti menu** menampilkan kombinasi lain yang masih sesuai bujet.
 2. Lihat kondisi area dan buka **Lihat 3D**. Saat kembali, pilihan menu tetap ada. Jika area pilihan penuh dan ada area yang longgar, ketuk nama alternatif untuk berpindah.
-3. Gunakan **Bagikan** atau **Salin tautan**. Teman menerima salinan rencana yang dapat mereka ubah sendiri. Tautan hanya memuat pilihan. Harga dihitung dari katalog dan laporan area dibaca ulang saat dibuka.
-4. Pilih **Atur patungan** untuk mengubah jumlah porsi. Jika total tidak habis dibagi, rincian membagi sisa rupiah agar jumlah pembayaran tepat.
+3. Pilih **Atur patungan**, lalu tambahkan satu mendoan. Total berubah menjadi Rp90.000 atau Rp22.500 per orang. Pilih **Lanjut patungan** di beranda untuk melihat kembali catatan. **Cari saran** membuka alternatif tanpa mengganti catatan sampai kamu menyetujuinya.
+4. Gunakan **Bagikan** atau **Salin tautan**. Teman menerima salinan yang bisa mereka ubah sendiri. [Buka catatan setelah porsi diubah](https://antheng.formatra.id/#ngopi/v2/halaman/4/20000/campur/es-kopsu-es-kopsu-antheng~2.unjukan-es-dawet-antheng~2.cemilan-mendoan~3). Harga dihitung dari katalog. Laporan area dibaca ulang saat dibuka.
+
+Catatan bertahan saat halaman dimuat ulang di tab yang sama jika penyimpanan sesi diizinkan. Tautan berisi area, jumlah orang, bujet, selera dan pilihan menu. Siapa pun yang menerima tautan bisa melihat pilihan itu. Tidak ada nama atau nomor telepon di dalamnya.
 
 Saran menu dibuat dari harga acuan. Membuka atau membagikan rencana tidak memesan tempat, mengirim pesanan, atau melakukan pembayaran.
 
@@ -23,7 +25,7 @@ Saran menu dibuat dari harga acuan. Membuka atau membagikan rencana tidak memesa
 
 Di [Antheng Jombang](https://antheng.formatra.id/), pengunjung dapat melihat hasil pemeriksaan lima area. Pengelola masuk ke [panel staf](https://antheng.formatra.id/admin/) melalui HTTPS. Ketuk **Longgar**, **Ramai**, **Penuh**, atau **Tutup** untuk memperbarui satu area. Ketuk pilihan yang sama untuk memperbarui waktu setelah memeriksa kembali. Tanda silang membatalkan laporan.
 
-Pembaruan muncul otomatis pada tab aktif, biasanya dalam beberapa detik. Waktu diperiksa oleh server dan ditampilkan dalam WIB. Setelah 10 menit tanpa pemeriksaan, area kembali berstatus **Belum dicek**. Status berasal dari laporan manual pengelola. Pengunjung tetap perlu mengonfirmasi tempat ke pengelola.
+Pembaruan muncul otomatis pada tab aktif, biasanya dalam beberapa detik. Waktu diperiksa oleh server dan ditampilkan dalam WIB. Setelah 10 menit tanpa pemeriksaan, area kembali berstatus **Belum dicek**. Saat semua laporan kosong, pilih **Bandingkan 5 area**, lalu **Terbuka** atau **Beratap**. Jika hasilnya satu area, **Tanya tempat** langsung menyiapkan pertanyaan untuk area itu. Pengunjung mengirim pesan sendiri.
 
 [Petunjuk pemasangan PHP dan MySQL](hosting/README.md) menjelaskan mode layanan lintas perangkat. Panduan statis dan simulasi dua tab tetap tersedia terpisah.
 
@@ -38,13 +40,13 @@ npm ci
 npm run dev
 ```
 
-Buka [halaman pengunjung](http://localhost:5180/). Di ponsel, es kopi dituang otomatis sekali saat beranda dibuka. Ketuk **Putar gelas** untuk memuat versi 3D yang bisa diputar. Jika pemutaran otomatis diblokir atau pengaturan kurangi gerakan aktif, gelas tampil sebagai gambar. Ringkasan di bawah gelas membuka daftar lima area. Dalam mode live, laporan staf berlaku 10 menit. Buka **Menu & patungan** untuk mencari hidangan, mencatat pilihan dan menghitung patungan. Peta interaktif di bagian lokasi membutuhkan internet.
+Buka [halaman pengunjung](http://localhost:5180/). Di ponsel, es kopi dituang otomatis sekali saat beranda dibuka. Ketuk **Putar gelas** untuk memuat versi 3D yang bisa diputar. Jika pemutaran otomatis diblokir atau pengaturan kurangi gerakan aktif, gelas tampil sebagai gambar. Ringkasan di bawah gelas membuka daftar lima area. Buka **Lihat menu** untuk mencari hidangan, mencatat pilihan dan menghitung patungan. Peta interaktif di bagian lokasi membutuhkan internet.
 
 ## Lihat Tempat
 
-Gulir ke bawah atau pilih **Lihat Tempat**. Denah 3D aktif otomatis begitu masuk layar. Terus gulir untuk berjalan dari pintu ke ruang dalam, lalu geser ke samping untuk menoleh. Tombol **Masuk** membawa kamera ke pintu. Ketuk penanda di denah untuk langsung menuju area tertentu. Pilih **Lihat 360°** untuk membuka panorama.
+Gulir ke bawah atau pilih **Jelajahi tempat**. Denah 3D aktif otomatis begitu masuk layar. Terus gulir untuk berjalan dari pintu ke ruang dalam, lalu geser ke samping untuk menoleh. Tombol **Masuk** membawa kamera ke pintu. Ketuk penanda di denah untuk langsung menuju area tertentu. Pilih **Lihat 360°** untuk membuka panorama.
 
-Saat logo tampil, aplikasi mulai mengambil model terkompresi di latar belakang jika jaringan memadai. Pada jaringan 2G, 3G atau mode hemat data yang terdeteksi, pengambilan model menunggu hingga bagian denah terlihat. Denah dan jelajah memakai data yang sama. Gambar cadangan menjaga agar pengunjung tetap bisa menjelajah saat model belum siap atau WebGL tidak tersedia. Perangkat dengan sedikit memori, empat inti atau kurang, atau penghemat data aktif memperoleh klip 219 KB dan bayangan lebih ringan.
+Di HP, klip pembuka mendapat prioritas. Jika jaringan memadai dan beranda masih terbuka, aplikasi mulai mengambil model terkompresi setelah 1,6 detik atau ketika denah terlihat lebih dulu. Pada jaringan 2G, 3G atau mode hemat data yang terdeteksi, pengambilan model menunggu hingga bagian denah terlihat. Denah dan jelajah memakai data yang sama. Gambar cadangan menjaga agar pengunjung tetap bisa menjelajah saat model belum siap atau WebGL tidak tersedia. Perangkat dengan sedikit memori, empat inti atau kurang, atau penghemat data aktif memperoleh klip 219 KB dan bayangan lebih ringan.
 
 ## Coba demo dua tab
 
@@ -75,7 +77,7 @@ Untuk cPanel dengan dukungan `mod_headers`, salin [aturan cache](hosting/cpanel-
 
 ## Pengembangan dengan bantuan AI
 
-Tim menguji rancangan bersama Codex. Berikut dua keputusan yang mengubah cara kerja aplikasi.
+Tim menguji rancangan bersama Codex. [Lihat proses revisi dan cara mengulangi uji](docs/VIBECODING.md).
 
 - **Melihat warung di HP.** Versi awal menunggu ketukan untuk membuka model dan menutupi kamera dengan gambar saat berhenti. Setelah tim mencoba alurnya, tim meminta aktivasi lewat guliran dan nama yang lebih sederhana. [Perubahan Lihat Tempat](https://github.com/afwaadzkia/antheng-jombang/commit/78b05a2c5dc30ca785880fee12f36e5d3d9dab9d) memakai satu model untuk denah dan jelajah. [Uji lintasan](tests/unit/tour.test.ts) memeriksa gerak kamera serta gambar cadangan.
 - **Merencanakan kunjungan.** Pemilihan area dan patungan awalnya terpisah. Codex membantu menyusun [aturan rekomendasi](src/domain/plan.ts) dan menguji batas bujet. Uji awal di layar kecil menemukan tombol tutup 42 piksel dan total di luar layar. Ukuran tombol dinaikkan menjadi 44 piksel dan total tetap terlihat saat daftar digulir. [Uji rencana](tests/unit/plan.test.ts) memeriksa 20 jumlah pengunjung × 6 batas bujet × 3 pilihan minuman, pembulatan, tautan rusak dan perubahan status area.
