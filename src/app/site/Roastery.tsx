@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { IconBox, IconArrowUpRight, IconRotate3d } from '@tabler/icons-react'
 import IcedPour from './IcedPour.tsx'
 import { Summary } from './ConditionsPanel.tsx'
+import firstFrame from '../../assets/site/ringan/gelas-awal.webp'
 import still from '../../assets/site/ringan/gelas-besar.webp'
 import smallStill from '../../assets/site/ringan/gelas.webp'
 import latte from '../../assets/site/ringan/kopi.webp'
@@ -13,6 +14,8 @@ function CoffeeCup({ preview, autoplay }: { preview: boolean; autoplay: boolean 
   const trigger = useRef<HTMLButtonElement>(null)
   const [state, setState] = useState<'idle' | 'ready' | 'failed'>('idle')
   const [requested, setRequested] = useState(false)
+  const [waiting, setWaiting] = useState(() => !autoplay && matchMedia('(prefers-reduced-motion: no-preference)').matches)
+  const revealStill = useCallback(() => setWaiting(false), [])
   const ready = state === 'ready'
   const load = (autoplay && preview) || requested
 
@@ -40,10 +43,12 @@ function CoffeeCup({ preview, autoplay }: { preview: boolean; autoplay: boolean 
     return () => { gone = true; surface.removeEventListener('webglcontextlost', lost); dispose?.() }
   }, [load])
 
+  // Di koneksi lambat, pertahankan posisi awal gelas sampai video sudah menggambar bingkai pertama.
+  const poster = waiting && !requested ? firstFrame : matchMedia('(max-width: 800px)').matches ? smallStill : still
   return <div className="roast-object">
-    <img src={preview ? (matchMedia('(max-width: 800px)').matches ? smallStill : still) : undefined}
+    <img src={preview ? poster : undefined}
       fetchPriority="high" decoding="async" width="1400" height="1360" alt={ready ? '' : 'Ilustrasi gelas kopi Antheng'} />
-    {preview && !autoplay && !requested && <IcedPour />}
+    {preview && !autoplay && !requested && <IcedPour revealStill={revealStill} />}
     {!autoplay && !ready && state !== 'failed' && (
       <button className="cup-start" ref={trigger} type="button"
         aria-label="Putar gelas kopi dalam 3D" title="Putar gelas" aria-busy={requested} onClick={() => setRequested(true)}>
