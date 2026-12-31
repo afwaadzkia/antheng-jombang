@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   IconBrandInstagram, IconBrandWhatsapp, IconCheck, IconCopy, IconShare, IconX,
 } from '@tabler/icons-react'
@@ -8,20 +8,48 @@ import { areas } from './areas.ts'
 
 export const external = { target: '_blank', rel: 'noopener noreferrer' }
 
-export function Dialog({ title, children, close, type }: {
+function openPhoto(node: HTMLDialogElement, origin: HTMLAnchorElement) {
+  const image = node.querySelector('.place-photo')
+  if (!image || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return
+  const source = origin.getBoundingClientRect()
+  const photo = image.getBoundingClientRect()
+  const sheet = node.getBoundingClientRect()
+  if (!source.width || !photo.width) return
+  const angle = getComputedStyle(origin).getPropertyValue('--angle') || '0deg'
+  const dx = source.left + source.width / 2 - photo.left - photo.width / 2
+  const dy = source.top + source.height / 2 - photo.top - photo.height / 2
+  const cut = Math.max(0, (photo.width - photo.height * origin.offsetWidth / origin.offsetHeight) / 2)
+  const scale = origin.offsetWidth / (photo.width - 2 * cut)
+  // Pertahankan proporsi gambar saat foto di album terbuka menjadi panel detail.
+  node.style.transformOrigin = '50% ' + (photo.top - sheet.top + photo.height / 2) + 'px'
+  return node.animate([{
+    transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + angle + ') scale(' + scale + ')',
+    clipPath: 'inset(' + (photo.top - sheet.top) + 'px ' + cut + 'px ' + (sheet.bottom - photo.bottom) +
+      'px round ' + (origin.classList.contains('press-record') ? '50%' : '2px') + ')',
+  }, {
+    transform: 'none', clipPath: 'inset(0px 0px 0px round 22px)',
+  }], { duration: 420, easing: 'cubic-bezier(.21,.78,.22,1)' })
+}
+
+export function Dialog({ title, children, close, type, origin }: {
   title: string
+  origin?: HTMLAnchorElement
   children: ReactNode
   close: () => void
   type: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = ref.current!
     node.showModal()
-    return () => node.close()
-  }, [])
+    const transition = origin && openPhoto(node, origin)
+    return () => {
+      transition?.cancel()
+      node.close()
+    }
+  }, [origin])
   return (
-    <dialog ref={ref} className={'sheet sheet-' + type} aria-labelledby="sheet-title"
+    <dialog ref={ref} data-from-album={origin ? '' : undefined} className={'sheet sheet-' + type} aria-labelledby="sheet-title"
       onCancel={close} onClick={event => { if (event.target === ref.current) close() }}>
       <div className="sheet-body">
         <div className="sheet-head">

@@ -1,0 +1,107 @@
+/* Gambar pena mengikuti ukuran judul, tanpa menambah sasaran sentuh. */
+.ink {
+  width: auto;
+  height: auto;
+  color: var(--rust);
+  stroke-width: 3.5;
+  pointer-events: none;
+}
+.roast h1 em span, .hand { position: relative; display: inline-block; }
+.hand {
+  font: 400 1.25em/.95 var(--hand);
+  color: var(--rust);
+  letter-spacing: -.045em;
+  transform: rotate(-5deg);
+}
+.ink-sweep {
+  position: absolute;
+  width: 78%;
+  left: 1%;
+  top: 93%;
+  stroke-width: 3.1;
+}
+.roast .ink-sweep, .ink-circle, .ink-heart { color: var(--gold); }
+.tour-progress { position: relative; width: max-content; margin: 0 0 11px 7px; }
+.ink-circle {
+  position: absolute;
+  width: 139%;
+  left: -20%;
+  top: 50%;
+  transform: translateY(-50%) rotate(-5deg);
+  stroke-width: 2.4;
+}
+.ink-cup { width: 1.57em; margin-left: .28em; vertical-align: -.26em; transform: rotate(-6deg); }
+.ink-route { width: 2.44em; margin-left: .35em; vertical-align: -.18em; }
+#cover-title .lettering > span:last-child,
+#cover-title .lettering > span:nth-last-child(2):not(:first-child) { color: var(--rust); }
+#about-title .hand { margin: .02em 0 .12em .04em; }
+.marked {
+  background: linear-gradient(176deg, transparent 12%, #ecc38e85 14%, #f3cd9d94 85%, transparent 88%) left 90% / 100% .74em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.sign-off {
+  font-size: clamp(2.1rem, 6vw, 5.5rem);
+  text-align: center;
+  padding: .85em 0 .48em;
+}
+.sign-off .hand { color: var(--cream); }
+.ink-heart { width: 1.05em; margin-left: .22em; vertical-align: -.02em; }
+.price-change { display: inline-block; }
+
+@keyframes highlight {
+  from { background-size: 0 .74em; }
+}
+@keyframes tap-price {
+  from { transform: translateY(.15em) scale(.94); }
+}
+@keyframes status-change {
+  from { scale: .65; }
+  45% { scale: 1.45; }
+}
+@keyframes reveal-label {
+  from { clip-path: inset(0 0 100%); translate: 0 .15em; }
+  to { clip-path: inset(-10%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-reveal="visible"], .roast h1, .tour-progress) .ink path {
+    stroke-dasharray: 1 1.05;
+    animation: write-ink var(--pen-time, .46s) ease-out var(--pen-start, .31s) backwards;
+  }
+  .ink path:nth-child(2) { --pen-time: .25s; --pen-start: .72s; }
+  .ink path:nth-child(3) { --pen-time: .26s; --pen-start: .93s; }
+  .ink-route path:nth-child(3) { --pen-time: .13s; }
+  .roast .ink-sweep { --pen-start: 1.02s; --pen-time: .31s; }
+  .ink-circle { --pen-start: .08s; --pen-time: .32s; }
+  .ink-heart, .hand .ink-sweep { --pen-start: .68s; --pen-time: .37s; }
+  [data-reveal="visible"] .hand { animation: write-name .64s .12s ease-in-out backwards; }
+  [data-reveal="visible"] .marked { animation: highlight .56s .26s var(--ease) backwards; }
+  .roast .area-stack img { animation: rise .42s var(--ease) .55s backwards; --rise: 9px; }
+  .roast .area-stack img:nth-child(2) { animation-delay: .6s; }
+  .roast .area-stack img:nth-child(3) { animation-delay: .65s; }
+  .walk-info h2, .sheet-head h2 { animation: reveal-label .32s var(--ease) backwards; }
+  .price-change { animation: tap-price .28s var(--ease); }
+  .density:not([data-state="unknown"]) > i { animation: status-change .38s ease-out; }
+  .place[data-reveal="visible"] .place-image { animation: uncover .64s var(--ease) var(--wait, 0s) backwards; }
+  .foot .foot-bottom { position: relative; border-top: 0; }
+  .foot-bottom::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    border-top: 1px solid #ffffff30;
+    transform-origin: left;
+  }
+  .foot-bottom[data-reveal="visible"]::before { animation: draw-rule .72s var(--ease) backwards; }
+  @media (max-width: 850px) {
+    #main-links.expanded > * { --rise: 8px; animation: rise .32s var(--ease) backwards; }
+    #main-links.expanded > :nth-child(2) { animation-delay: .03s; }
+    #main-links.expanded > :nth-child(3) { animation-delay: .06s; }
+    #main-links.expanded > :nth-child(4) { animation-delay: .09s; }
+    #main-links.expanded > :nth-child(5) { animation-delay: .12s; }
+    #main-links.expanded > :nth-child(6) { animation-delay: .15s; }
+    #main-links.expanded > :nth-child(7) { animation-delay: .18s; }
+  }
+}
+@keyframes draw-rule {
+  from { transform: scaleX(0); }
+}

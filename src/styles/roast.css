@@ -232,7 +232,7 @@
   .area-label { font-size:.94rem; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .roast h1 em { animation: write-name .68s .2s cubic-bezier(.22,.7,.4,1) backwards; }
+  .roast h1 em { animation: write-name .68s .46s cubic-bezier(.22,.7,.4,1) backwards; }
   .roast-purpose { animation: up .45s .08s var(--ease) backwards; }
   .roast-links { animation: up .5s .14s var(--ease) backwards; }
   .roast h1 { animation: up .65s var(--ease) backwards; }

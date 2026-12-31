@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { IconArrowDownRight, IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
 import { useNear } from './use-near.ts'
+import { Lettering } from './Lettering.tsx'
 import coffee from '../../assets/site/kopi-1920.webp'
 import coffeeSmall from '../../assets/site/kopi-1120.webp'
 import snackCompact from '../../assets/site/ringan/sajian.webp'
@@ -25,7 +26,7 @@ export default function Cover() {
   return (
     <section className="frame cover" aria-labelledby="cover-title">
       <div className="cover-copy">
-        <h2 id="cover-title" data-appear="heading" aria-live="polite">{slide.title}</h2>
+        <h2 id="cover-title" data-appear="type" aria-live="polite" aria-atomic="true"><Lettering>{slide.title}</Lettering></h2>
         <div className="cover-actions" data-appear="links">
           <a className="menu-jump" href="#menu">Lihat menu <IconArrowDownRight /></a>
         </div>

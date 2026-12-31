@@ -119,7 +119,7 @@ export default function PlanSheet({ plan, change, edit, saved, notes, reviewing,
     </div>
     <div className="plan-bottom">
       <div className="plan-total" aria-live="polite" aria-atomic="true">
-        <span>{choice.total % people > 0 && 'Maks. '}<b>{rupiah(choice.each)}</b> / orang</span>
+        <span>{choice.total % people > 0 && 'Maks. '}<b key={choice.each} className="price-change">{rupiah(choice.each)}</b> / orang</span>
         <span>Total {rupiah(choice.total)}</span>
       </div>
       {overwrite && replace === link ? <>

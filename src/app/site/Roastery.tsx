@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { IconBox, IconArrowUpRight, IconRotate3d } from '@tabler/icons-react'
 import IcedPour from './IcedPour.tsx'
+import { Ink } from './Ink.tsx'
 import { Summary } from './ConditionsPanel.tsx'
 import firstFrame from '../../assets/site/ringan/gelas-awal.webp'
 import still from '../../assets/site/ringan/gelas-besar.webp'
@@ -78,7 +79,7 @@ export default function Roastery({ conditions, plan, resume, exploring }: {
   return <section ref={section} id="beranda" className="roast" aria-label="Antheng Jombang">
     <CoffeeCup autoplay={autoplay} preview={preview} />
     <div className="roast-copy">
-      <h1>Antheng <em>Jombang</em></h1>
+      <h1>Antheng <em><span>Jombang<Ink name="sweep" /></span></em></h1>
       <p className="roast-purpose">Cek tempat duduk dan biaya ngopi.</p>
       <div className="roast-links">
         <a href="#tur"><IconBox aria-hidden="true" /> Jelajahi tempat</a>

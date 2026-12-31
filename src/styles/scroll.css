@@ -1,4 +1,38 @@
-/* Animasi masuk hanya berjalan sekali. Posisi awal tetap dipakai untuk perhitungan tata letak. */
+/* Goresan di akhir jelajah dan judul pada bagian berikutnya. */
+.gallery-head { align-items: center; flex-wrap: wrap; }
+#area-title {
+  font-size: clamp(2.6rem, 6.2vw, 6.2rem);
+  line-height: 1.04;
+  letter-spacing: -.052em;
+}
+#area-title .lettering { white-space: nowrap; }
+.signature path:nth-child(-n+2) { transform: translateX(-6px); }
+.signature {
+  display: inline-block;
+  width: 3.86em;
+  height: auto;
+  vertical-align: -.39em;
+  color: var(--rust);
+  stroke-width: 4.2;
+  transform: rotate(-4deg);
+}
+.signature path:last-child { stroke-width: 2.8; }
+@media (max-width: 620px) {
+  .gallery-head { align-items: end; margin-bottom: 26px; }
+  #area-title { font-size: clamp(1.95rem, 10.8vw, 3.65rem); }
+  .signature { display: block; margin: -.07em 0 0 .25em; width: 4.14em; }
+}
+
+@keyframes lift-type {
+  from { transform: translateY(108%) rotate(5deg); }
+  to { transform: none; }
+}
+@keyframes write-ink {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Posisi awal tetap dipakai untuk perhitungan tata letak. */
 @keyframes rise {
   from { opacity: 0; translate: 0 var(--rise, 14px); }
   to   { opacity: 1; translate: 0 0; }
@@ -25,10 +59,33 @@
   [data-appear][data-reveal="visible"] {
     animation: rise .58s var(--ease) var(--wait, 0s) backwards;
   }
-  [data-appear="heading"][data-reveal="visible"] {
-    --rise: 21px;
-    animation-duration: .68s;
+  [data-appear="type"][data-reveal="visible"] { animation: none; }
+  .lettering > span {
+    display: inline-block;
+    overflow: clip;
+    vertical-align: top;
+    padding: .06em .08em .14em;
+    margin: -.06em -.08em -.14em;
   }
+  .lettering > span > span { display: block; }
+  [data-reveal="visible"] .lettering > span > span {
+    transform-origin: left bottom;
+    animation: lift-type .56s var(--ease) calc(var(--order) * 45ms) backwards;
+  }
+  #area-title[data-reveal="visible"] .lettering > span > span {
+    animation-duration: .68s;
+    animation-delay: calc(var(--order) * 95ms);
+  }
+  [data-reveal="visible"] .signature path {
+    stroke-dasharray: 1 1.05;
+    animation: write-ink .17s ease-out .22s backwards;
+  }
+  .signature path:nth-child(2) { animation-delay: .38s; animation-duration: .04s; }
+  .signature path:nth-child(3) { animation-delay: .42s; animation-duration: .13s; }
+  .signature path:nth-child(4) { animation-delay: .54s; animation-duration: .18s; }
+  .signature path:nth-child(5) { animation-delay: .71s; animation-duration: .11s; }
+  .signature path:nth-child(6) { animation-delay: .81s; animation-duration: .13s; }
+  .signature path:last-child { animation-delay: .96s; animation-duration: .23s; }
   [data-appear="image"][data-reveal="visible"] {
     animation: uncover .78s var(--ease) backwards;
   }

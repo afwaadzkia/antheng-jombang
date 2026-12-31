@@ -12,7 +12,7 @@ export function Status({ id, time = false }: { id: string; time?: boolean }) {
   const row = reports[id]
   const status = row?.status ?? 'unknown'
   return <span className="density" data-state={status}>
-    <i aria-hidden="true" />{words[status]}{time && <small>{checkTime(row)}</small>}
+    <i key={status} aria-hidden="true" />{words[status]}{time && <small>{checkTime(row)}</small>}
   </span>
 }
 

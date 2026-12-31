@@ -20,6 +20,8 @@ import { Explorer } from '../features/visit/Explorer.tsx'
 import { stopIds } from '../features/tour/path.ts'
 import { draftHash, initialPlan, readDraft, readPlan, type Draft, type Notes } from '../domain/plan.ts'
 import Cover from './site/Cover.tsx'
+import { Lettering, SeatTitle, WordTitle } from './site/Lettering.tsx'
+import { Ink } from './site/Ink.tsx'
 import Journey from './site/Journey.tsx'
 import Roastery from './site/Roastery.tsx'
 import MenuBook from './site/MenuBook.tsx'
@@ -31,6 +33,7 @@ import '../styles/conditions.css'
 import '../styles/studio.css'
 import '../styles/roast.css'
 import '../styles/scroll.css'
+import '../styles/ink.css'
 
 const unavailable = () => ({
   default: () => <p className="sheet-content" role="alert">Belum bisa dimuat. <button className="inline-action" onClick={() => location.reload()}>Muat ulang</button></p>,
@@ -46,7 +49,7 @@ type Panel =
   | { type: 'model'; group?: string }
   | { type: 'contact'; area?: string; menu?: string; count?: number }
   | { type: 'plan'; invalid?: boolean; suggestion?: boolean; shared?: Notes }
-  | { type: 'area'; area: Area }
+  | { type: 'area'; area: Area; origin?: HTMLAnchorElement }
   | { type: 'credits' }
   | { type: 'conditions' }
   | { type: 'catalog'; review?: boolean }
@@ -150,9 +153,9 @@ function Gallery({ show }: { show: Show }) {
   }
   return (
     <section className="frame block" id="area" aria-labelledby="area-title">
-      <div className="gallery-head" data-appear="heading">
-        <h2 id="area-title">Tempat duduk</h2>
-        <div className="arrows">
+      <div className="gallery-head">
+        <SeatTitle />
+        <div className="arrows" data-appear="links">
           <button className="round" onClick={() => move(-1)} aria-label="Area sebelumnya"><IconArrowLeft /></button>
           <button className="round" onClick={() => move(1)} aria-label="Area berikutnya"><IconArrowRight /></button>
         </div>
@@ -187,11 +190,13 @@ function About() {
           alt="Ilustrasi bangku kayu dekat jendela di Antheng Jombang" />
       </div>
       <div>
-        <h2 id="about-title" data-appear="heading">Tentang Antheng Jombang</h2>
+        <h2 id="about-title" data-appear="type"><Lettering>Tentang Antheng</Lettering>{' '}
+          <em className="hand">Jombang<Ink name="sweep" /></em>
+        </h2>
         <h3 data-appear>Visi</h3>
-        <p data-appear>Menjadi tempat ngopi pilihan dengan sajian yang enak dan suasana sehangat kampung halaman.</p>
+        <p data-appear>Menjadi tempat ngopi pilihan dengan sajian yang enak dan suasana <span className="marked">sehangat kampung halaman.</span></p>
         <h3 data-appear>Misi</h3>
-        <p data-appear>Menjaga cita rasa setiap sajian dan melayani tamu dengan ramah dan cepat. Warung juga perlu bersih dan nyaman agar warga sekitar betah duduk dan mengobrol.</p>
+        <p data-appear>Menjaga cita rasa setiap sajian dan melayani tamu dengan ramah dan cepat. Warung juga perlu bersih dan nyaman agar warga sekitar <span className="marked">betah duduk dan mengobrol.</span></p>
         <p className="about-source" data-appear>Dirangkum dari <a href="https://anthengwarkop.vercel.app/bantuan.html" {...external}>profil Antheng Tambak Beras <IconArrowUpRight /></a></p>
       </div>
     </section>
@@ -202,7 +207,7 @@ function Location() {
   return (
     <section className="frame block split visit" id="lokasi" aria-labelledby="visit-title">
       <div>
-        <h2 id="visit-title" data-appear="heading">Lokasi</h2>
+        <WordTitle id="visit-title" mark="route">Lokasi</WordTitle>
         <address data-appear><IconMapPin />{address}</address>
         <p data-appear>Posisi pintu masuk di peta masih perkiraan.</p>
         <div className="button-row" data-appear="links">
@@ -221,6 +226,7 @@ function Footer({ show }: { show: Show }) {
   return (
     <footer className="foot">
       <div className="frame">
+        <p className="sign-off" data-appear="type"><span className="hand">Sampai ketemu!</span><Ink name="heart" /></p>
         <div className="foot-main" data-appear="links">
           <Brand />
           <a href={instagram} {...external}><IconBrandInstagram /> @warkopantheng.jbg</a>
@@ -307,6 +313,7 @@ export default function SiteApp() {
   const [plan, changePlan] = useState(start.plan)
   const [panel, show] = useState<Panel | null>(start.panel)
   const returnToPlan = useRef<Panel | null>(null)
+  const returnToAlbum = useRef<{ route: string; y: number; link: HTMLAnchorElement } | null>(null)
   const hasNotes = draft.notes.size > 0
   const reviewing = hasNotes && panel?.type === 'plan' && !panel.shared && !panel.suggestion
   const activePlan = reviewing ? draft.plan : plan
@@ -339,11 +346,24 @@ export default function SiteApp() {
     return () => window.removeEventListener('hashchange', sync)
   }, [])
   useLayoutEffect(() => {
-    if (!exploring && (!scrollY || route === 'tur' || route === 'beranda')) document.getElementById(route || 'beranda')?.scrollIntoView({ behavior: 'instant' })
+    if (exploring) return
+    const album = returnToAlbum.current
+    if (album && route === album.route) {
+      returnToAlbum.current = null
+      window.scrollTo({ top: album.y, behavior: 'instant' })
+      album.link.focus({ preventScroll: true })
+      return
+    }
+    if (route === 'album' && !document.getElementById('album')?.offsetHeight) {
+      document.getElementById('area')?.scrollIntoView({ behavior: 'instant' })
+    } else if (!scrollY || route === 'tur' || route === 'beranda') {
+      document.getElementById(route || 'beranda')?.scrollIntoView({ behavior: 'instant' })
+    }
   }, [route, exploring])
 
   const clearInvite = () => {
     if (!route.startsWith('ngopi/') && route !== 'kondisi' && !route.startsWith('kondisi/')) return
+    returnToAlbum.current = null
     history.replaceState(null, '', location.pathname + location.search)
     setRoute('')
   }
@@ -359,8 +379,18 @@ export default function SiteApp() {
     <div ref={root} className={ribbon ? 'has-ribbon' : undefined} onClick={e => {
       // Simpan posisi baca untuk tombol kembali dan tombol Esc di ruang 3D.
       if (e.defaultPrevented || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return
-      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#jelajah/"]')
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#jelajah/"], .record-stage a')
       if (!a) return
+      if (a.hash.startsWith('#kondisi/')) {
+        const area = areas.find(item => '#kondisi/' + item.id === a.hash)
+        if (!area) return
+        e.preventDefault()
+        returnToAlbum.current = { route: hash(), y: scrollY, link: a }
+        history.pushState({ anthengPhoto: true }, '', a.hash)
+        show({ type: 'area', area, origin: a })
+        setRoute(hash())
+        return
+      }
       e.preventDefault()
       returnToPlan.current = panel?.type === 'plan' ? panel : null
       if (returnToPlan.current) editPlan({ ...activePlan, area: a.hash.slice('#jelajah/'.length) })
@@ -386,7 +416,9 @@ export default function SiteApp() {
       <Footer show={show} />
       {exploring && <Explorer key={route} initial={stopIds.find(id => id === destination) ?? 'pintu'}
         mapFirst={destination === 'denah'} onExit={exitWalk} />}
-      {panel && panel.type !== 'model' && <Dialog key={panel.type === 'area' ? panel.area.id : panel.type} type={panel.type} title={title} close={() => {
+      {panel && panel.type !== 'model' && <Dialog key={panel.type === 'area' ? panel.area.id : panel.type}
+        origin={panel.type === 'area' ? panel.origin : undefined} type={panel.type} title={title} close={() => {
+        if (history.state?.anthengPhoto && returnToAlbum.current) return history.back()
         clearInvite()
         show(null)
       }}>

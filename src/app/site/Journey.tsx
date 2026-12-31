@@ -15,6 +15,7 @@ import counter from '../../assets/site/hd/Kasir_Sela2304.webp'
 import evening from '../../assets/site/hd/Malam2304.webp'
 import { areas } from './areas.ts'
 import { useNear } from './use-near.ts'
+import { Ink } from './Ink.tsx'
 import LookAround from './LookAround.tsx'
 import '../../styles/journey.css'
 
@@ -48,6 +49,31 @@ const previews = stops.map((stop, index) =>
 )
 const last = stops.length
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// Pertahankan posisi tautan langsung sebelum kode dan foto album dimuat.
+function Album({ scene }: { scene: React.RefObject<HTMLDivElement | null> }) {
+  const track = useRef<HTMLDivElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const near = useNear(track, '-100px 0px 800px', { delay: 40 })
+  const [Sleeve, setSleeve] = useState<typeof import('./RecordSleeve.tsx').default | null>(null)
+  const [failed, setFailed] = useState(false)
+  useLayoutEffect(() => {
+    if (!near || !track.current?.offsetHeight) return
+    let cancelled = false
+    import('./RecordSleeve.tsx').then(module => {
+      if (!cancelled) setSleeve(() => module.default)
+    }).catch(() => {
+      if (!cancelled) setFailed(true)
+    })
+    return () => { cancelled = true }
+  }, [near])
+  if (failed || typeof IntersectionObserver === 'undefined') return null
+  return <div ref={track} className="record-track" id="album" role="group" aria-label="Ngopi bareng? Pilih area">
+    <div ref={stage} className="record-stage">
+      {Sleeve && <Sleeve scene={scene} stage={stage} track={track} />}
+    </div>
+  </div>
+}
 
 interface Props {
   exploring: boolean
@@ -84,18 +110,24 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
   const scene = stops[panorama - 1]
 
   useLayoutEffect(() => {
+    if (!active) return
     const section = track.current!
     const screen = stage.current!
     let frame = 0
+    let previous = -1
     function paint() {
       frame = 0
-      if (!active || screen.getBoundingClientRect().bottom <= 0) return
+      if (screen.getBoundingClientRect().bottom <= 0) return
       const travel = section.offsetHeight - screen.offsetHeight
-      const screenTop = screen.getBoundingClientRect().top
-      const done = screenTop - section.getBoundingClientRect().top
+      // Ukur lintasan sebelum transformasi visual di ujung tur.
+      const done = screen.offsetTop
+      const screenTop = section.getBoundingClientRect().top + done
       const raw = travel > 0 ? Math.min(last, Math.max(0, last * done / travel)) : 0
       const quiet = reduced()
       const p = quiet ? Math.round(raw) : raw
+      // Ketika album bergerak, kamera yang sudah di ujung tidak perlu diperbarui.
+      if (p === previous && !trip && !panorama) return
+      previous = p
       if (trip && raw > .005) departed.current = true
       const direct = trip && !quiet && raw < trip.stop - .002 && (!departed.current || raw > .003)
       if (trip && !direct) {
@@ -105,10 +137,11 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
       }
       setStop(p < .22 ? 0 : Math.max(1, Math.round(p)))
       setShowNight(Math.abs(p - 5) < .2)
-      screen.dataset.walking = String(direct || p >= .22)
+      const walking = !!direct || p >= .22
+      if (screen.dataset.walking !== String(walking)) screen.dataset.walking = String(walking)
       screen.style.setProperty('--distance', String(direct ? raw / trip.stop : 0))
       intro.current!.style.opacity = String(1 - ramp(p, .04, .25))
-      intro.current!.inert = !!direct || p >= .22
+      if (intro.current!.inert !== walking) intro.current!.inert = walking
       // Layar tetap dalam mode tur saat langsung tiba, tetapi hanya panorama yang mengarahkan kamera.
       if (looking && Math.abs(raw - panorama) < .15 && screenTop >= 0) return
       if (panorama) setPanorama(0)
@@ -246,7 +279,7 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
     } else go(1)
   }
 
-  return (
+  return <>
     <section className="journey" ref={track} aria-label="Jelajahi Antheng Jombang">
       <div className="welcome" ref={stage}>
         <div className="frame">
@@ -300,7 +333,7 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
           </div>
           <div className="frame walk-bottom">
             <div className="walk-info" key={stop} aria-live="polite" aria-atomic="true">
-              <p className="tour-progress">{stop} dari {last}</p>
+              <p className="tour-progress">{stop} dari {last}<Ink name="circle" /></p>
               <h2>{current.title}</h2>
               {current.line && <p>{stop === 1 && viewer ? 'Gulir untuk maju. Geser ke samping untuk menoleh.' : current.line}</p>}
               {current.seat && <Status id={stopIds[stop - 1]!} time />}
@@ -328,5 +361,6 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
         </div>}
       </div>
     </section>
-  )
+    <Album scene={stage} />
+  </>
 }

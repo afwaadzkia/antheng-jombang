@@ -92,7 +92,7 @@ export default function MenuNotes({ draft, update, review, setReview, plan }: {
             {controls(item)}
           </li>)}
         </ul>
-        <div className="notes-total"><span>Perkiraan total</span><strong aria-live="polite">{rupiah(total)}</strong></div>
+        <div className="notes-total"><span>Perkiraan total</span><strong aria-live="polite"><span className="price-change" key={total}>{rupiah(total)}</span></strong></div>
         <div className="notes-split">
           <label>Patungan
             <select value={people} onChange={e => update({ ...draft, plan: { ...draft.plan, people: Number(e.target.value), pick: 0 } })}>

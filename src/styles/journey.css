@@ -1,5 +1,26 @@
 .journey {
+  position: relative;
   height: calc(100svh - var(--bar) + clamp(3220px, 560svh, 6300px));
+}
+.record-track { display: none; }
+@media (prefers-reduced-motion: no-preference) and (min-height: 340px) {
+  .record-track {
+    --cap: calc(var(--bar) + var(--ribbon, 0px));
+    --stage: calc(100svh - var(--cap));
+    display: block;
+    position: relative;
+    height: calc(var(--stage) + 124svh);
+    margin-top: calc(-1 * var(--stage));
+    pointer-events: none;
+  }
+}
+.record-stage {
+  position: sticky;
+  top: var(--cap);
+  height: var(--stage);
+  overflow: clip;
+  isolation: isolate;
+  visibility: hidden;
 }
 .map-pins, .ride-overlay {
   position: absolute;

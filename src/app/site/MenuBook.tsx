@@ -5,6 +5,7 @@ import {
 import { useNear } from './use-near.ts'
 import { menu, menuUrl } from '../../content/site.ts'
 import { external } from './Details.tsx'
+import { WordTitle } from './Lettering.tsx'
 import coffee from '../../assets/site/kopi-1120.webp'
 import coffeeLarge from '../../assets/site/kopi-1920.webp'
 import logo from '../../assets/site/ringan/logo.png'
@@ -91,9 +92,9 @@ export default function MenuBook({ ask, browse }: { browse: () => void; ask: (na
         e.preventDefault()
       }}>
       <div className="frame book-frame">
-        <div className="editorial-head" data-appear="heading">
-          <h2 id="food-title">Menu</h2>
-          <button className="pill" aria-label="Cari semua menu" onClick={browse}><IconSearch /> Cari menu</button>
+        <div className="editorial-head">
+          <WordTitle id="food-title" mark="cup">Menu</WordTitle>
+          <button className="pill" data-appear="links" aria-label="Cari semua menu" onClick={browse}><IconSearch /> Cari menu</button>
         </div>
         <div className="book-top" data-appear="links">
           <div className="switches" role="group" aria-label="Kategori menu">
