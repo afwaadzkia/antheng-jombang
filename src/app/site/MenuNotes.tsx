@@ -1,31 +1,36 @@
-import { useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { useRef, type Dispatch, type SetStateAction } from 'react'
 import { IconArrowLeft, IconChevronRight, IconMinus, IconNotes, IconPlus } from '@tabler/icons-react'
 import { catalog } from '../../content/demo/katalog-menu.ts'
 import { rupiah } from '../../domain/format.ts'
+import { splitCost } from '../../domain/plan.ts'
 import { Catalog } from '../../features/venue/Catalog.tsx'
 import { Copy } from './Details.tsx'
 
 type Item = typeof catalog[number]
 export type Notes = ReadonlyMap<Item, number>
 
-export function MenuNotes({ notes, update, review, setReview }: {
+export function MenuNotes({ notes, update, review, setReview, people, setPeople, plan }: {
+  people: number
+  setPeople: (count: number) => void
+  plan: () => void
   notes: Notes
   update: Dispatch<SetStateAction<Notes>>
   review: boolean
   setReview: (review: boolean) => void
 }) {
-  const [people, setPeople] = useState(1)
   const body = useRef<HTMLDivElement>(null)
   const previous = useRef(0)
   const list = Array.from(notes)
   const count = list.reduce((sum, [, n]) => sum + n, 0)
   const total = list.reduce((sum, [item, n]) => sum + item.price * n, 0)
   const split = rupiah(Math.ceil(total / people)) + ' per orang'
+  const shares = splitCost(total, people)
+  const exact = shares.map(group => group.count + ' orang × ' + rupiah(group.price)).join(' + ')
   const message = [
     'Catatan ngopi di Antheng Jombang',
     ...list.map(([item, n]) => n + ' × ' + item.name + ' (' + item.category + ') · ' + rupiah(n * item.price)),
     'Perkiraan total ' + rupiah(total),
-    ...(people > 1 ? ['Patungan ' + people + ' orang · ' + split] : []),
+    ...(people > 1 ? ['Patungan ' + people + ' orang · ' + (shares.length > 1 ? exact : split)] : []),
     'Harga bisa berubah. Catatan ini tidak dikirim ke kasir.',
   ].join('\n')
 
@@ -62,7 +67,9 @@ export function MenuNotes({ notes, update, review, setReview }: {
 
   return <div ref={body} className="notes">
     <div hidden={review}>
-      <p className="notes-hint">Ketuk + untuk menghitung patungan.</p>
+      <div className="notes-hint">Ketuk + untuk patungan.
+        <button className="inline-action" onClick={plan}>Cari sesuai bujet <IconChevronRight aria-hidden="true" /></button>
+      </div>
       <Catalog action={controls} />
       {count > 0 && <div className="notes-dock">
         <button className="notes-open" onClick={() => open(true)}>
@@ -88,8 +95,9 @@ export function MenuNotes({ notes, update, review, setReview }: {
               {Array.from({ length: 20 }, (_, n) => <option key={n} value={n+1}>{n+1} orang</option>)}
             </select>
           </label>
-          {people > 1 && <span aria-live="polite">{split}</span>}
+          {people > 1 && <span aria-live="polite">{shares.length > 1 ? 'Maks. ' : ''}{split}</span>}
         </div>
+        {shares.length > 1 && <p className="note" aria-live="polite">Agar pas, {exact}.</p>}
         <div className="inquiry"><div className="button-row"><Copy key={message} label="Salin catatan" value={message} /></div></div>
       </> : <p>Belum ada pilihan. Tekan + di menu untuk menambahkannya.</p>}
     </div>}

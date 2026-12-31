@@ -4,6 +4,19 @@
 
 Sebelum berangkat ngopi, pengunjung bisa menjelajahi lima area Warkop Antheng Jombang, melihat menu, dan membagi perkiraan biaya bersama teman. Situs ini dibuat sebagai proyek kompetisi untuk UMKM.
 
+**[Buka situs](https://antheng.formatra.id/)** · **[Coba rencana untuk empat orang](https://antheng.formatra.id/#ngopi/v1/halaman/4/20000/campur/0)** · **[Video demo](https://youtu.be/H8XcpkH1pvg)**
+
+## Ngopi bareng
+
+Empat teman punya bujet Rp20.000 per orang. Dua ingin kopi, dua lainnya ingin minuman tanpa kopi. Dengan harga acuan di katalog, dua Es Kopsu Antheng, dua Es Dawet Antheng, dan dua porsi mendoan berjumlah Rp78.000. Masing-masing cukup menyiapkan **Rp19.500**.
+
+1. Pilih **Ngopi bareng** di beranda. Ubah jumlah orang, bujet, atau pilihan minuman. **Ganti menu** menampilkan kombinasi lain yang masih sesuai bujet.
+2. Lihat kondisi area dan buka **Lihat 3D**. Saat kembali, pilihan menu tetap ada. Jika area pilihan penuh dan ada area yang longgar, ketuk nama alternatif untuk berpindah.
+3. Gunakan **Bagikan** atau **Salin tautan**. Teman menerima salinan rencana yang dapat mereka ubah sendiri. Tautan hanya memuat pilihan. Harga dihitung dari katalog dan laporan area dibaca ulang saat dibuka.
+4. Pilih **Atur patungan** untuk mengubah jumlah porsi. Jika total tidak habis dibagi, rincian membagi sisa rupiah agar jumlah pembayaran tepat.
+
+Saran menu dibuat dari harga acuan. Membuka atau membagikan rencana tidak memesan tempat, mengirim pesanan, atau melakukan pembayaran.
+
 ![Denah 3D Antheng Jombang](src/assets/site/ringan/denah.webp)
 
 ## Kondisi tempat di situs publik
@@ -25,7 +38,7 @@ npm ci
 npm run dev
 ```
 
-Buka [halaman pengunjung](http://localhost:5180/). Di ponsel, es kopi dituang otomatis sekali saat beranda dibuka. Ketuk **Putar gelas** untuk memuat versi 3D yang bisa diputar. Jika pemutaran otomatis diblokir atau pengaturan kurangi gerakan aktif, gelas tampil sebagai gambar. **Cek kondisi 5 area** menampilkan suasana dan status setiap area. Dalam mode live, laporan staf berlaku 10 menit. Buka **Menu & patungan** untuk mencari hidangan, mencatat pilihan dan menghitung patungan. Peta interaktif di bagian lokasi membutuhkan internet.
+Buka [halaman pengunjung](http://localhost:5180/). Di ponsel, es kopi dituang otomatis sekali saat beranda dibuka. Ketuk **Putar gelas** untuk memuat versi 3D yang bisa diputar. Jika pemutaran otomatis diblokir atau pengaturan kurangi gerakan aktif, gelas tampil sebagai gambar. Ringkasan di bawah gelas membuka daftar lima area. Dalam mode live, laporan staf berlaku 10 menit. Buka **Menu & patungan** untuk mencari hidangan, mencatat pilihan dan menghitung patungan. Peta interaktif di bagian lokasi membutuhkan internet.
 
 ## Lihat Tempat
 
@@ -59,6 +72,13 @@ Skenario memakai IndexedDB lokal. BroadcastChannel hanya memberi tahu tab lain u
 Untuk hosting statis gunakan keluaran `dist/`. Pertahankan berkas GLB asli dan versi gzip. Pengunjung dapat melihat gambar area ketika WebGL tidak tersedia.
 
 Untuk cPanel dengan dukungan `mod_headers`, salin [aturan cache](hosting/cpanel-assets.htaccess) sebagai `assets/.htaccess` di dalam folder situs. Jika berkas itu sudah ada, gabungkan aturannya. Aset dengan hash di nama berkas dapat disimpan peramban selama setahun. Saat merilis perubahan, unggah aset baru lebih dulu dan `index.html` terakhir. Biarkan aset versi sebelumnya tersedia bagi pengunjung yang masih membuka halaman lama.
+
+## Pengembangan dengan bantuan AI
+
+Tim menguji rancangan bersama Codex. Berikut dua keputusan yang mengubah cara kerja aplikasi.
+
+- **Melihat warung di HP.** Versi awal menunggu ketukan untuk membuka model dan menutupi kamera dengan gambar saat berhenti. Setelah tim mencoba alurnya, tim meminta aktivasi lewat guliran dan nama yang lebih sederhana. [Perubahan Lihat Tempat](https://github.com/afwaadzkia/antheng-jombang/commit/78b05a2c5dc30ca785880fee12f36e5d3d9dab9d) memakai satu model untuk denah dan jelajah. [Uji lintasan](tests/unit/tour.test.ts) memeriksa gerak kamera serta gambar cadangan.
+- **Merencanakan kunjungan.** Pemilihan area dan patungan awalnya terpisah. Codex membantu menyusun [aturan rekomendasi](src/domain/plan.ts) dan menguji batas bujet. Uji awal di layar kecil menemukan tombol tutup 42 piksel dan total di luar layar. Ukuran tombol dinaikkan menjadi 44 piksel dan total tetap terlihat saat daftar digulir. [Uji rencana](tests/unit/plan.test.ts) memeriksa 20 jumlah pengunjung × 6 batas bujet × 3 pilihan minuman, pembulatan, tautan rusak dan perubahan status area.
 
 ## Sumber dan batasan
 

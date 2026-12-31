@@ -23,14 +23,16 @@ export function Summary({ open, hero = false }: { open: () => void; hero?: boole
   const counts = (['open', 'limited', 'full', 'closed', 'unknown'] as const)
     .map(key => ({ key, n: states.filter(x => key === x).length })).filter(c => c.n)
   const pending = states.every(state => state === 'unknown')
+  const quiet = areas.filter((_, i) => states[i] === 'open')
   return <button type="button" className="condition-summary" onClick={open} title="Kondisi area">
     {hero && <span className="area-stack" aria-hidden="true">
       {areas.slice(0, 3).map(a => <img key={a.id} src={a.thumb} alt="" width="40" height="40" decoding="async" />)}
     </span>}
-    {hero && <span className="area-label">Cek kondisi {areas.length} area</span>}
+    {hero && <span className="area-label">{quiet.length === 1 ? quiet[0]!.name + ' masih longgar'
+      : pending ? 'Bandingkan ' + areas.length + ' area' : 'Cek kondisi ' + areas.length + ' area'}</span>}
     {!hero && !pending && <span className="sr-only">Kondisi area</span>}
     <span className="summary-line" aria-live="polite">
-      {pending ? <span className="density" data-state="unknown"><i aria-hidden="true" />{error ? 'Laporan tidak tersedia' : hero ? 'Belum ada laporan terbaru' : 'Kondisi belum dicek'}</span>
+      {pending ? <span className="density" data-state="unknown"><i aria-hidden="true" />{error ? 'Laporan tidak tersedia' : 'Kondisi belum dicek'}</span>
         : counts.map((c, index) => <span className="density" key={c.key} data-state={c.key}>
         <i aria-hidden="true" />
         <span><b key={c.n}>{c.n}</b>{index === 0 ? ' area ' : ' '}{words[c.key].toLowerCase()}</span>

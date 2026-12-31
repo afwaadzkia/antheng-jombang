@@ -1,4 +1,6 @@
-.notes-hint { margin:14px var(--inset) 0; color:var(--muted); font-size:.88rem; }
+.notes-hint { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 8px; margin:10px var(--inset) 0; color:var(--muted); font-size:.88rem; }
+.notes-hint .inline-action { color:var(--rust); font-size:.87rem; padding:0; gap:3px; }
+.notes-hint svg { width:16px; }
 .notes-hint + .menu__list { padding-top:12px; }
 .notes [hidden] { display: none; }
 .notes .menu__list .price-list small { display: none; }
@@ -6,7 +8,7 @@
 .notes .price-list li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .notes .price-list strong { font-size: .93rem; }
 .notes-step { display: flex; align-items: center; gap: 3px; border: 1px solid var(--line); border-radius: 24px; }
-.notes-step button { width: 41px; height: 41px; border-radius: 50%; display: grid; place-items: center; color: var(--rust); }
+.notes-step button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--rust); }
 .notes-step button:hover, .notes-step button:focus-visible { color: white; background: var(--rust); }
 .notes-step svg, .notes-back svg { width: 18px; height: 18px; }
 .notes-step b { min-width: 1.1em; text-align: center; font-weight: 600; }

@@ -1,0 +1,77 @@
+import { catalog } from '../content/demo/katalog-menu.ts'
+import type { EffectiveStatus } from './types.ts'
+
+export const limits = [10000, 15000, 20000, 25000, 30000, 35000]
+export const preferences = ['campur', 'kopi', 'nonkopi'] as const
+export type Preference = typeof preferences[number]
+export type Plan = { area: string; people: number; limit: number; taste: Preference; pick: number }
+export const initialPlan: Plan = { area: '', people: 4, limit: 20000, taste: 'campur', pick: 0 }
+type Item = typeof catalog[number]
+export type Suggestion = { lines: [Item, number][]; total: number; each: number }
+
+// Satu minuman per orang. Dua daftar dipasangkan agar pilihan campur tetap bervariasi.
+const coffee = ['Es Kopsu Antheng', 'Kopi Susu', 'Americano', 'Kopi Hitam', 'Es Kopsu Gula Aren']
+const other = ['Es Dawet Antheng', 'Es Teh', 'Lemon Tea', 'Wedang Jahe', 'Strawberry Squash']
+const dishes = ['Nasi Ayam Sambal Matah', 'Nasi Pecel', 'Penyetan Tempe Telur', 'Warmindo Telur']
+const snacks = ['Mendoan', 'Cireng', 'Pisang Goreng', 'Siomay Goreng', 'Dimsum']
+const byName = new Map(catalog.map(item => [item.name, item]))
+
+// Bagikan sisa pembagian rupiah satu per satu agar jumlah akhir tepat.
+export function splitCost(total: number, people: number) {
+  const base = Math.floor(total / people)
+  const extra = total % people
+  return extra ? [{ count: extra, price: base + 1 }, { count: people - extra, price: base }]
+    : [{ count: people, price: base }]
+}
+
+export function suggestions({ people, limit, taste }: Plan): Suggestion[] {
+  const options: Suggestion[] = []
+  const cap = limit * people
+  for (let i = 0; i < coffee.length; i++) {
+    const drinks: [Item, number][] = []
+    const cups = taste === 'kopi' ? people : taste === 'nonkopi' ? 0
+      : people === 1 ? i % 2 : Math.ceil(people / 2)
+    if (cups) drinks.push([byName.get(coffee[i]!)!, cups])
+    if (cups < people) drinks.push([byName.get(other[i]!)!, people - cups])
+    const drinkCost = drinks.reduce((sum, [item, n]) => sum + item.price * n, 0)
+    if (drinkCost > cap) continue
+    const lines = [...drinks]
+    let total = drinkCost
+    // Dahulukan makan bersama jika cukup. Jika tidak, tawarkan camilan berbagi.
+    for (const [names, qty] of [[dishes, people], [snacks, Math.ceil(people / 3)]] as const) {
+      const extra = names.map((_, j) => byName.get(names[(i + j) % names.length]!)!)
+        .find(item => item.price * qty + drinkCost <= cap)
+      if (!extra) continue
+      lines.push([extra, qty])
+      total += extra.price * qty
+      break
+    }
+    options.push({ lines, total, each: Math.ceil(total / people) })
+  }
+  return options
+}
+
+// Kasir tetap menentukan harga. Tautan hanya menyimpan pilihan, tanpa harga, identitas atau laporan staf.
+export function planHash(plan: Plan) {
+  return ['#ngopi', 'v1', plan.area, plan.people, plan.limit, plan.taste, plan.pick].join('/')
+}
+
+export function readPlan(fragment: string, areaIds: string[]): Plan | null {
+  const parts = fragment.split('/')
+  const [key, version, area, count, budget, type, index] = parts
+  if (parts.length !== 7 || key !== '#ngopi' || version !== 'v1' || !area || !areaIds.includes(area)) return null
+  const taste = preferences.find(value => value === type)
+  const people = Number(count), limit = Number(budget), pick = Number(index)
+  if (!taste || !Number.isInteger(people) || people < 1 || people > 20 || !limits.includes(limit)) return null
+  const plan = { area, people, limit, taste, pick }
+  if (planHash(plan) !== fragment || !Number.isInteger(pick) || pick < 0 || pick >= suggestions(plan).length) return null
+  return plan
+}
+
+export function suggestedArea(ids: string[], state: (id: string) => EffectiveStatus) {
+  for (const status of ['open', 'limited', 'unknown']) {
+    const id = ids.find(key => state(key) === status)
+    if (id) return id
+  }
+  return undefined
+}

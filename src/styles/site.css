@@ -379,7 +379,7 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.45rem); }
   .gallery-head { gap: 12px; margin-bottom: 22px; }
   .gallery-head h2 { font-size: clamp(1.64rem, 5.85vw, 2.25rem); }
   .gallery { grid-auto-columns: 73%; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); scroll-padding-inline: var(--pad); }
-  .round { min-height: 42px; width: 42px; }
+  .round { min-height: 44px; width: 44px; }
   .arrows { gap: 6px; }
   .place img { aspect-ratio: 1.25; }
   .place { border-radius: 18px; }

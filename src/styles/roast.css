@@ -216,6 +216,8 @@
   .area-label { font-size:.93rem; }
 }
 @media(max-width:359px) {
+  .topbar .ask svg { display:none; }
+  .roast .area-label { font-size: .85rem; }
   .roast .condition-summary { column-gap:8px; }
   .roast .cup-start span { padding:0 8px; }
   .roast .condition-summary .area-stack img:last-child { display:none; }

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   IconArrowLeft, IconArrowRight, IconArrowUp, IconArrowUpRight,
   IconBox, IconBrandInstagram, IconMapPin, IconMenu2, IconMessageCircle,
@@ -18,6 +18,7 @@ import '../styles/site.css'
 import { Explorer } from '../features/visit/Explorer.tsx'
 import { stopIds } from '../features/tour/path.ts'
 import { MenuNotes, type Notes } from './site/MenuNotes.tsx'
+import { initialPlan, readPlan, type Plan } from '../domain/plan.ts'
 import Cover from './site/Cover.tsx'
 import Journey from './site/Journey.tsx'
 import Roastery from './site/Roastery.tsx'
@@ -32,12 +33,16 @@ import '../styles/studio.css'
 import '../styles/roast.css'
 import '../styles/scroll.css'
 
+const PlanSheet = lazy(() => import('./site/PlanSheet.tsx').catch(() => ({
+  default: () => <p className="sheet-content" role="alert">Rencana belum bisa dimuat. <button className="inline-action" onClick={() => location.reload()}>Muat ulang</button></p>,
+})))
 const sections = [
   ['beranda', 'Beranda'], ['tur', 'Lihat Tempat'], ['area', 'Area'], ['menu', 'Menu'], ['tentang', 'Tentang'], ['lokasi', 'Lokasi'],
 ] as const
 type Panel =
   | { type: 'model'; group?: string }
-  | { type: 'contact'; area?: string; menu?: string }
+  | { type: 'contact'; area?: string; menu?: string; count?: number }
+  | { type: 'plan'; invalid?: boolean }
   | { type: 'area'; area: Area }
   | { type: 'credits' }
   | { type: 'conditions' }
@@ -118,8 +123,8 @@ function Header({ show }: { show: Show }) {
           {sections.map(([id, name]) => <a key={id} href={'#' + id} aria-current={id === active ? 'location' : undefined}>{name}</a>)}
           <button className="nav-condition" onClick={() => { setExpanded(false); show({ type: 'conditions' }) }}>Kondisi</button>
         </nav>
-        <button className="pill ask" onClick={() => { setExpanded(false); show({ type: 'contact' }) }}>
-          Tanya tempat <IconArrowUpRight />
+        <button className="pill ask" onClick={() => { setExpanded(false); show({ type: 'plan' }) }}>
+          Ngopi bareng <IconArrowUpRight aria-hidden="true" />
         </button>
       </div>
     </header>
@@ -227,7 +232,7 @@ function Footer({ show }: { show: Show }) {
   )
 }
 
-function AreaDetails({ area, show }: { area: Area; show: Show }) {
+function AreaDetails({ area, show, plan }: { area: Area; show: Show; plan: () => void }) {
   const [night, setNight] = useState(false)
   const [side, setSide] = useState(false)
   return (
@@ -247,8 +252,9 @@ function AreaDetails({ area, show }: { area: Area; show: Show }) {
         </button>
         <p>{area.text}</p>
         <div className="button-row">
-          <button className="pill" onClick={() => show({ type: 'contact', area: area.name })}><IconMessageCircle /> Tanya tempat</button>
+          <button className="pill" onClick={plan}>Ngopi bareng <IconArrowUpRight aria-hidden="true" /></button>
           <a className="inline-action" href={'#jelajah/' + area.id}><IconBox /> Lihat dalam 3D</a>
+          <button className="inline-action" onClick={() => show({ type: 'contact', area: area.name })}><IconMessageCircle /> Tanya tempat</button>
         </div>
       </div>
     </>
@@ -256,17 +262,33 @@ function AreaDetails({ area, show }: { area: Area; show: Show }) {
 }
 
 const hash = () => window.location.hash.slice(1)
+const invite = () => readPlan(location.hash, areas.map(a => a.id))
+const invitePanel = (value: Plan | null): Panel | null =>
+  location.hash.startsWith('#ngopi/') ? { type: 'plan', invalid: !value } : null
 
 export default function SiteApp() {
   const { ribbon } = useBoard()
   const [notes, update] = useState<Notes>(() => new Map())
-  const [panel, show] = useState<Panel | null>(null)
+  const [people, setPeople] = useState(1)
+  const [plan, changePlan] = useState(() => invite() ?? initialPlan)
+  const [panel, show] = useState<Panel | null>(() => invitePanel(invite()))
+  const returnToPlan = useRef(false)
   const [route, setRoute] = useState(hash)
   const root = useSectionReveal()
   const exploring = route.startsWith('jelajah/')
   const destination = route.slice('jelajah/'.length)
   useEffect(() => {
-    const sync = () => { show(null); setRoute(hash()) }
+    const sync = () => {
+      const shared = invite()
+      if (returnToPlan.current) show({ type: 'plan' })
+      else {
+        const next = invitePanel(shared)
+        if (next) changePlan(shared ?? initialPlan)
+        show(next)
+      }
+      returnToPlan.current = false
+      setRoute(hash())
+    }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])
@@ -279,7 +301,7 @@ export default function SiteApp() {
     history.replaceState(null, '', '#beranda')
     setRoute('beranda')
   }
-  const title = panel?.type === 'conditions' ? 'Kondisi area' : panel?.type === 'area' ? panel.area.name : panel?.type === 'catalog' ? (panel.review ? 'Hitung patungan' : 'Semua menu')
+  const title = panel?.type === 'plan' ? 'Ngopi bareng' : panel?.type === 'conditions' ? 'Kondisi area' : panel?.type === 'area' ? panel.area.name : panel?.type === 'catalog' ? (panel.review ? 'Hitung patungan' : 'Semua menu')
     : panel?.type === 'credits' ? 'Kredit gambar dan 3D' : panel?.type === 'contact' && panel.menu ? 'Tanya menu' : 'Tanya tempat'
   return (
     <div ref={root} className={ribbon ? 'has-ribbon' : undefined} onClick={e => {
@@ -288,6 +310,8 @@ export default function SiteApp() {
       const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#jelajah/"]')
       if (!a) return
       e.preventDefault()
+      returnToPlan.current = panel?.type === 'plan'
+      if (returnToPlan.current) changePlan(current => ({ ...current, area: a.hash.slice('#jelajah/'.length) }))
       history.pushState({ anthengWalk: true }, '', a.hash)
       show(null)
       setRoute(hash())
@@ -310,11 +334,34 @@ export default function SiteApp() {
       <Footer show={show} />
       {exploring && <Explorer key={route} initial={stopIds.find(id => id === destination) ?? 'pintu'}
         mapFirst={destination === 'denah'} onExit={exitWalk} />}
-      {panel && panel.type !== 'model' && <Dialog key={panel.type} type={panel.type} title={title} close={() => show(null)}>
+      {panel && panel.type !== 'model' && <Dialog key={panel.type} type={panel.type} title={title} close={() => {
+        if (route.startsWith('ngopi/')) {
+          history.replaceState(null, '', location.pathname + location.search)
+          setRoute('')
+        }
+        show(null)
+      }}>
+        {panel.type === 'plan' && <Suspense fallback={<p className="sheet-content" role="status">Menyiapkan pilihan menu…</p>}>
+          <PlanSheet plan={plan} change={changePlan} invalid={!!panel.invalid && plan === initialPlan} hasNotes={notes.size > 0}
+            ask={area => show({ type: 'contact', area, count: plan.people })}
+            add={(choice, count) => {
+              update(current => {
+                const next = new Map(current)
+                for (const [item, n] of choice.lines) next.set(item, (next.get(item) ?? 0) + n)
+                return next
+              })
+              setPeople(count)
+              show({ type: 'catalog', review: true })
+            }} />
+        </Suspense>}
         {panel.type === 'conditions' && <ConditionsPanel choose={area => show({ type: 'area', area })} ask={() => show({ type: 'contact' })} />}
-        {panel.type === 'area' && <AreaDetails area={panel.area} show={show} />}
-        {panel.type === 'contact' && <Contact area={panel.area} menu={panel.menu} />}
-        {panel.type === 'catalog' && <MenuNotes notes={notes} update={update} review={!!panel.review} setReview={review => show({ type: 'catalog', review })} />}
+        {panel.type === 'area' && <AreaDetails area={panel.area} show={show} plan={() => {
+          changePlan(current => ({ ...current, area: panel.area.id }))
+          show({ type: 'plan' })
+        }} />}
+        {panel.type === 'contact' && <Contact area={panel.area} menu={panel.menu} count={panel.count} />}
+        {panel.type === 'catalog' && <MenuNotes notes={notes} update={update} people={people} setPeople={setPeople}
+          plan={() => show({ type: 'plan' })} review={!!panel.review} setReview={review => show({ type: 'catalog', review })} />}
         {panel.type === 'credits' && <Credits />}
       </Dialog>}
     </div>

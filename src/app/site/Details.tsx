@@ -71,9 +71,9 @@ export function Copy({ value, label }: { value: string; label: string }) {
   )
 }
 
-export function Contact({ area, menu }: { area?: string; menu?: string }) {
+export function Contact({ area, menu, count: initial = 2 }: { area?: string; menu?: string; count?: number }) {
   const [place, setPlace] = useState(area ?? '')
-  const [count, setCount] = useState('2')
+  const [count, setCount] = useState(String(initial))
   const [when, setWhen] = useState('hari ini')
   const category = menu && menu !== 'lengkap' ? ' ' + menu.toLowerCase() : ''
   const message = menu

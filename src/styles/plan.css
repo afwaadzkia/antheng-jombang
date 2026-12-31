@@ -1,0 +1,132 @@
+/* Rencana ngopi memakai warna, huruf, dan dialog situs utama. */
+.sheet-plan {
+  --inset: clamp(16px, 4.7vw, 26px);
+  width: min(546px, 100% - 24px);
+  scroll-padding-block: 98px 135px;
+}
+.sheet-plan .sheet-head { padding-block: 10px; }
+.gather { font: 500 .94rem/1.4 var(--isi); font-variant-numeric: tabular-nums; }
+.gather :where(button, a, select) { min-height: 44px; touch-action: manipulation; }
+.gather :is(button, a, select):focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
+.gather :where(button, a) { transition: color .18s, background-color .18s, transform .18s; }
+.gather :where(button:enabled, a):active { transform: scale(.97); }
+.gather svg { width: 19px; height: 19px; flex-shrink: 0; }
+.plan-warning { padding: 12px var(--inset); color: var(--rust); }
+.plan-view {
+  position: relative;
+  isolation: isolate;
+  color: white;
+  padding: 12px var(--inset) 16px;
+  display: flex;
+  min-height: clamp(155px, 22svh, 215px);
+  align-items: end;
+  justify-content: space-between;
+  background: var(--ink);
+}
+.plan-view img, .plan-view::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.plan-view::after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(0deg, #140c08e8, #140c0880 42%, #140c0811 84%);
+}
+.plan-view > a, .plan-arrows button {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 24px; background: #211811dc;
+  border: 1px solid #fff8;
+}
+.plan-view > a {
+  position: absolute; right: var(--inset); top: 12px;
+  font-size: .84rem; font-weight: 600; padding-inline: 14px; gap: 6px;
+}
+.plan-view :is(a,button):hover { background: var(--cream); color: var(--ink); }
+.plan-view :is(a,button):focus-visible { outline-color: white; }
+.plan-view .density { font-size: .78rem; padding: 6px 10px; }
+.plan-caption { padding-top: 44px; max-width: calc(100% - 100px); }
+.plan-caption h3 { font: 400 clamp(1.42rem, 6.2vw, 2rem)/1.12 var(--serif); letter-spacing: -.015em; margin: 9px 0 4px; }
+.plan-caption p { font-size: .875rem; }
+.plan-arrows { display: flex; gap: 8px; }
+.plan-arrows button { width: 44px; }
+.plan-status, .plan-heading, .plan-total, .plan-lines li, .plan-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.plan-status {
+  padding: 2px var(--inset);
+  color: var(--muted);
+  font-size: .83rem;
+  border-bottom: 1px solid var(--line);
+}
+.plan-status button, .plan-heading button {
+  display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
+  color: var(--rust); text-align: right; justify-content: end;
+}
+.plan-status button:hover, .plan-heading button:hover { text-decoration: underline; }
+.plan-body { padding: 14px var(--inset); }
+.plan-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-weight: 600; font-size: .89rem; }
+.party, .plan-inputs select {
+  border: 1px solid #b6ab9f; border-radius: 8px; margin-top: 7px;
+  background: #fffdf9; color: var(--ink); font: 600 1rem var(--isi); width: 100%; height: 46px;
+}
+.plan-inputs select { display: block; padding-inline: 10px; }
+.party { display: flex; align-items: center; justify-content: space-between; }
+.party button { display: grid; place-items: center; width: 44px; border-radius: 8px; }
+.party button:disabled { opacity: .3; cursor: default; }
+.party button:enabled:hover { background: #efe9df; }
+.plan-tastes { display: flex; gap: 8px; margin: 14px 0 10px; }
+.plan-tastes button {
+  flex: 1; font: 600 .875rem var(--isi); border-radius: 24px;
+  border: 1px solid #b6ab9f; color: var(--ink);
+}
+.plan-tastes button:hover { border-color: var(--ink); }
+.plan-tastes [aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: var(--cream); }
+.plan-heading h3 { font: 400 1.38rem/1.2 var(--serif); letter-spacing: -.02em; }
+.plan-heading button { font-size: .875rem; }
+.plan-lines { list-style: none; margin: 1px 0 8px; padding: 0; }
+.plan-lines li { font-size: .925rem; padding-block: 3px; }
+.plan-lines li span:last-child { white-space: nowrap; }
+.plan-total { margin-bottom: 10px; flex-wrap: wrap; font-size: .86rem; }
+.plan-total b { color: var(--rust); font: 400 1.72rem/1.15 var(--serif); letter-spacing: -.02em; }
+.plan-note { margin-top: 8px; font-size: .8rem; color: var(--muted); }
+.plan-bottom {
+  position: sticky; bottom: 0; z-index: 1;
+  border-top: 1px dashed #9d8e7b; background: var(--cream);
+  padding: 12px var(--inset) max(12px, env(safe-area-inset-bottom));
+}
+.plan-actions .inline-action { padding: 0; }
+.plan-actions .pill { padding-inline: 18px; }
+.plan-actions .manual { width: 100%; }
+.plan-actions:has(.manual) { flex-wrap: wrap; }
+.plan-bottom:has(.manual) { position: static; }
+.plan-actions .manual { order: 3; }
+@media(max-width: 480px) {
+  .sheet-plan { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
+  .plan-inputs { gap: 12px; }
+  .plan-actions .pill { padding: 12px 16px; }
+  .plan-actions :is(.pill,.inline-action) { font-size: .865rem; gap: 6px; }
+}
+@media(max-width: 374px) {
+  .plan-caption h3 { font-size: 1.28rem; }
+  .plan-status, .plan-note { font-size: .77rem; }
+  .plan-actions .pill { padding-inline: 12px; }
+  .plan-actions .pill svg { display: none; }
+  .plan-inputs { gap: 8px; }
+  .plan-body { padding-block: 12px; }
+  .plan-lines li { font-size: .86rem; }
+  .plan-total b { font-size: 1.41rem; }
+}
+@media(max-height: 540px) {
+  .sheet-plan .sheet-head, .plan-bottom { position: static; }
+  .sheet-plan { scroll-padding-block: 12px; }
+}
+@media(prefers-reduced-motion: no-preference) {
+  .plan-view img { animation: fade .25s ease both; }
+}
