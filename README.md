@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Buka [halaman pengunjung](http://localhost:5180/). Mulai dari **Tur 3D**, pilih satu titik di denah dan geser panorama untuk melihat sekeliling. Buka **Menu** untuk mencari hidangan, mencatat pilihan dan menghitung patungan. Peta interaktif di bagian lokasi membutuhkan internet.
+Buka [halaman pengunjung](http://localhost:5180/). Di ponsel, ketuk **Putar 3D** pada gelas untuk memuat animasinya. Untuk melihat tempat, mulai dari **Tur 3D**, pilih satu titik di denah dan geser panorama untuk melihat sekeliling. Buka **Menu** untuk mencari hidangan, mencatat pilihan dan menghitung patungan. Peta interaktif di bagian lokasi membutuhkan internet.
 
 ## Coba demo dua tab
 
@@ -42,6 +42,8 @@ Skenario memakai IndexedDB lokal. BroadcastChannel hanya memberi tahu tab lain u
 | `npm run preview:panggung` | Demo dua tab di [port 4181](http://localhost:4181/) dan [panel staf](http://localhost:4181/#pantau) |
 
 Untuk hosting statis gunakan keluaran `dist/`. Pertahankan berkas GLB asli dan versi gzip. Pengunjung dapat melihat gambar area ketika WebGL tidak tersedia.
+
+Untuk cPanel dengan dukungan `mod_headers`, salin [aturan cache](hosting/cpanel-assets.htaccess) sebagai `assets/.htaccess` di dalam folder situs. Jika berkas itu sudah ada, gabungkan aturannya. Aset dengan hash di nama berkas dapat disimpan peramban selama setahun. Saat merilis perubahan, unggah aset baru lebih dulu dan `index.html` terakhir. Biarkan aset versi sebelumnya tersedia bagi pengunjung yang masih membuka halaman lama.
 
 ## Sumber dan batasan
 
