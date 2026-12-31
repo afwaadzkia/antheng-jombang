@@ -47,7 +47,8 @@ const packedScene: Plugin = {
 
 export default defineConfig(({ mode }) => {
   const showcase = mode === 'panggung'
-  const entry = showcase ? 'ShowcaseApp' : 'SiteApp'
+  const live = mode === 'live'
+  const entry = showcase ? 'ShowcaseApp' : live ? 'LiveApp' : 'SiteApp'
   return {
     base: './',
     // Satu halaman tanpa router. Berkas yang hilang harus dijawab 404, bukan index.html.
@@ -58,11 +59,12 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [react(), documentText(showcase), packedScene],
     build: {
-      outDir: showcase ? 'dist-panggung' : 'dist',
+      outDir: showcase ? 'dist-panggung' : live ? 'dist-live' : 'dist',
       emptyOutDir: true,
       chunkSizeWarningLimit: 800,
       // Nama chunk bersama Three.js mengikuti pola aset rilis pengunjung.
       rolldownOptions: {
+        input: live ? [here('./index.html'), here('./admin/index.html')] : undefined,
         output: { chunkFileNames: chunk => 'assets/' + chunk.name.replace(/[^a-zA-Z0-9_-]/g, '-') + '-[hash].js' },
       },
     },

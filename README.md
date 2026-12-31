@@ -6,7 +6,15 @@ Sebelum berangkat ngopi, pengunjung bisa menjelajahi lima area Warkop Antheng Jo
 
 ![Denah 3D Antheng Jombang](src/assets/site/ringan/denah.webp)
 
-## Jalankan di komputer
+## Kondisi tempat di situs publik
+
+Di [Antheng Jombang](https://antheng.formatra.id/), pengunjung dapat melihat hasil pemeriksaan lima area. Pengelola masuk ke [panel staf](https://antheng.formatra.id/admin/) melalui HTTPS. Ketuk **Longgar**, **Ramai**, **Penuh**, atau **Tutup** untuk memperbarui satu area. Ketuk pilihan yang sama untuk memperbarui waktu setelah memeriksa kembali. Tanda silang membatalkan laporan.
+
+Pembaruan muncul otomatis pada tab aktif, biasanya dalam beberapa detik. Waktu diperiksa oleh server dan ditampilkan dalam WIB. Setelah 10 menit tanpa pemeriksaan, area kembali berstatus **Belum dicek**. Status berasal dari laporan manual pengelola. Pengunjung tetap perlu mengonfirmasi tempat ke pengelola.
+
+[Petunjuk pemasangan PHP dan MySQL](hosting/README.md) menjelaskan mode layanan lintas perangkat. Panduan statis dan simulasi dua tab tetap tersedia terpisah.
+
+## Jalankan panduan statis di komputer
 
 Gunakan Node.js 24 dan npm 11. Proyek ini memakai React, TypeScript, Vite, CSS, Three.js dan Leaflet. Tidak perlu akun, kunci API, atau server aplikasi.
 
@@ -29,7 +37,7 @@ Jalankan `npm run dev:panggung`. Gunakan dua tab pada profil peramban dan perang
 2. Ubah kondisi salah satu area di panel staf. Kembali ke tab pengunjung untuk melihat pembaruan.
 3. Laporan berlaku sepuluh menit. Klik **Muat ulang skenario** untuk mengembalikan data contoh.
 
-Skenario memakai IndexedDB lokal. BroadcastChannel hanya memberi tahu tab lain untuk membaca ulang data. Tidak ada pemantauan langsung, pemesanan meja atau sinkronisasi antarperangkat. Versi pengunjung biasa tidak memuat panel staf dan menampilkan **Belum dicek** ketika tidak ada laporan.
+Skenario memakai IndexedDB lokal. BroadcastChannel hanya memberi tahu tab lain untuk membaca ulang data. Tidak ada pemantauan langsung, pemesanan meja atau sinkronisasi antarperangkat. Versi panduan statis tidak memuat panel staf dan menampilkan **Belum dicek** ketika tidak ada laporan.
 
 ## Uji dan bangun
 
@@ -38,6 +46,7 @@ Skenario memakai IndexedDB lokal. BroadcastChannel hanya memberi tahu tab lain u
 | `npm test` | Uji navigasi, panorama, denah, kondisi area, menu dan tautan |
 | `npm run build` | Pemeriksaan TypeScript, pembuatan situs pengunjung di `dist/` dan pemeriksaan berkas |
 | `npm run preview` | Pratinjau pengunjung di [port 4180](http://localhost:4180/) |
+| `npm run build:live` | Tampilan pengunjung dan panel staf di `dist-live/` untuk layanan PHP dan MySQL |
 | `npm run build:panggung` | Demo terpisah di `dist-panggung/` |
 | `npm run preview:panggung` | Demo dua tab di [port 4181](http://localhost:4181/) dan [panel staf](http://localhost:4181/#pantau) |
 

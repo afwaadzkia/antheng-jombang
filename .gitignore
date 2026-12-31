@@ -20,3 +20,7 @@ dist-panggung
 *.blend*
 *.tsbuildinfo
 coverage/
+dist-live
+config.php
+.antheng-kondisi/
+Akses-Awal.txt

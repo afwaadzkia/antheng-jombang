@@ -4,7 +4,7 @@ import { areas, type Area } from './areas.ts'
 import { checkTime, words, type Conditions } from './conditions.ts'
 import type { EffectiveStatus } from '../../domain/types.ts'
 
-export const Board = createContext<{ reports: Conditions; ribbon?: string; error?: boolean }>({ reports: {} })
+export const Board = createContext<{ reports: Conditions; ribbon?: string; error?: boolean; live?: boolean }>({ reports: {} })
 export const useBoard = () => useContext(Board)
 
 export function Status({ id, time = false }: { id: string; time?: boolean }) {
@@ -37,15 +37,17 @@ export function Summary({ open }: { open: () => void }) {
 }
 
 export function ConditionsPanel({ choose, ask }: { choose: (area: Area) => void; ask: () => void }) {
-  const { reports, error, ribbon } = useBoard()
+  const { reports, error, ribbon, live } = useBoard()
   const [filter, setFilter] = useState<EffectiveStatus | 'all'>('all')
   const state = (a: Area) => reports[a.id]?.status ?? 'unknown'
-  const matches = areas.filter(a => filter === 'all' || state(a) === filter)
+  const hasReports = Object.keys(reports).length > 0
+  const selected = live && !hasReports ? 'all' : filter
+  const matches = areas.filter(a => selected === 'all' || state(a) === selected)
   return <div className="condition-panel">
     <p>{error ? 'Kondisi area belum bisa dimuat. Coba lagi nanti.'
-      : ribbon ? 'Setiap laporan berlaku 10 menit.'
+      : ribbon || live ? 'Setiap laporan berlaku 10 menit.'
       : 'Kondisi tempat duduk belum diketahui.'}</p>
-    {ribbon && <div className="filters" role="group" aria-label="Saring kondisi">
+    {(ribbon || (live && hasReports)) && <div className="filters" role="group" aria-label="Saring kondisi">
       {(['all', 'open', 'limited', 'full', 'closed', 'unknown'] as const)
         .filter(s => s === 'all' || filter === s || areas.some(a => state(a) === s))
         .map(s => <button type="button" key={s} aria-pressed={s === filter} onClick={() => setFilter(s)}>

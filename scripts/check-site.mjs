@@ -4,13 +4,18 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join, relative } from 'node:path'
 
-const dir = fileURLToPath(new URL('../dist/', import.meta.url))
+const live = process.argv[2] === 'live'
+const dir = fileURLToPath(new URL(live ? '../dist-live/' : '../dist/', import.meta.url))
 const files = readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter(file => file.isFile())
   .map(file => relative(dir, join(file.parentPath, file.name)).replaceAll('\\', '/'))
 const read = file => readFileSync(join(dir, file), 'utf8')
 
 for (const file of files) {
+  if (live && file === 'admin/index.html') {
+    assert.match(read(file), /noindex/)
+    continue
+  }
   assert.match(file, /^(index\.html|assets\/[\w-]+\.(png|webp|glb(?:\.gz)?|js|css|woff2?))$/)
   if (!/\.(html|js|css)$/.test(file)) continue
   assert.doesNotMatch(read(file), /simulasi|staf-|indexedDB|BroadcastChannel|hold_until|katalog\.json|contoh|[a-z]:[\\/]Users[\\/]/i, file)
@@ -21,9 +26,14 @@ const entry = html.match(/src="\.\/(assets\/[^"]+\.js)"/)?.[1]
 assert.ok(entry, 'Skrip beranda tidak ditemukan')
 assert.doesNotMatch(read(entry), /WebGLRenderer/)
 assert.match(read(entry), /Buku menu/)
+if (live) {
+  assert.ok(files.includes('admin/index.html'))
+  assert.doesNotMatch(read(entry), /api\/admin\.php/)
+  assert.ok(files.some(f => f.endsWith('.js') && read(f).includes('/api/kondisi.php')))
+}
 assert.ok(files.some(file => /logo-.*\.png$/.test(file)), 'Logo belum tersedia')
 const models = files.filter(file => file.endsWith('.glb'))
 assert.equal(models.length, 1)
 assert.ok(statSync(join(dir, models[0])).size <= 3_000_000)
 assert.deepEqual(gunzipSync(readFileSync(join(dir, models[0] + '.gz'))), readFileSync(join(dir, models[0])))
-console.log('Build pengunjung lulus pemeriksaan, ' + files.length + ' berkas di dist/')
+console.log('Build pengunjung lulus pemeriksaan, ' + files.length + ' berkas di ' + (live ? 'dist-live/' : 'dist/'))
