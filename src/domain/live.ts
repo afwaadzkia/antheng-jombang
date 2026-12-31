@@ -20,5 +20,15 @@ export function parseBoard(value: unknown, ids: string[]) {
       reports.push({ id: row.id, status: row.status, at: new Date(row.at * 1000).toISOString() })
     }
   }
-  return { versions, reports: readings(reports, now * 1000) }
+  return { versions, reports: readings(reports, now * 1000), now }
+}
+
+// Waktu lokal ponsel bisa salah. Hapus hanya laporan yang kedaluwarsa menurut waktu server.
+export function expireReports(board: ReturnType<typeof parseBoard>, elapsedMs: number) {
+  const cutoff = (board.now - validSeconds) * 1000 + elapsedMs
+  const reports = { ...board.reports }
+  for (const [key, report] of Object.entries(reports)) {
+    if (report?.checkedAt && Date.parse(report.checkedAt) <= cutoff) delete reports[key]
+  }
+  return { ...board, reports }
 }

@@ -5,10 +5,11 @@ import {
   IconMoon, IconSun, IconX,
 } from '@tabler/icons-react'
 import { address, instagram, mapUrl } from '../content/site.ts'
-import { Band, ConditionsPanel, Status, useBoard } from './site/ConditionsPanel.tsx'
+import { Band, Status, useBoard } from './site/ConditionsPanel.tsx'
+import { rankedAreas } from './site/conditions.ts'
 import { useNear } from './site/use-near.ts'
 import { useSectionReveal } from './use-section-reveal.ts'
-import { Contact, Copy, Dialog, external } from './site/Details.tsx'
+import { Contact, Copy, Dialog, external, Share } from './site/Details.tsx'
 import { areas, type Area } from './site/areas.ts'
 import logo from '../assets/site/ringan/logo.png'
 import windowPreview from '../assets/site/ringan/jendela.webp'
@@ -35,6 +36,7 @@ const unavailable = () => ({
   default: () => <p className="sheet-content" role="alert">Belum bisa dimuat. <button className="inline-action" onClick={() => location.reload()}>Muat ulang</button></p>,
 })
 const PlanSheet = lazy(() => import('./site/PlanSheet.tsx').catch(unavailable))
+const SeatFinder = lazy(() => import('./site/SeatFinder.tsx').catch(unavailable))
 const MenuNotes = lazy(() => import('./site/MenuNotes.tsx').catch(unavailable))
 const Credits = lazy(() => import('./site/Credits.tsx').catch(unavailable))
 const sections = [
@@ -236,10 +238,17 @@ function Footer({ show }: { show: Show }) {
 function AreaDetails({ area, show, plan, count }: { area: Area; show: Show; plan: () => void; count?: number }) {
   const [night, setNight] = useState(false)
   const [side, setSide] = useState(false)
+  const { reports } = useBoard()
+  const status = reports[area.id]?.status
+  const blocked = status === 'full' || status === 'closed'
+  const alternative = status !== 'open' && rankedAreas(areas, reports).find(a => reports[a.id]?.status === 'open')
   return (
     <>
       <div className="place-photo">
-        <img key={String(night || side)} src={side ? area.other : night ? evening : area.large} alt={side ? (area.id === 'selasar' ? 'Meja roster dan bangku logam di sisi halaman' : 'Deretan bangku kayu di dekat jendela') : night ? 'Suasana halaman pada malam hari' : area.alt} />
+        <img key={String(night || side)} src={side ? area.other : night ? evening : area.large}
+          srcSet={side || night ? undefined : area.small + ' 640w, ' + area.image + ' 960w, ' + area.large + ' 2304w'}
+          sizes="(max-width: 708px) calc(100vw - 28px), 680px"
+          alt={side ? (area.id === 'selasar' ? 'Meja roster dan bangku logam di sisi halaman' : 'Deretan bangku kayu di dekat jendela') : night ? 'Suasana halaman pada malam hari' : area.alt} />
         {area.other && <button className="pill" onClick={() => setSide(!side)}>
           {area.id === 'selasar' ? (side ? 'Lihat selasar' : 'Lihat meja di tepi halaman') : (side ? 'Lihat rak album' : 'Lihat sisi jendela')} <IconArrowRight />
         </button>}
@@ -253,9 +262,15 @@ function AreaDetails({ area, show, plan, count }: { area: Area; show: Show; plan
         </button>
         <p>{area.text}</p>
         <div className="button-row">
-          <button className="pill" onClick={plan}>Ngopi bareng <IconArrowUpRight aria-hidden="true" /></button>
+          {alternative && <button className="pill" onClick={() => show({ type: 'area', area: alternative })}>
+            {alternative.name} longgar <IconArrowRight aria-hidden="true" />
+          </button>}
+          <button className={alternative || blocked ? 'inline-action' : 'pill'} onClick={plan}>{count ? 'Lanjut patungan' : 'Hitung bujet'} <IconArrowUpRight aria-hidden="true" /></button>
           <a className="inline-action" href={'#jelajah/' + area.id}><IconBox /> Lihat dalam 3D</a>
-          <button className="inline-action" onClick={() => show({ type: 'contact', area: area.name, count })}><IconMessageCircle /> Tanya tempat</button>
+          <button className="inline-action" onClick={() => show({ type: 'contact', area: blocked ? undefined : area.name, count })}>
+            <IconMessageCircle aria-hidden="true" /> {blocked ? 'Tanya area lain' : 'Tanya tempat'}
+          </button>
+          <Share link={new URL('#kondisi/' + area.id, location.href).href} text={'Cek ' + area.name.toLowerCase() + ' di Antheng Jombang'} />
         </div>
       </div>
     </>
@@ -274,6 +289,10 @@ function restoreDraft(): Draft {
 }
 
 function invitation(): { panel: Panel | null; plan: Draft['plan'] } {
+  if (hash() === 'kondisi' || hash().startsWith('kondisi/')) {
+    const area = areas.find(a => hash() === 'kondisi/' + a.id)
+    return { panel: area ? { type: 'area', area } : { type: 'conditions' }, plan: initialPlan }
+  }
   if (!location.hash.startsWith('#ngopi/')) return { panel: null, plan: initialPlan }
   const shared = readDraft(location.hash, ids)
   if (shared) return { panel: { type: 'plan', shared: shared.notes }, plan: shared.plan }
@@ -324,7 +343,7 @@ export default function SiteApp() {
   }, [route, exploring])
 
   const clearInvite = () => {
-    if (!route.startsWith('ngopi/')) return
+    if (!route.startsWith('ngopi/') && route !== 'kondisi' && !route.startsWith('kondisi/')) return
     history.replaceState(null, '', location.pathname + location.search)
     setRoute('')
   }
@@ -334,7 +353,7 @@ export default function SiteApp() {
     history.replaceState(null, '', '#beranda')
     setRoute('beranda')
   }
-  const title = panel?.type === 'plan' ? 'Ngopi bareng' : panel?.type === 'conditions' ? 'Kondisi area' : panel?.type === 'area' ? panel.area.name : panel?.type === 'catalog' ? (panel.review ? 'Hitung patungan' : 'Semua menu')
+  const title = panel?.type === 'plan' ? 'Ngopi bareng' : panel?.type === 'conditions' ? 'Kondisi tempat' : panel?.type === 'area' ? panel.area.name : panel?.type === 'catalog' ? (panel.review ? 'Hitung patungan' : 'Semua menu')
     : panel?.type === 'credits' ? 'Kredit gambar dan 3D' : panel?.type === 'contact' && panel.menu ? 'Tanya menu' : 'Tanya tempat'
   return (
     <div ref={root} className={ribbon ? 'has-ribbon' : undefined} onClick={e => {
@@ -367,7 +386,7 @@ export default function SiteApp() {
       <Footer show={show} />
       {exploring && <Explorer key={route} initial={stopIds.find(id => id === destination) ?? 'pintu'}
         mapFirst={destination === 'denah'} onExit={exitWalk} />}
-      {panel && panel.type !== 'model' && <Dialog key={panel.type} type={panel.type} title={title} close={() => {
+      {panel && panel.type !== 'model' && <Dialog key={panel.type === 'area' ? panel.area.id : panel.type} type={panel.type} title={title} close={() => {
         clearInvite()
         show(null)
       }}>
@@ -386,7 +405,7 @@ export default function SiteApp() {
                 setDraft(next)
                 show({ type: 'catalog', review: true })
               }} />}
-          {panel.type === 'conditions' && <ConditionsPanel choose={area => show({ type: 'area', area })} ask={area => show({ type: 'contact', area, count: hasNotes ? draft.plan.people : undefined })} />}
+          {panel.type === 'conditions' && <SeatFinder choose={area => show({ type: 'area', area })} ask={area => show({ type: 'contact', area, count: hasNotes ? draft.plan.people : undefined })} />}
           {panel.type === 'area' && <AreaDetails area={panel.area} show={show} count={hasNotes ? draft.plan.people : undefined} plan={() => {
             if (hasNotes) setDraft({ ...draft, plan: { ...draft.plan, area: panel.area.id } })
             else changePlan(current => ({ ...current, area: panel.area.id }))

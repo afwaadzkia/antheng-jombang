@@ -36,7 +36,10 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.45rem); }
   transition: background-color .24s, color .24s, border-color .24s, transform .35s var(--ease);
 }
 .pill { padding: 14px 24px; background: var(--ink); color: white; }
-.pill:hover { background: #23634f; transform: translateY(-2px); }
+.pill:hover { background: #23634f; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .pill:hover { transform: translateY(-2px); }
+}
 .pill:active, .round:active, .switches button:active { transform: scale(.97); }
 .inline-action { color: var(--ink); padding: 0 8px; gap: 7px; }
 .inline-action:hover { text-decoration: underline; text-underline-offset: 4px; }

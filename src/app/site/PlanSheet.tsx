@@ -9,7 +9,7 @@ import {
 import { rupiah } from '../../domain/format.ts'
 import { areas } from './areas.ts'
 import { Status, useBoard } from './ConditionsPanel.tsx'
-import { checkTime } from './conditions.ts'
+import { checkTime, rankedAreas } from './conditions.ts'
 import { Share } from './Details.tsx'
 import '../../styles/plan.css'
 
@@ -24,13 +24,12 @@ type Props = {
   ask: (area: string) => void
   invalid: boolean
 }
-const ids = areas.map(a => a.id)
 
 export default function PlanSheet({ plan, change, edit, saved, notes, reviewing, toggle, ask, invalid }: Props) {
   const [replace, setReplace] = useState('')
   const { reports, error } = useBoard()
   const state = (id: string) => reports[id]?.status ?? 'unknown'
-  const preferred = suggestedArea(ids, state)
+  const preferred = suggestedArea(rankedAreas(areas, reports).map(a => a.id), state)
   const area = areas.find(a => a.id === (plan.area || preferred)) ?? areas[0]!
   const index = areas.indexOf(area)
   const status = state(area.id)

@@ -1,10 +1,9 @@
-import { createContext, useContext, useState } from 'react'
-import { IconArrowUpRight, IconChevronRight } from '@tabler/icons-react'
-import { areas, type Area } from './areas.ts'
-import { checkTime, words, type Conditions } from './conditions.ts'
-import type { EffectiveStatus } from '../../domain/types.ts'
+import { createContext, useContext } from 'react'
+import { IconChevronRight } from '@tabler/icons-react'
+import { areas } from './areas.ts'
+import { checkTime, rankedAreas, words, type Conditions } from './conditions.ts'
 
-export const Board = createContext<{ reports: Conditions; ribbon?: string; error?: boolean; live?: boolean }>({ reports: {} })
+export const Board = createContext<{ reports: Conditions; ribbon?: string; error?: boolean; live?: boolean; pending?: boolean; refresh?: () => Promise<void> }>({ reports: {} })
 export const useBoard = () => useContext(Board)
 
 export function Status({ id, time = false }: { id: string; time?: boolean }) {
@@ -18,79 +17,35 @@ export function Status({ id, time = false }: { id: string; time?: boolean }) {
 }
 
 export function Summary({ open, hero = false }: { open: () => void; hero?: boolean }) {
-  const { reports, error } = useBoard()
-  const states = areas.map(a => reports[a.id]?.status ?? 'unknown')
-  const counts = (['open', 'limited', 'full', 'closed', 'unknown'] as const)
-    .map(key => ({ key, n: states.filter(x => key === x).length })).filter(c => c.n)
-  const pending = states.every(state => state === 'unknown')
-  const quiet = areas.filter((_, i) => states[i] === 'open')
-  return <button type="button" className="condition-summary" onClick={open} title="Kondisi area">
+  const { reports, error, pending } = useBoard()
+  const sorted = rankedAreas(areas, reports)
+  const count = (status: string) => sorted.filter(a => reports[a.id]?.status === status).length
+  const quiet = count('open'), busy = count('limited'), full = count('full'), closed = count('closed')
+  const known = quiet + busy + full + closed
+  const best = sorted[0]!
+  const title = quiet === 1 ? best.name + ' longgar'
+    : quiet ? quiet + ' area longgar'
+    : full === areas.length ? 'Semua area penuh'
+    : closed === areas.length ? 'Semua area tutup'
+    : full + closed === areas.length ? 'Semua penuh atau tutup'
+    : busy ? busy + ' area ramai'
+    : 'Kondisi ' + areas.length + ' area'
+  const detail = pending ? 'Memuat laporan…' : error ? 'Laporan belum tersedia'
+    : !known ? 'Belum dicek · Tanya staf'
+    : quiet === 1 ? checkTime(reports[best.id]) + ' · Lihat semua'
+    : full === areas.length || closed === areas.length ? 'Lihat 5 area · Tanya staf'
+    : [quiet > 0 && busy && busy + ' ramai', full && full + ' penuh', closed && closed + ' tutup',
+      known < areas.length && (areas.length - known) + ' belum dicek'].filter(Boolean).join(' · ') || 'Lihat semua area'
+  return <button type="button" className="condition-summary" onClick={open} title="Kondisi area" aria-haspopup="dialog">
     {hero && <span className="area-stack" aria-hidden="true">
-      {areas.slice(0, 3).map(a => <img key={a.id} src={a.thumb} alt="" width="40" height="40" decoding="async" />)}
+      {sorted.slice(0, 3).map(a => <img key={a.id} src={a.thumb} alt="" width="40" height="40" decoding="async" />)}
     </span>}
-    {hero && <span className="area-label">{quiet.length === 1 ? quiet[0]!.name + ' masih longgar'
-      : pending ? 'Bandingkan ' + areas.length + ' area' : 'Cek kondisi ' + areas.length + ' area'}</span>}
-    {!hero && !pending && <span className="sr-only">Kondisi area</span>}
-    <span className="summary-line" aria-live="polite">
-      {pending ? <span className="density" data-state="unknown"><i aria-hidden="true" />{hero ? 'Terbuka atau beratap?' : error ? 'Laporan tidak tersedia' : 'Bandingkan area'}</span>
-        : counts.map((c, index) => <span className="density" key={c.key} data-state={c.key}>
-        <i aria-hidden="true" />
-        <span><b key={c.n}>{c.n}</b>{index === 0 ? ' area ' : ' '}{words[c.key].toLowerCase()}</span>
-      </span>)}
+    <span className="area-label" aria-live="polite" aria-atomic="true">
+      {quiet > 0 && <i aria-hidden="true" />}{title}
     </span>
+    {hero && <span className="summary-line">{detail}</span>}
     <IconChevronRight aria-hidden="true" />
   </button>
-}
-
-const roofs = ['Semua', 'Terbuka', 'Beratap'] as const
-export function ConditionsPanel({ choose, ask }: { choose: (area: Area) => void; ask: (area?: string) => void }) {
-  const { reports, error, ribbon, live } = useBoard()
-  const [filter, setFilter] = useState<EffectiveStatus | 'all'>('all')
-  const state = (a: Area) => reports[a.id]?.status ?? 'unknown'
-  const hasReports = areas.some(a => state(a) !== 'unknown')
-  const [roof, setRoof] = useState<typeof roofs[number]>('Semua')
-  const matches = hasReports
-    ? areas.filter(a => filter === 'all' || state(a) === filter)
-    : areas.filter(a => roof === 'Semua' || (roof === 'Terbuka') === (a.id === 'halaman'))
-  return <div className="condition-panel">
-    <p>{error ? 'Laporan belum bisa dimuat. Tanyakan langsung ke warung.'
-      : !hasReports && (live || ribbon) ? 'Belum ada laporan dalam 10 menit terakhir. Pilih tempat atau tanya langsung ke warung.'
-      : hasReports ? 'Laporan staf berlaku 10 menit. Pilih area untuk melihat suasananya.'
-      : 'Pilih area untuk melihat suasananya. Tanyakan kondisi terkini ke warung.'}</p>
-    {!hasReports ? <div className="filters" role="group" aria-label="Jenis tempat">
-      {roofs.map(r => <button type="button" key={r} aria-pressed={r === roof} onClick={() => setRoof(r)}>{r}</button>)}
-    </div> : <div className="filters" role="group" aria-label="Saring kondisi">
-      {(['all', 'open', 'limited', 'full', 'closed', 'unknown'] as const)
-        .filter(s => s === 'all' || filter === s || areas.some(a => state(a) === s))
-        .map(s => <button type="button" key={s} aria-pressed={s === filter} onClick={() => setFilter(s)}>
-          {s === 'all' ? 'Semua' : words[s]}
-        </button>)}
-    </div>}
-    <div className={'condition-list' + (hasReports ? '' : ' compare')} aria-live="polite">
-      {matches.length === 0 && <p>Belum ada area dengan kondisi ini.</p>}
-      {matches.map(a => <button type="button" key={a.id} onClick={() => choose(a)}>
-        <img src={a.thumb} decoding="async" alt="" width="84" height="60" />
-        <span>{a.name}<small>{state(a) === 'unknown' ? a.detail : checkTime(reports[a.id])}</small></span>
-        {hasReports && <Status id={a.id} />}<IconChevronRight aria-hidden="true" />
-      </button>)}
-    </div>
-    <div className="condition-question">
-      {live && hasReports ? <details className="condition-key">
-        <summary>Arti status area</summary>
-        <dl>{([
-          ['open', 'Masih banyak tempat duduk.'],
-          ['limited', 'Pilihan tempat duduk terbatas.'],
-          ['full', 'Semua tempat duduk terisi.'],
-          ['closed', 'Area sedang ditutup.'],
-          ['unknown', 'Belum ada laporan yang berlaku.'],
-        ] as const).map(([key, info]) => <div key={key}>
-          <dt><span className="density" data-state={key}><i aria-hidden="true" />{words[key]}</span></dt>
-          <dd>{info}</dd>
-        </div>)}</dl>
-      </details> : <span>{matches.length} area</span>}
-      <button type="button" className="pill" onClick={() => ask(matches.length === 1 ? matches[0]?.name : undefined)}>Tanya tempat <IconArrowUpRight aria-hidden="true" /></button>
-    </div>
-  </div>
 }
 
 export function Band({ top = false }: { top?: boolean }) {

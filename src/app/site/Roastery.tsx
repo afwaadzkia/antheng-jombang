@@ -79,6 +79,7 @@ export default function Roastery({ conditions, plan, resume, exploring }: {
     <CoffeeCup autoplay={autoplay} preview={preview} />
     <div className="roast-copy">
       <h1>Antheng <em>Jombang</em></h1>
+      <p className="roast-purpose">Cek tempat duduk dan biaya ngopi.</p>
       <div className="roast-links">
         <a href="#tur"><IconBox aria-hidden="true" /> Jelajahi tempat</a>
         <button type="button" onClick={plan}>

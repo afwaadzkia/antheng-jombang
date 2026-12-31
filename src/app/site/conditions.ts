@@ -24,3 +24,27 @@ const wib = new Intl.DateTimeFormat('id-ID', {
 export const checkTime = (report?: Observation) =>
   report?.checkedAt && report.status !== 'unknown' ? 'Dicek ' + wib.format(new Date(report.checkedAt)) + ' WIB'
     : report?.why === 'stale' ? 'Perlu dicek ulang' : 'Tanyakan ke pengelola'
+
+const order: EffectiveStatus[] = ['open', 'limited', 'unknown', 'full', 'closed']
+const stamp = (report?: Observation) =>
+  report?.checkedAt && report.status !== 'unknown' ? Date.parse(report.checkedAt) : 0
+
+// Dahulukan pilihan yang masih longgar, lalu laporan terbaru dari kelompok yang sama.
+export function rankedAreas<T extends { id: string }>(areas: readonly T[], reports: Conditions) {
+  return [...areas].sort((a, b) => {
+    const left = reports[a.id], right = reports[b.id]
+    return order.indexOf(left?.status ?? 'unknown') - order.indexOf(right?.status ?? 'unknown')
+      || stamp(right) - stamp(left)
+  })
+}
+
+export function nextCheck<T extends { id: string }>(areas: readonly T[], reports: Conditions) {
+  const missing = areas.filter(a => !stamp(reports[a.id]))
+  const next = missing[0] ?? [...areas].sort((a, b) => stamp(reports[a.id]) - stamp(reports[b.id]))[0]
+  return { next, count: areas.length - missing.length }
+}
+
+export function expiryTime(report?: Observation) {
+  const at = stamp(report)
+  return at ? wib.format(new Date(at + validSeconds * 1000)) + ' WIB' : ''
+}

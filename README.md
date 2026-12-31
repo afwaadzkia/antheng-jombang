@@ -25,7 +25,13 @@ Saran menu dibuat dari harga acuan. Membuka atau membagikan rencana tidak memesa
 
 Di [Antheng Jombang](https://antheng.formatra.id/), pengunjung dapat melihat hasil pemeriksaan lima area. Pengelola masuk ke [panel staf](https://antheng.formatra.id/admin/) melalui HTTPS. Ketuk **Longgar**, **Ramai**, **Penuh**, atau **Tutup** untuk memperbarui satu area. Ketuk pilihan yang sama untuk memperbarui waktu setelah memeriksa kembali. Tanda silang membatalkan laporan.
 
-Pembaruan muncul otomatis pada tab aktif, biasanya dalam beberapa detik. Waktu diperiksa oleh server dan ditampilkan dalam WIB. Setelah 10 menit tanpa pemeriksaan, area kembali berstatus **Belum dicek**. Saat semua laporan kosong, pilih **Bandingkan 5 area**, lalu **Terbuka** atau **Beratap**. Jika hasilnya satu area, **Tanya tempat** langsung menyiapkan pertanyaan untuk area itu. Pengunjung mengirim pesan sendiri.
+Ketuk ringkasan di bawah gelas atau buka [Kondisi tempat](https://antheng.formatra.id/#kondisi). Area yang longgar muncul lebih dulu. Saring menurut jenis tempat dan kondisi. Bila belum ada laporan, bandingkan area **Terbuka** dan **Beratap**, lalu pilih **Tanya tempat**. Pesan disiapkan untuk dikirim sendiri oleh pengunjung.
+
+Bagikan [Teras depan](https://antheng.formatra.id/#kondisi/teras) atau [area beratap](https://antheng.formatra.id/#kondisi/beratap) lewat **Bagikan** atau **Salin tautan**. Penerima melihat laporan saat membuka tautan. Jika pilihan penuh dan ada area yang longgar, halaman menawarkan alternatif.
+
+Panel staf menunjukkan jumlah area yang sudah diperiksa dan waktu berakhirnya setiap laporan dalam WIB. Tekan **Cek** untuk menuju area yang belum diperiksa. Sesudah kelima area diperiksa, **Cek ulang** menuju laporan terlama. Pintasan ini hanya memindahkan fokus. Staf tetap harus memeriksa area dan memilih kondisinya sendiri.
+
+Pembaruan muncul otomatis pada tab aktif, biasanya dalam beberapa detik. Setelah 10 menit tanpa pemeriksaan, laporan berakhir. Tombol muat ulang hanya membaca data server dan tidak memperpanjang laporan.
 
 [Petunjuk pemasangan PHP dan MySQL](hosting/README.md) menjelaskan mode layanan lintas perangkat. Panduan statis dan simulasi dua tab tetap tersedia terpisah.
 

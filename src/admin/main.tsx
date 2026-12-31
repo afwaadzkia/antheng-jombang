@@ -4,7 +4,7 @@ import {
   IconArrowUpRight, IconCheck, IconEye, IconEyeOff, IconLogout, IconKey, IconX,
 } from '@tabler/icons-react'
 import { areas } from '../app/site/areas.ts'
-import { checkTime, words } from '../app/site/conditions.ts'
+import { expiryTime, nextCheck, words } from '../app/site/conditions.ts'
 import { useLiveBoard } from '../app/site/use-live-board.ts'
 import type { EffectiveStatus } from '../domain/types.ts'
 import logo from '../assets/site/ringan/logo.png'
@@ -69,6 +69,7 @@ function Admin() {
   const change = !!session?.rotate || changing
   const editing = !!session?.signed && !change
   const live = useLiveBoard(editing)
+  const { count, next } = nextCheck(areas, live.board.reports)
 
   useEffect(() => {
     request().then(setSession).catch(() => setError('Panel belum bisa dibuka. Periksa koneksi internet.'))
@@ -159,20 +160,28 @@ function Admin() {
       </form>
     </main> : <main className="wrap board">
       <h1>Kondisi area</h1>
-      <p>Ketuk kondisi sesuai hasil pengecekan. Ketuk lagi untuk memperbarui waktu. Laporan berlaku 10 menit.</p>
+      <p>Periksa tiap area, lalu ketuk kondisinya. Jika masih sama, ketuk lagi setelah dicek. Laporan berlaku 10 menit.</p>
       {live.error && <div className="problem" role="alert">Kondisi belum bisa dimuat. <button onClick={live.refresh}>Coba lagi</button></div>}
+      {next && live.board.now > 0 && <div className="check-next">
+        <span role="status">{count} dari {areas.length} area dicek</span>
+        <button onClick={() => {
+          const row = document.getElementById('cek-' + next.id)
+          row?.scrollIntoView({ block: 'center' })
+          row?.focus({ preventScroll: true })
+        }}>{count === areas.length ? 'Cek ulang' : 'Cek'} {next.name} ↓</button>
+      </div>}
       <div aria-busy={busy}>
         {areas.map(({ id, name, small }) => {
           const report = live.board.reports[id]
           const state = report?.status ?? 'unknown'
           const loading = live.board.versions[id] === undefined
-          return <section key={id} aria-label={name}>
+          return <section key={id} aria-label={name} id={'cek-' + id} tabIndex={-1}>
             <div className="area">
               <img src={small} alt="" width="60" height="54" />
               <div>
                 <h2>{name}</h2>
                 <small>{loading ? live.error ? 'Koneksi terputus' : 'Memuat…' :
-                  report ? checkTime(report) : 'Belum dicek'}</small>
+                  report ? 'Berlaku hingga ' + expiryTime(report) : 'Belum dicek'}</small>
               </div>
               {report && <button className="clear" disabled={busy} aria-label={'Batalkan laporan ' + name}
                 onClick={() => update(id, name, 'unknown')}><IconX /></button>}

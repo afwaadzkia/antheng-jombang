@@ -55,6 +55,14 @@ label { display:block; margin-bottom:6px; font-size:.9rem; font-weight:600; }
 .cancel { display:flex; margin:6px auto; }
 .board { padding-block:32px max(40px,env(safe-area-inset-bottom)); }
 .board p { margin-bottom:20px; }
+.check-next {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 8px;
+  background:var(--paper); padding-block:6px; border-top:1px solid var(--line); font-size:.85rem;
+}
+.check-next button { color:var(--coffee); font-size:.88rem; }
+@media(min-height:540px) { .check-next { position:sticky; top:0; z-index:1; } }
+.board section { scroll-margin-block:90px; }
+.board section:focus { background:#f5ede1; }
 section { padding-block:20px; border-top:1px solid var(--line); }
 .area { gap:13px; min-width:0; margin-bottom:13px; }
 .area img { display:block; border-radius:9px; object-fit:cover; }

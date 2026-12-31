@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseBoard } from '../../src/domain/live.ts'
+import { expireReports, parseBoard } from '../../src/domain/live.ts'
 
 const ids = ['teras', 'indoor']
 const now = 1_800_000_000
@@ -21,6 +21,17 @@ test('Laporan lintas perangkat mengikuti jam server dan berakhir pada detik ke-6
 test('Status asing dan waktu di masa depan tidak menjadi laporan pengunjung', () => {
   const areas = [{ ...first, status: 'yes' }, { ...second, status: 'full', at: now + 1 }]
   assert.deepEqual(parseBoard({ now, areas }, ids).reports, {})
+})
+
+test('Laporan hilang per area ketika respons berikutnya tertunda, revisi tetap tersedia', () => {
+  const board = parseBoard({ now, areas: [first, { ...second, status: 'limited', at: now - 570 }] }, ids)
+  assert.equal(expireReports(board, 999).reports.teras?.status, 'open')
+  const partial = expireReports(board, 1000)
+  assert.equal(partial.reports.teras, undefined)
+  assert.equal(partial.reports.indoor?.status, 'limited')
+  assert.equal(partial.versions.teras, 3)
+  assert.deepEqual(expireReports(partial, 30000).reports, {})
+  assert.equal(board.reports.teras?.status, 'open')
 })
 
 test('Tolak laporan ganda, area asing, data parsial, dan versi tidak valid', () => {
