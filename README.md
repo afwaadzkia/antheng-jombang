@@ -1,8 +1,8 @@
 # Antheng Jombang
 
-**Mau ngopi berempat di Sengon?** Lihat tempat duduknya, cek kabar terakhir dari staf, lalu bagikan pilihan menu dan patungan ke teman.
+**Mau ngopi berempat di Sengon?** Cek laporan staf, lihat tempat duduknya, lalu bagikan menu dan patungan ke teman.
 
-[**Buka situs**](https://antheng.formatra.id/) · [Jelajahi denah 3D](https://antheng.formatra.id/#jelajah/denah) · [Tonton demo](https://youtu.be/H8XcpkH1pvg) · [Versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9)
+[**Buka situs**](https://antheng.formatra.id/) · [Denah 3D](https://antheng.formatra.id/#jelajah/denah) · [Video demo](https://youtu.be/H8XcpkH1pvg) · [Versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9)
 
 [![Beranda Antheng Jombang dengan es kopi susu, pintasan untuk menjelajahi tempat dan menghitung patungan](docs/tampilan/sampul.jpg)](https://antheng.formatra.id/)
 
@@ -23,9 +23,13 @@ Landing page Warkop Antheng di Sengon, Jombang. Karya **Xuki Team** dari SMK Tel
 
 ## Kalau halaman penuh, pindah ke mana?
 
-| [Cek lima area](https://antheng.formatra.id/#kondisi) | [Lihat selasar](https://antheng.formatra.id/#jelajah/selasar) | [Bagi biaya](https://antheng.formatra.id/#ngopi/v3/indoor/4/20000/campur/es-kopsu-es-kopsu-antheng~2~3.unjukan-es-dawet-antheng~2~c.cemilan-mendoan~2) |
-| :---: | :---: | :---: |
-| ![Daftar area dan pilihan beratap, terbuka atau meja panjang](docs/tampilan/area.jpg) | ![Jelajah 3D di selasar dengan status Belum dicek](docs/tampilan/jelajah.jpg) | ![Catatan empat teman dengan porsi dan bagian tiap orang](docs/tampilan/patungan.jpg) |
+[Cek lima area](https://antheng.formatra.id/#kondisi) · [Lihat selasar](https://antheng.formatra.id/#jelajah/selasar) · [Bagi biaya](https://antheng.formatra.id/#ngopi/v3/indoor/4/20000/campur/es-kopsu-es-kopsu-antheng~2~3.unjukan-es-dawet-antheng~2~c.cemilan-mendoan~2)
+
+<p align="center">
+  <img src="docs/tampilan/area.jpg" width="32%" alt="Daftar area dan pilihan beratap, terbuka atau meja panjang">
+  <img src="docs/tampilan/jelajah.jpg" width="32%" alt="Jelajah 3D di selasar dengan status Belum dicek">
+  <img src="docs/tampilan/patungan.jpg" width="32%" alt="Catatan empat teman dengan porsi dan bagian tiap orang">
+</p>
 
 Jika staf menandai halaman **Penuh**, aplikasi menawarkan area **Longgar** bila tersedia. Pindah area tidak menghapus pilihan menu. Saat teman membuka tautan, aplikasi membaca ulang kondisi tempat sehingga laporan lama tidak ikut tersebar.
 
