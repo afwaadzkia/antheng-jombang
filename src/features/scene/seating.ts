@@ -21,25 +21,43 @@ export function seatBudget(status: Density, profile: Profile) {
   return busy ? 8 : 16
 }
 
-// Dua kursi pertama tetap terisi saat area makin ramai. Jaga ruang di samping layar laptop.
+// Dua orang yang terlihat dari pintu masuk tiap area. Mereka tetap di kursi
+// yang sama saat laporan berubah. Ponsel bisa dipegang satu atau dua tangan.
+type Activity = 'work' | 'sip' | 'talk' | 'reply' | 'listen' | 'phone' | 'scroll'
+const pairs: Record<string, [Activity, Activity]> = {
+  teras: ['reply', 'talk'],
+  halaman: ['reply', 'sip'],
+  'teras-belakang': ['scroll', 'sip'],
+  selasar: ['work', 'phone'],
+  indoor: ['work', 'sip'],
+}
+
+// Tamu tambahan menggunakan model pendengar yang dimuat bersama antrean.
+const groups: [Activity, Activity][] = [
+  ['talk', 'listen'], ['listen', 'sip'], ['scroll', 'listen'],
+  ['sip', 'reply'], ['listen', 'phone'], ['reply', 'talk'],
+]
+
 export function seating(id: string, status: Density, profile: Profile) {
-  const tables = centers[id] ?? []
+  const tables = centers[id]
+  const first = pairs[id]
+  if (!tables || !first) return []
   const budget = seatBudget(status, profile)
-  const layout: { table: number; side: number; position: number; activity: 'work' | 'sip' | 'talk' | 'listen' }[] = []
+  const layout: { table: number; side: number; position: number; activity: Activity }[] = []
   const pair = id === 'teras' || id === 'teras-belakang' || id === 'halaman' ? 1 : 0
-  const workSide = id === 'indoor' ? 1 : -1
-  layout.push({ table: pair, side: workSide, position: 0, activity: 'work' })
-  layout.push({ table: id === 'indoor' ? 4 : pair, side: -workSide, position: 0, activity: 'sip' })
+  const firstSide = id === 'indoor' ? 1 : -1
+  layout.push({ table: pair, side: firstSide, position: 0, activity: first[0] })
+  layout.push({ table: id === 'indoor' ? 4 : pair, side: -firstSide, position: 0, activity: first[1] })
   const order = id === 'indoor' ? [1,2,5,3,6,7] : tables.keys()
+  let next = Object.keys(pairs).indexOf(id)
   for (const i of order) {
     if (layout.length >= budget) break
     if (i === pair || (id === 'indoor' && i === 4)) continue
+    const group = groups[next++ % groups.length]!
     for (const side of [-1, 1]) {
       if (layout.length >= budget) break
       if (id === 'indoor' && i === 2 && side === 1) continue
-      const alternate = ((i + (id === 'indoor' ? 1 : 0)) % 2 === 0) === (side === 1)
-      const activity = id === 'indoor' && i === 2 ? 'work'
-        : alternate ? (i % 3 === 0 ? 'sip' : 'talk') : 'listen'
+      const activity = id === 'indoor' && i === 2 ? 'work' : group[side === 1 ? 1 : 0]
       layout.push({ table: i, side, position: i % 2, activity })
     }
   }

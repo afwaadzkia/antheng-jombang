@@ -93,6 +93,21 @@ test('Longgar memuat dua pengunjung duduk tanpa antrean', () => {
   assert.deepEqual(guestLayers({...state, indoor: 'limited'}), ['seated','guests'])
 })
 
+test('Setiap area punya pasangan aktivitas berbeda pada semua profil tanpa model antrean', () => {
+  const expected = [
+    ['reply', 'talk'], ['reply', 'sip'], ['scroll', 'sip'], ['work', 'phone'], ['work', 'sip'],
+  ]
+  for (const profile of ['compact','mobile','desktop'] as const) {
+    const pairs = ids.map(id => seating(id, 'unknown', profile).map(p => p.activity))
+    assert.deepEqual(pairs, expected)
+    assert.equal(new Set(pairs.map(p => p.slice().sort().join('/'))).size, ids.length)
+    assert.ok(!pairs.flat().includes('listen'))
+  }
+  const [a, b] = seating('teras', 'open', 'compact')
+  assert.equal(a!.table, b!.table)
+  assert.equal(a!.side, -b!.side)
+})
+
 test('Setiap area menambah tamu bertahap tanpa memindahkan dua pengunjung awal', () => {
   assert.deepEqual(Object.keys(centers), ids)
   for (const profile of ['compact','mobile','desktop'] as const) for (const id of ids) {
@@ -100,7 +115,9 @@ test('Setiap area menambah tamu bertahap tanpa memindahkan dua pengunjung awal',
     assert.deepEqual(seating(id, 'unknown', profile), open)
     const busy = seating(id, 'limited', profile)
     const full = seating(id, 'full', profile)
-    assert.deepEqual(open.map(p => p.activity), ['work','sip'])
+    assert.equal(open.length, 2)
+    assert.equal(new Set(full.map(p => p.table + '/' + p.side)).size, full.length)
+    assert.ok(new Set(full.map(p => p.activity)).size >= 4)
     assert.deepEqual(busy.slice(0, 2), open)
     assert.deepEqual(full.slice(0,busy.length), busy)
     assert.ok(full.length > busy.length && busy.length > open.length)

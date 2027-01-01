@@ -32,7 +32,9 @@ Ketuk ringkasan di bawah gelas atau buka [Kondisi tempat](https://antheng.format
 
 Bagikan [Teras depan](https://antheng.formatra.id/#kondisi/teras) atau [area beratap](https://antheng.formatra.id/#kondisi/beratap) lewat **Bagikan** atau **Salin tautan**. Penerima melihat laporan saat membuka tautan. Jika pilihan penuh dan ada area yang longgar, halaman menawarkan alternatif.
 
-Di Jelajah, setiap area **Belum dicek** atau **Longgar** menampilkan dua pengunjung. Satu orang menikmati kopi dan satu lagi memakai laptop. Saat laporan belum ada atau sudah kedaluwarsa, status tetap **Belum dicek**. **Ramai** dan **Penuh** menambah pengunjung secara bertahap dan memunculkan antrean di kasir. Area **Tutup** terlihat kosong. Petugas tetap berada di konter. Jumlah pengunjung dan antrean hanya ilustrasi suasana.
+Di Jelajah, setiap area **Belum dicek** atau **Longgar** menampilkan dua pengunjung. Di teras depan dua teman mengobrol. Di halaman ada yang menyimak sambil ngopi. Di teras belakang ada yang melihat HP sambil menemani teman minum kopi. Di selasar dan ruang dalam ada yang bekerja dengan laptop.
+
+Saat laporan belum ada atau sudah kedaluwarsa, status tetap **Belum dicek**. **Ramai** dan **Penuh** menambah pengunjung secara bertahap dan memunculkan antrean di kasir. Area **Tutup** terlihat kosong. Petugas tetap berada di konter. Aktivitas, jumlah pengunjung dan antrean hanya ilustrasi suasana.
 
 Tanpa laporan, pilih **Meja panjang**, **Beratap** atau **Terbuka** untuk membandingkan area. [Lihat denah 3D](https://antheng.formatra.id/#jelajah/denah) menampilkan semua area. Jika hanya satu area yang cocok, tautannya langsung membuka area itu. Tautan lama ke suasana warung juga mengikuti laporan staf. Pilih **Tanya tempat** untuk menyiapkan pesan ke warung.
 

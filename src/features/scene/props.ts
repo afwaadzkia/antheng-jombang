@@ -73,6 +73,26 @@ export function phone() {
   return device
 }
 
+// Layar menghadap pemilik. Bingkai, percakapan dan kamera belakang satu mesh.
+export function handset() {
+  const parts = [
+    new BoxGeometry(.081, .161, .011),
+    new BoxGeometry(.073, .149, .002).translate(0, 0, -.006),
+    new BoxGeometry(.073, .022, .001).translate(0, .061, -.0075),
+    new BoxGeometry(.048, .019, .001).translate(-.008, .030, -.0076),
+    new BoxGeometry(.040, .016, .001).translate(.011, .003, -.0075),
+    new BoxGeometry(.054, .020, .001).translate(-.005, -.023, -.0076),
+    new BoxGeometry(.058, .009, .001).translate(0, -.058, -.0075),
+    new BoxGeometry(.026, .039, .003).translate(-.021, .053, .007),
+    new BoxGeometry(.034, .003, .001).translate(-.01, .032, -.0085),
+    new BoxGeometry(.025, .003, .001).translate(.011, .003, -.0085),
+    new BoxGeometry(.039, .003, .001).translate(-.006, -.021, -.0085),
+    new BoxGeometry(.011, .011, .001).translate(.024, .061, -.0085),
+  ]
+  return combine(parts, [0x263340, 0xe4eeee, 0x307874, 0x99b5bf, 0x38ae99, 0x99b5bf,
+    0xffffff, 0x101519, 0x537681, 0xf0fff4, 0x537681, 0xffc984])
+}
+
 export function contact() {
   const material = new MeshBasicMaterial({ transparent: true, color: 0x19110e, depthWrite: false })
   material.onBeforeCompile = shader => {

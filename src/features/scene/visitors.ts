@@ -8,11 +8,11 @@ import seatedPeople from '../../assets/site/duduk.glb?url'
 import { centers, seating } from './seating.ts'
 import cashier from '../../assets/site/petugas.glb?url'
 import { counterWalk } from './gait.ts'
-import { holdCoffee, sipMotion, walkingJoints, walkingPose, walkingRig } from './gestures.ts'
+import { holdCoffee, holdPhone, phoneMotion, sipMotion, walkingJoints, walkingPose, walkingRig } from './gestures.ts'
 import { type Crowd, type Role, queueFor } from './crowd.ts'
 import { loadModel } from './model-data.ts'
 import type { Profile } from './profile.ts'
-import { coffee, contact, laptop, phone } from './props.ts'
+import { coffee, contact, handset, laptop, phone } from './props.ts'
 import { createBag, meshesOf } from './resources.ts'
 
 const data = new Map<string, Promise<ArrayBuffer>>()
@@ -37,40 +37,71 @@ const poses = {
   morgan: [-.05, 1.46, .03, .06, .26],
 } as const
 type Person = keyof typeof poses
-type Item = Person | 'laptop' | 'coffee' | 'contact' | 'phone' | 'drink'
+type Item = Person | 'laptop' | 'coffee' | 'contact' | 'phone' | 'handset' | 'drink'
 
 // Gunakan satu jam untuk semua figur. Fase mengikuti posisi agar tamu tidak bergerak serempak.
 function animate(name: Person, material: MeshStandardMaterial, clock: {value: number}, rig: ReturnType<typeof walkingRig>) {
   const [x,y,z,tilt,turn] = poses[name]
   const seated = name === 'anders' || name === 'nora' || name === 'owen'
+  const interactive = name === 'anders' || name === 'nora'
   const gesture = {
     anders: `
-      float hand = smoothstep(.27, .47, position.z) * smoothstep(.57, .70, position.y);
-      float pause = smoothstep(-.88,-.16,sin(.82*t));
-      float typing = pause*sin(14.0*t + 1.57*sign(position.x) + position.x*32.0);
-      float keyboard = keyHeight;
-      float lean = max(.0, .8 - keyboard);
-      transformed.z += lean*.51*smoothstep(.45,.98,position.y);
-      transformed.y -= lean*.17*smoothstep(.49,1.06,position.y);
-      transformed.y -= lean*.49*smoothstep(.0,.29,position.z)*smoothstep(.56,.68,position.y)*(1.0-hand);
-      transformed.y = mix(transformed.y, keyboard + (position.y - .781)*.46 + .008*typing, hand);
-      transformed.x += hand * .012*sin(2.6*t)*pause;
+      // Batas paha dan lengan pada model duduk ini berada di 0,632 dan 0,716 m.
+      float arm = smoothstep(.64,.71,position.y)*smoothstep(.08,.15,abs(position.x));
+      float hand = smoothstep(.27, .47, position.z) * arm;
+      if (reading) {
+        float side = sign(position.x);
+        vec3 palm = position - vec3(.16*side, .79, .489);
+        palm.x = palm.x*.63 + .042*side;
+        palm.yz = mat2(.50,-.72,.78,.49)*palm.yz - vec2(.045,.005);
+        float thumb = (1.0-smoothstep(.115,.155,abs(position.x))) * step(.0,side);
+        palm.y += thumb*.024*swipe(actionTime);
+        transformed = mix(transformed, phoneGrip(palm, actionTime), arm*smoothstep(.11,.435,position.z));
+      } else {
+        float lean = max(.0, .8 - keyHeight);
+        transformed.z += lean*.51*smoothstep(.45,.98,position.y);
+        transformed.y -= lean*.17*smoothstep(.49,1.06,position.y);
+        transformed.y -= lean*.49*smoothstep(.0,.29,position.z)*arm*(1.0-hand);
+        transformed.y = mix(transformed.y, keyHeight + (position.y - .781)*.46, hand);
+        if (chatting) {
+          float wave = hand*speaking*step(.0,position.x);
+          transformed.y += wave*(.097+.045*sin(t*3.9));
+          transformed.x += wave*.062*cos(t*2.1);
+          transformed.z -= wave*.04;
+        } else {
+          float pause = smoothstep(-.88,-.16,sin(.82*t));
+          transformed.y += hand*.008*pause*sin(14.0*t + 1.57*sign(position.x) + position.x*32.0);
+          transformed.x += hand*.012*sin(2.6*t)*pause;
+        }
+      }
+      // Naikkan bagian lengan di atas tepi meja tinggi tanpa mengangkat jari.
+      float sleeve = smoothstep(-.06,.21,position.z)*arm*(1.0-hand);
+      float edge = keyHeight + .018 + .58*(position.y-.745);
+      transformed.y += sleeve * max(.0,edge-transformed.y);
     `,
     nora: `
       float hand = smoothstep(.16, .33, position.x) * smoothstep(.65, .91, position.y);
       float high = step(1.02, instanceMatrix[1].y);
-      float lower = mix(.09,.034,high)*(1.0+sin(phase));
       float forearm = smoothstep(.09,.25,position.z) * smoothstep(.17,.32,position.x);
-      if (sipOffset >= .0) {
+      if (reading) {
+        vec3 palm = position - vec3(.307,1.017,.305);
+        palm.z *= .55;
+        float thumb = 1.0-smoothstep(.309,.331,position.x);
+        palm.y += thumb*.021*swipe(actionTime);
+        palm.x -= thumb*.008;
+        vec3 elbow = position + vec3(-.104,.018,.032);
+        transformed = mix(transformed, mix(elbow,phoneGrip(palm,actionTime),smoothstep(.04,.256,position.z)), hand);
+      } else if (sipOffset >= .0) {
         float influence = smoothstep(.15,.285,position.x) * smoothstep(.55,.74,position.y);
         float bend = smoothstep(.028,.27,position.z);
-        vec3 held = grip(position - vec3(.268,.977,.314), sip, uSeconds);
+        vec3 held = grip(position - vec3(.292,.977,.314), sip, uSeconds);
         vec3 elbowOffset = vec3(-.098*sip, .035*high + .036*sip, .027*sip);
         transformed = mix(transformed, mix(position + elbowOffset,held,bend), influence);
       } else {
         transformed.y += .068*high*forearm*smoothstep(.56,.75,position.y);
-        transformed.y += hand * (.031*sin(2.7*t) - lower);
-        transformed.x += hand * (.029*cos(1.6*t) - lower*.42);
+        transformed.y += hand * (speaking*(.117+.046*sin(3.8*t)) - .136);
+        transformed.x += hand * (speaking*.081*cos(2.5*t) - .062);
+        transformed.z += hand * (.052*speaking);
       }
     `,
     owen: `
@@ -107,6 +138,7 @@ function animate(name: Person, material: MeshStandardMaterial, clock: {value: nu
     if (name === 'morgan') Object.assign(shader.uniforms, rig.uniforms)
     shader.vertexShader = `
       ${name === 'anders' || name === 'owen' ? 'attribute float keyHeight;' : ''}
+      ${interactive ? phoneMotion : ''}
       ${name === 'nora' ? sipMotion : name === 'morgan' ? walkingJoints : ''}
       uniform float uSeconds;
       attribute vec4 _fabric;
@@ -122,6 +154,22 @@ function animate(name: Person, material: MeshStandardMaterial, clock: {value: nu
       ${name === 'mei' ? 'pitch += .26*smoothstep(.0,.82,sin(t*.91)); yaw += .20*sin(t*.44);' : ''}
       ${name === 'anders' ? 'pitch += .14*smoothstep(.2,.9,sin(t*.82)) + max(.0,.83-keyHeight);' : ''}
       ${name === 'nora' ? 'float sip = drink(uSeconds); yaw *= 1.0-sip; pitch = mix(pitch,-.046,sip);' : ''}
+      ${interactive ? `
+        bool reading = interaction.x > .0;
+        bool chatting = !reading && interaction.y >= .0;
+        float actionTime = uSeconds + interaction.y;
+        float speaking = .0;
+        if (reading) {
+          float lookUp = smoothstep(.84,.99,sin(actionTime*.65));
+          pitch = mix(.48,.06,lookUp) + .026*nod;
+          yaw = mix(interaction.x > 1.5 ? .0 : .25,yaw,lookUp);
+        } else if (chatting) {
+          // Teman semeja bergantian berbicara dan mengangguk.
+          speaking = smoothstep(.04,.46,${name === 'anders' ? '-' : ''}sin(actionTime*.74));
+          pitch = ${name === 'anders' ? '-.24' : '-.045'} + nod*(.13-.09*speaking);
+          yaw *= .64;
+        }
+      ` : ''}
       vec3 neck = vec3(${x}, ${y}, ${z});
       vec3 head = position - neck;
       head.yz = mat2(cos(pitch),sin(pitch),-sin(pitch),cos(pitch))*head.yz;
@@ -178,6 +226,9 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
   if (role === 'guests') parts.set('phone', phone())
   if (role === 'seated') {
     parts.set('laptop', laptop())
+    const mobile = handset()
+    holdPhone(mobile.material, clock)
+    parts.set('handset', mobile)
     const drink = coffee()
     holdCoffee(drink.material, clock)
     parts.set('drink', drink)
@@ -185,9 +236,15 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
   parts.set('contact', contact())
   const batches = new Map<Item, InstancedMesh>()
   const offsets = new Map<Item, InstancedBufferAttribute>()
+  const interactions = new Map<Item, InstancedBufferAttribute>()
   for (const [name, part] of parts) {
     if (!(name in poses)) bag.addTree(part)
     const capacity = staff || name === 'morgan' ? 1 : 84
+    if (name === 'anders' || name === 'nora' || name === 'handset') {
+      const interaction = new InstancedBufferAttribute(new Float32Array(capacity * 2), 2)
+      part.geometry.setAttribute('interaction', interaction)
+      interactions.set(name, interaction)
+    }
     if (name === 'nora' || name === 'drink' || name === 'anders' || name === 'owen') {
       const offset = new InstancedBufferAttribute(new Float32Array(capacity), 1)
       part.geometry.setAttribute(name === 'anders' || name === 'owen' ? 'keyHeight' : 'sipOffset', offset)
@@ -202,13 +259,15 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
   const actors: Sphere[] = []
   const frustum = new Frustum()
   const projection = new Matrix4()
-  function put(name: Item, x: number, y: number, z: number, turn = 0, size = 1, color = 0xffffff, attribute = -1) {
+  function put(name: Item, x: number, y: number, z: number, turn = 0, size = 1, color = 0xffffff,
+    attribute = -1, hands = 0, phase = -1) {
     const batch = batches.get(name)!
     const m = new Matrix4().makeRotationY(turn)
     m.scale(new Vector3(size, size, size))
     m.setPosition(x, y, z)
     batch.setMatrixAt(batch.count, m)
     offsets.get(name)?.setX(batch.count, attribute)
+    interactions.get(name)?.setXY(batch.count, hands, phase)
     if (name in poses) {
       batch.setColorAt(batch.count, new Color(color))
       actors.push(new Sphere(new Vector3(x, y + 1.1, z), .78))
@@ -272,21 +331,30 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
         const p = seat.position
         occupied.add(p)
         const work = activity === 'work'
-        const person = work ? 'anders' : activity === 'listen' ? 'owen' : 'nora'
+        const person = work || activity === 'reply' || activity === 'scroll' ? 'anders'
+          : activity === 'listen' ? 'owen' : 'nora'
         if (!parts.has(person)) continue
+        const hands = activity === 'scroll' ? 2 : activity === 'phone' ? 1 : 0
+        const chat = activity === 'reply' || activity === 'talk'
+        const phase = hands || chat ? (index*2.1 + table*1.47) % 8.5 : -1
         const style = index + 3*table + (side === 1 ? 2 : 0) + order
         const turn = (acrossX ? -side * Math.PI/2 : side === 1 ? Math.PI : 0) + (work ? 0 : .09 * (style%3 - 1))
         const height = person === 'nora' ? .42 : person === 'owen' ? .462 : .45
-        const size = work ? (id === 'indoor' ? 1 : .94) : Math.max(.90, Math.min(1.04, seat.height / height))
+        const size = person === 'anders' ? (id === 'indoor' ? 1 : .94) : Math.max(.90, Math.min(1.04, seat.height / height))
         const base = p.y + seat.height - size * height
-        const sip = activity === 'sip' ? (order === 1 ? .17 + index*.13 : (table*2.4 + index*.91) % 10.8) : -1
+        const sip = activity === 'sip' ? (.55 + index*2.77 + (order === 1 ? 0 : table*1.61 + order*.33)) % 10.8 : -1
         // Tinggi permukaan meja dari lantai setempat pada model Antheng.
         const top = id === 'indoor' ? (acrossX ? .825 : .785) : id === 'teras' && z < -9 ? .602 :
           (id === 'selasar' && x > -16) || (id === 'teras-belakang' && z < -29) ? .73 : .542
         const keyboard = (p.y + top + .022 - base) / size
-        put(person, p.x, base, p.z, turn, size, colors[style%colors.length]!, person === 'nora' ? sip : keyboard)
+        put(person, p.x, base, p.z, turn, size, colors[style%colors.length]!, person === 'nora' ? sip : keyboard, hands, phase)
+        if (hands) put('handset', p.x, base, p.z, turn, size, 0xffffff, -1, hands, phase)
         if (sip >= 0) put('drink', p.x, base, p.z, turn, size, 0xffffff, sip)
         put('contact', p.x, p.y + .018, p.z)
+        if (chat) {
+          const dx = Math.sin(turn), dz = Math.cos(turn)
+          put('coffee', p.x + .56*dx - .23*dz, p.y + top, p.z + .56*dz + .23*dx)
+        }
         if (work) {
           const y = p.y + top
           const dx = Math.sin(turn), dz = Math.cos(turn)
@@ -299,6 +367,7 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
       }
     }
     for (const offset of offsets.values()) offset.needsUpdate = true
+    for (const interaction of interactions.values()) interaction.needsUpdate = true
     for (const [name, batch] of batches) {
       batch.visible = batch.count > 0
       if (!batch.visible) continue
@@ -306,7 +375,7 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
       if (batch.instanceColor) batch.instanceColor.needsUpdate = true
       batch.computeBoundingSphere()
       if (name === 'morgan' || name === 'contact') batch.boundingSphere!.radius += 6
-      if (name === 'drink') batch.boundingSphere!.radius += 1.5
+      if (name === 'drink' || name === 'handset') batch.boundingSphere!.radius += 1.5
       if (!batch.parent) scene.add(batch)
     }
   }

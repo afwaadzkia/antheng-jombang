@@ -85,3 +85,40 @@ export function holdCoffee(material: MeshBasicMaterial, clock: {value: number}) 
     )
   }
 }
+
+// Satu transformasi untuk ponsel dan tangan. Komponen pertama adalah jumlah
+// tangan yang memegang ponsel, komponen kedua adalah fase gerakan per meja.
+export const phoneMotion = `
+  attribute vec2 interaction;
+  float swipe(float time) {
+    float beat = mod(time, 3.9);
+    return smoothstep(.35,.76,beat) * (1.0-smoothstep(.83,1.22,beat));
+  }
+  vec3 phoneGrip(vec3 local, float time) {
+    bool both = interaction.x > 1.5;
+    float raise = smoothstep(.08, .92, sin(.94*time));
+    float tilt = (both ? .48 : .26) - .11*raise;
+    float c = cos(tilt), s = sin(tilt);
+    local.yz = mat2(c,s,-s,c) * local.yz;
+    vec3 center = both ? vec3(.0,.939,.444) : vec3(.108,.986,.369);
+    center.y += .032*raise + .005*sin(time*2.4);
+    center.z -= .016*raise;
+    center.x += .013*sin(time*1.2);
+    return local + center;
+  }
+`
+
+export function holdPhone(material: MeshBasicMaterial, clock: {value: number}) {
+  material.customProgramCacheKey = () => 'antheng-handset'
+  material.onBeforeCompile = shader => {
+    shader.uniforms.uSeconds = clock
+    shader.vertexShader = 'uniform float uSeconds;\n' + phoneMotion + shader.vertexShader.replace(
+      '#include <begin_vertex>', `
+        float time = uSeconds + interaction.y;
+        vec3 screen = position;
+        if (screen.z < .0 && abs(screen.y) < .045) screen.y += .007*swipe(time);
+        vec3 transformed = phoneGrip(screen, time);
+      `,
+    )
+  }
+}
