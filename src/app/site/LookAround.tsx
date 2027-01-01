@@ -4,7 +4,7 @@ import {
   IconNavigationFilled, IconView360,
 } from '@tabler/icons-react'
 import { Status, useBoard } from './ConditionsPanel.tsx'
-import { crowdFrom, queueFor } from '../../features/scene/crowd.ts'
+import { crowdFrom, visitorNote } from '../../features/scene/crowd.ts'
 import { stopIds } from '../../features/tour/path.ts'
 import type { Viewer } from '../../features/scene/viewer.ts'
 import { bearing, dragAngles, forward, lookPose, pan, returnYaw, type Direction } from '../../features/tour/look.ts'
@@ -42,6 +42,7 @@ export default function LookAround({ viewer, index, title, focus, ask, exit, hom
   const { reports } = useBoard()
   const crowd = crowdFrom(reports)
   const area = stopIds[index - 1]!
+  const note = visitorNote(crowd, area)
 
   function renderView() {
     const view = direction.current
@@ -148,8 +149,7 @@ export default function LookAround({ viewer, index, title, focus, ask, exit, hom
           <p><IconView360 /> Panorama 360°</p>
           <h2>{title}</h2>
           <Status id={area} time />
-          {area === 'kasir' && queueFor(crowd) && <small className="visitors-note">Antrean kasir hanya ilustrasi.</small>}
-          {crowd[area] && <small className="visitors-note">Figur 3D menandai area ramai atau penuh.</small>}
+          {note && <small className="visitors-note">{note}</small>}
         </div>
         <div className="look-turn" role="group" aria-label="Arah pandang">
           <button aria-label="Lihat ke kiri" onClick={() => turnTo(pan(direction.current, -45, 0))}><IconArrowLeft /></button>

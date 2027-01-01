@@ -256,7 +256,8 @@ export function createViewer(options: ViewerOptions): Viewer {
       const panorama = routePose?.panorama ?? 0
       const id = stopIds[progress - 1]
       const angle = visitors.activeAt(id) ? panorama : 0
-      const yaw = id === 'indoor' ? -32 : id === 'selasar' ? 19 : id === 'kasir' ? -5 : 0
+      const yaw = id === 'indoor' ? -32 : id === 'selasar' ? 27 : id === 'kasir' ? -5 :
+        id === 'teras-belakang' ? -27 : id === 'halaman' || id === 'teras' ? -20 : 0
       const pitch = id === 'indoor' ? -14 : id === 'selasar' ? -7 : id === 'kasir' ? -5 : 0
       facing(pose.yaw + angle*yaw, pose.pitch + angle*pitch, heading)
       shift.x *= 1 - panorama

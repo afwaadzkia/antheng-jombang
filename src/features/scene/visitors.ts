@@ -4,10 +4,12 @@ import {
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import people from '../../assets/site/pengunjung.glb?url'
+import seatedPeople from '../../assets/site/duduk.glb?url'
+import { centers, seating } from './seating.ts'
 import cashier from '../../assets/site/petugas.glb?url'
 import { counterWalk } from './gait.ts'
 import { holdCoffee, sipMotion, walkingJoints, walkingPose, walkingRig } from './gestures.ts'
-import { type Crowd, queueFor } from './crowd.ts'
+import { type Crowd, type Role, queueFor } from './crowd.ts'
 import { loadModel } from './model-data.ts'
 import type { Profile } from './profile.ts'
 import { coffee, contact, laptop, phone } from './props.ts'
@@ -46,7 +48,11 @@ function animate(name: Person, material: MeshStandardMaterial, clock: {value: nu
       float hand = smoothstep(.27, .47, position.z) * smoothstep(.57, .70, position.y);
       float pause = smoothstep(-.88,-.16,sin(.82*t));
       float typing = pause*sin(14.0*t + 1.57*sign(position.x) + position.x*32.0);
-      float keyboard = instanceMatrix[1].y < .95 ? .79 : .853;
+      float keyboard = keyHeight;
+      float lean = max(.0, .8 - keyboard);
+      transformed.z += lean*.51*smoothstep(.45,.98,position.y);
+      transformed.y -= lean*.17*smoothstep(.49,1.06,position.y);
+      transformed.y -= lean*.49*smoothstep(.0,.29,position.z)*smoothstep(.56,.68,position.y)*(1.0-hand);
       transformed.y = mix(transformed.y, keyboard + (position.y - .781)*.46 + .008*typing, hand);
       transformed.x += hand * .012*sin(2.6*t)*pause;
     `,
@@ -70,9 +76,8 @@ function animate(name: Person, material: MeshStandardMaterial, clock: {value: nu
     owen: `
       float sleeve = smoothstep(.37, .46, position.y) * (1.0 - smoothstep(.80, .94, position.y));
       float arm = smoothstep(.31, .52, position.z) * sleeve * _fabric.b;
-      float high = step(.96, instanceMatrix[1].y);
-      float fingers = .865 + .32 * (position.y - .49);
-      transformed.y = mix(transformed.y, mix(position.y+.155, fingers, high) + .01*cos(2.2*t), arm);
+      float fingers = keyHeight + .04 + .34 * (position.y - .49);
+      transformed.y = mix(transformed.y, fingers + .01*cos(2.2*t), arm);
       transformed.x += arm * .014*sin(2.7*t);
     `,
     mei: `
@@ -101,6 +106,7 @@ function animate(name: Person, material: MeshStandardMaterial, clock: {value: nu
     shader.uniforms.uSeconds = clock
     if (name === 'morgan') Object.assign(shader.uniforms, rig.uniforms)
     shader.vertexShader = `
+      ${name === 'anders' || name === 'owen' ? 'attribute float keyHeight;' : ''}
       ${name === 'nora' ? sipMotion : name === 'morgan' ? walkingJoints : ''}
       uniform float uSeconds;
       attribute vec4 _fabric;
@@ -114,7 +120,7 @@ function animate(name: Person, material: MeshStandardMaterial, clock: {value: nu
       float pitch = ${tilt} + .066*nod;
       float yaw = ${turn} * sin(t*.83 + .55*sin(t*1.63));
       ${name === 'mei' ? 'pitch += .26*smoothstep(.0,.82,sin(t*.91)); yaw += .20*sin(t*.44);' : ''}
-      ${name === 'anders' ? 'pitch += .14*smoothstep(.2,.9,sin(t*.82));' : ''}
+      ${name === 'anders' ? 'pitch += .14*smoothstep(.2,.9,sin(t*.82)) + max(.0,.83-keyHeight);' : ''}
       ${name === 'nora' ? 'float sip = drink(uSeconds); yaw *= 1.0-sip; pitch = mix(pitch,-.046,sip);' : ''}
       vec3 neck = vec3(${x}, ${y}, ${z});
       vec3 head = position - neck;
@@ -136,18 +142,7 @@ function animate(name: Person, material: MeshStandardMaterial, clock: {value: nu
 
 const colors = [0x39505b, 0xe7ddc9, 0x984e37, 0x50684f, 0x8a9188, 0xe6ad69, 0x45404a, 0x6488a1]
 
-
-// Pilih titik yang berhadapan di meja yang sama. Koordinat hanya untuk
-// mencari kursi pada model, bukan data jumlah tamu atau ketersediaan kursi.
-const centers: Record<string, [number,number][]> = {
-  teras: [[-1.31,-5.95],[1.17,-9.32],[3.65,-5.95],[6.13,-9.32],[8.61,-5.95],[3.65,-2.45],[11.09,-9.32],[6.13,-2.45]],
-  halaman: [[-9.22,-16.06],[-6.74,-19.94],[-1.78,-16.06],[1.78,-19.94],[6.74,-16.06],[-4.26,-23.02],[4.26,-12.98],[9.22,-19.94],[-4.26,-16.06],[-9.22,-19.94],[4.26,-23.02],[-6.74,-12.98]],
-  'teras-belakang': [[-11.43,-26.43],[-8.95,-30.04],[-6.47,-26.43],[-3.99,-30.04],[.97,-26.43],[5.93,-30.04],[3.45,-26.43],[8.41,-26.43]],
-  selasar: [[-14.06,-21.38],[-17.43,-24.62],[-14.06,-25.23],[-17.43,-27.1],[-14.06,-19.15],[-17.43,-29.58],[-17.43,-17.18],[-14.06,-14.62]],
-  indoor: [[-22.75,-24.50],[-22.75,-26.15],[-22.75,-27.79],[-20.15,-19.61],[-22.75,-25.33],[-22.75,-26.97],[-24.2,-17.24],[-20.15,-14.86]],
-}
-
-export async function addVisitors(scene: Scene, model: Object3D, profile: Profile, role: 'staff' | 'guests') {
+export async function addVisitors(scene: Scene, model: Object3D, profile: Profile, role: Role) {
   const staff = role === 'staff'
   const chairs: {position: Vector3; height: number}[] = []
   if (!staff) model.updateMatrixWorld(true)
@@ -166,7 +161,7 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
     } else chairs.push({ position: new Vector3().setFromMatrixPosition(node.matrixWorld), height })
   })
   const compact = profile === 'compact'
-  const buffer = await read(staff ? cashier : people)
+  const buffer = await read(staff ? cashier : role === 'seated' ? seatedPeople : people)
   const { scene: figures } = await new GLTFLoader().parseAsync(buffer, '')
   const bag = createBag()
   bag.addTree(figures)
@@ -179,10 +174,10 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
     animate(name, mesh.material, clock, rig)
     parts.set(name, mesh)
   }
-  if (!staff) {
+  if (!staff) parts.set('coffee', coffee())
+  if (role === 'guests') parts.set('phone', phone())
+  if (role === 'seated') {
     parts.set('laptop', laptop())
-    parts.set('coffee', coffee())
-    parts.set('phone', phone())
     const drink = coffee()
     holdCoffee(drink.material, clock)
     parts.set('drink', drink)
@@ -192,10 +187,10 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
   const offsets = new Map<Item, InstancedBufferAttribute>()
   for (const [name, part] of parts) {
     if (!(name in poses)) bag.addTree(part)
-    const capacity = staff || name === 'morgan' ? 1 : chairs.length + 8
-    if (name === 'nora' || name === 'drink') {
+    const capacity = staff || name === 'morgan' ? 1 : 84
+    if (name === 'nora' || name === 'drink' || name === 'anders' || name === 'owen') {
       const offset = new InstancedBufferAttribute(new Float32Array(capacity), 1)
-      part.geometry.setAttribute('sipOffset', offset)
+      part.geometry.setAttribute(name === 'anders' || name === 'owen' ? 'keyHeight' : 'sipOffset', offset)
       offsets.set(name, offset)
     }
     const batch = bag.add(new InstancedMesh(part.geometry, part.material, capacity))
@@ -207,13 +202,13 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
   const actors: Sphere[] = []
   const frustum = new Frustum()
   const projection = new Matrix4()
-  function put(name: Item, x: number, y: number, z: number, turn = 0, size = 1, color = 0xffffff, sip = -1) {
+  function put(name: Item, x: number, y: number, z: number, turn = 0, size = 1, color = 0xffffff, attribute = -1) {
     const batch = batches.get(name)!
     const m = new Matrix4().makeRotationY(turn)
     m.scale(new Vector3(size, size, size))
     m.setPosition(x, y, z)
     batch.setMatrixAt(batch.count, m)
-    offsets.get(name)?.setX(batch.count, sip)
+    offsets.get(name)?.setX(batch.count, attribute)
     if (name in poses) {
       batch.setColorAt(batch.count, new Color(color))
       actors.push(new Sphere(new Vector3(x, y + 1.1, z), .78))
@@ -250,7 +245,7 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
     if (staff) {
       // Petugas adalah bagian tetap dari model kasir, terpisah dari laporan kepadatan.
       stand('mei', -16.56, -4.65, 1.5, 1.06, 0xc49466)
-    } else if (queue) {
+    } else if (role === 'guests' && queue) {
       stand('quinn', -14.93, -4.27, -1.62, 1.01, 0x477084)
       put('phone', -14.93, .006, -4.27, -1.62, 1.01)
       fullLine = queue === 'full'
@@ -261,43 +256,44 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
       moving = actors.at(-1)
       put('coffee', -15.51, 1.024, waiting.z)
     }
-    const occupied = new Set<Vector3>()
     for (const [index, [id, group]] of Object.entries(centers).entries()) {
-      if (staff || !states[id]) continue
-      const full = states[id] === 'full'
-      const count = Math.ceil(group.length * (full ? 1 : .62) * (compact ? .7 : 1))
-      for (const [i,[x,z]] of group.slice(0,count).entries()) {
-        const nearby = chairs.filter(({position:p}) => Math.hypot(p.x-x,p.z-z) < .94 && !occupied.has(p))
+      const status = states[id]
+      if (staff || !status) continue
+      const occupied = new Set<Vector3>()
+      const layout = seating(id, status, profile)
+      for (const [order, {table, side, position, activity}] of layout.entries()) {
+        const [x,z] = group[table]!
         const acrossX = id !== 'selasar' && (id !== 'indoor' || z < -22)
-        for (const side of [-1,1]) {
-          const seats = nearby.filter(({position:p}) => (acrossX ? p.x-x : p.z-z) * side > .4)
-          seats.sort(({position:a},{position:b}) => acrossX ? a.z-b.z : a.x-b.x)
-          const first = i%2 && seats.length > 1 ? 1 : 0
-          const take = full && !compact && i % 3 === 0 ? seats : seats.slice(first, first + 1)
-          if (id === 'indoor' && ((i === 4 && side === 1) || (i === 2 && side === 1) || (i === 0 && side === -1))) continue
-          if (id === 'selasar' && i === 0 && side === 1) continue
-          for (const [j,seat] of take.entries()) {
-            const p = seat.position
-            occupied.add(p)
-            const style = index + 3*i + (side === 1 ? 2 : 0) + j
-            const work = (id === 'indoor' && ((i === 0 && side === 1) || (i === 2 && side === -1))) ||
-              (id === 'selasar' && i === 0 && side === -1)
-            const person = work ? 'anders' : (i + j + index + (side === 1 ? 1 : 0))%2 ? 'owen' : 'nora'
-            const turn = (acrossX ? -side * Math.PI/2 : side === 1 ? Math.PI : 0) + (work ? 0 : .09 * (style%3 - 1))
-            const height = person === 'nora' ? .42 : person === 'owen' ? .462 : .45
-            const size = work ? (id === 'selasar' ? .9 : 1) : Math.max(.90, Math.min(1.04, seat.height / height))
-            const base = p.y + seat.height - size * height
-            const sip = person === 'nora' && (i%3 === 0 || (id === 'indoor' && (i === 1 || i === 4)))
-              ? (i === 0 || i === 4 ? .3 : (i * 2.4 + index * .91) % 10.8) + j*2 : -1
-            put(person, p.x, base, p.z, turn, size, colors[style%colors.length]!, sip)
-            if (sip >= 0) put('drink', p.x, base, p.z, turn, size, 0xffffff, sip)
-            put('contact', p.x, p.y + .018, p.z)
-            if (work) {
-              const y = p.y + (id === 'selasar' ? .73 : .825)
-              const dx = Math.sin(turn), dz = Math.cos(turn)
-              put('laptop', p.x + .5*dx, y, p.z + .5*dz, turn + (id === 'indoor' && side === 1 ? .17 : 0))
-              put('coffee', p.x + .54*dx - .25*dz, y, p.z + .54*dz + .25*dx)
-            }
+        const choices = chairs.filter(({position:p}) => !occupied.has(p) &&
+          Math.hypot(p.x-x,p.z-z) < .94 && (acrossX ? p.x-x : p.z-z) * side > .4)
+        choices.sort(({position:a},{position:b}) => acrossX ? a.z-b.z : a.x-b.x)
+        const seat = choices[position] ?? choices[0]
+        if (!seat) continue
+        const p = seat.position
+        occupied.add(p)
+        const work = activity === 'work'
+        const person = work ? 'anders' : activity === 'listen' ? 'owen' : 'nora'
+        if (!parts.has(person)) continue
+        const style = index + 3*table + (side === 1 ? 2 : 0) + order
+        const turn = (acrossX ? -side * Math.PI/2 : side === 1 ? Math.PI : 0) + (work ? 0 : .09 * (style%3 - 1))
+        const height = person === 'nora' ? .42 : person === 'owen' ? .462 : .45
+        const size = work ? (id === 'indoor' ? 1 : .94) : Math.max(.90, Math.min(1.04, seat.height / height))
+        const base = p.y + seat.height - size * height
+        const sip = activity === 'sip' ? (order === 1 ? .17 + index*.13 : (table*2.4 + index*.91) % 10.8) : -1
+        // Tinggi permukaan meja dari lantai setempat pada model Antheng.
+        const top = id === 'indoor' ? (acrossX ? .825 : .785) : id === 'teras' && z < -9 ? .602 :
+          (id === 'selasar' && x > -16) || (id === 'teras-belakang' && z < -29) ? .73 : .542
+        const keyboard = (p.y + top + .022 - base) / size
+        put(person, p.x, base, p.z, turn, size, colors[style%colors.length]!, person === 'nora' ? sip : keyboard)
+        if (sip >= 0) put('drink', p.x, base, p.z, turn, size, 0xffffff, sip)
+        put('contact', p.x, p.y + .018, p.z)
+        if (work) {
+          const y = p.y + top
+          const dx = Math.sin(turn), dz = Math.cos(turn)
+          const depth = id === 'teras' ? .58 : id === 'halaman' ? .55 : .50
+          put('laptop', p.x + depth*dx, y, p.z + depth*dz, turn + (id === 'indoor' && side === 1 ? .17 : 0))
+          if (id === 'selasar' || id === 'indoor' || id === 'teras') {
+            put('coffee', p.x + (depth+.04)*dx - .25*dz, y, p.z + (depth+.04)*dz + .25*dx)
           }
         }
       }

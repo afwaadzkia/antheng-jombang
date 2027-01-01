@@ -32,7 +32,7 @@ Ketuk ringkasan di bawah gelas atau buka [Kondisi tempat](https://antheng.format
 
 Bagikan [Teras depan](https://antheng.formatra.id/#kondisi/teras) atau [area beratap](https://antheng.formatra.id/#kondisi/beratap) lewat **Bagikan** atau **Salin tautan**. Penerima melihat laporan saat membuka tautan. Jika pilihan penuh dan ada area yang longgar, halaman menawarkan alternatif.
 
-Saat area berstatus **Ramai** atau **Penuh**, denah dan penjelajahan 3D menampilkan ilustrasi pengunjung. Figur memberi gambaran suasana. Jumlah dan posisinya tidak mewakili jumlah tamu atau kursi yang dapat dipesan. Panorama foto 360° tidak berubah. Setelah laporan berakhir, figur di area tersebut hilang.
+Saat staf melaporkan **Longgar**, dua pengunjung terlihat menikmati kopi dan memakai laptop di area tersebut. **Ramai** dan **Penuh** menambah figur secara bertahap dan menampilkan antrean ilustratif di kasir. Jumlah figur menggambarkan suasana dan tidak mewakili hitungan tamu atau kursi yang dapat dipesan. Tampilan 360° menggunakan model 3D di kasir dan area yang memiliki aktivitas. Pelanggan hilang saat area tutup atau laporan berakhir. Figur petugas tetap berada di konter.
 
 Tanpa laporan, pilih **Meja panjang**, **Beratap** atau **Terbuka** untuk membandingkan area. [Lihat denah 3D](https://antheng.formatra.id/#jelajah/denah) menampilkan semua area. Jika hanya satu area yang cocok, tautannya langsung membuka area itu. Tautan lama ke suasana warung juga mengikuti laporan staf. Pilih **Tanya tempat** untuk menyiapkan pesan ke warung.
 

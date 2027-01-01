@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { expireReports, parseBoard } from '../../src/domain/live.ts'
-import { crowdFrom, queueFor } from '../../src/features/scene/crowd.ts'
+import { crowdFrom, guestLayers, queueFor, visitorNote } from '../../src/features/scene/crowd.ts'
+import { centers, seating } from '../../src/features/scene/seating.ts'
 import { counterWalk, strideAt } from '../../src/features/scene/gait.ts'
 
 test('Jalur kasir mengitari tiang, bangku dan pelanggan yang menunggu tanpa melompat', () => {
@@ -53,13 +54,39 @@ test('Denah tanpa laporan yang berlaku tidak menampilkan pelanggan', () => {
   assert.deepEqual(crowdFrom(parseBoard({ now, areas }, ids).reports), {})
 })
 
-test('Hanya area ramai dan penuh yang memiliki figur sampai laporannya berakhir', () => {
+test('Area tutup dan belum dicek tidak menampilkan pelanggan', () => {
   const areas = ids.map((id, i) => ({
     id, version: 1, status: ['limited', 'open', 'closed', null, 'full'][i], at: i === 0 ? now - 599 : now,
   }))
   const board = parseBoard({ now, areas }, ids)
-  assert.deepEqual(crowdFrom(board.reports), { teras: 'limited', indoor: 'full' })
-  assert.deepEqual(crowdFrom(expireReports(board, 1000).reports), { indoor: 'full' })
+  assert.deepEqual(crowdFrom(board.reports), { teras: 'limited', halaman: 'open', indoor: 'full' })
+  assert.deepEqual(crowdFrom(expireReports(board, 1000).reports), { halaman: 'open', indoor: 'full' })
   assert.deepEqual(crowdFrom(expireReports(board, 600000).reports), {})
   assert.equal(queueFor(crowdFrom(expireReports(board, 600000).reports)), null)
+})
+
+test('Longgar memuat dua pengunjung duduk tanpa antrean', () => {
+  const state = { teras: 'open' } as const
+  assert.equal(queueFor(state), null)
+  assert.equal(visitorNote(state, 'kasir'), '')
+  assert.equal(visitorNote(state, 'indoor'), '')
+  assert.match(visitorNote(state, 'teras'), /ilustrasi/)
+  assert.deepEqual(guestLayers({}), [])
+  assert.deepEqual(guestLayers(state), ['seated'])
+  assert.deepEqual(guestLayers({...state, indoor: 'limited'}), ['seated','guests'])
+})
+
+test('Setiap area menambah tamu bertahap tanpa memindahkan dua pengunjung awal', () => {
+  assert.deepEqual(Object.keys(centers), ids)
+  for (const profile of ['compact','mobile','desktop'] as const) for (const id of ids) {
+    const open = seating(id, 'open', profile)
+    const busy = seating(id, 'limited', profile)
+    const full = seating(id, 'full', profile)
+    assert.deepEqual(open.map(p => p.activity), ['work','sip'])
+    assert.deepEqual(busy.slice(0, 2), open)
+    assert.deepEqual(full.slice(0,busy.length), busy)
+    assert.ok(full.length > busy.length && busy.length > open.length)
+    assert.ok(full.every(p => centers[id]![p.table]))
+    if (profile === 'compact') assert.ok(full.length <= 8)
+  }
 })

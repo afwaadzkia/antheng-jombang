@@ -2,12 +2,13 @@ import type { Camera, Object3D, Scene } from 'three'
 import type { Conditions } from '../../app/site/conditions.ts'
 import type { Profile } from './profile.ts'
 
-export type Crowd = Record<string, 'limited' | 'full'>
+export type Density = 'open' | 'limited' | 'full'
+export type Crowd = Record<string, Density>
 
 export function crowdFrom(reports: Conditions): Crowd {
   const result: Crowd = {}
   for (const [id, row] of Object.entries(reports)) {
-    if (row?.status === 'limited' || row?.status === 'full') result[id] = row.status
+    if (row?.status === 'open' || row?.status === 'limited' || row?.status === 'full') result[id] = row.status
   }
   return result
 }
@@ -19,7 +20,21 @@ export function queueFor(states: Crowd) {
 }
 
 type Cast = Awaited<ReturnType<typeof import('./visitors.ts').addVisitors>>
-type Role = 'staff' | 'guests'
+export type Role = 'staff' | 'seated' | 'guests'
+
+export function guestLayers(states: Crowd): Role[] {
+  if (queueFor(states)) return ['seated', 'guests']
+  return Object.keys(states).length ? ['seated'] : []
+}
+
+export function visitorNote(states: Crowd, id: string, map = false) {
+  if (id === 'kasir' && !map) return queueFor(states) ? 'Antrean kasir hanya ilustrasi.' : ''
+  if (map) {
+    if (queueFor(states)) return 'Pengunjung dan antrean kasir hanya ilustrasi.'
+    if (!Object.keys(states).length) return ''
+  } else if (!states[id]) return ''
+  return 'Jumlah pengunjung hanya ilustrasi.'
+}
 
 export function createCrowd(scene: Scene, profile: Profile, draw: () => void, signal: AbortSignal, host: HTMLElement) {
   const cast: Partial<Record<Role, Cast>> = {}
@@ -27,6 +42,7 @@ export function createCrowd(scene: Scene, profile: Profile, draw: () => void, si
   let current = ''
   let model: Object3D | undefined
   let latest: Crowd = {}
+  let layers: Role[] = []
   let timer = 0
   let last = 0
   let seconds = 0
@@ -38,7 +54,7 @@ export function createCrowd(scene: Scene, profile: Profile, draw: () => void, si
     visible = !!entry?.isIntersecting
     if (visible) {
       void prepare('staff')
-      if (current) void prepare('guests')
+      for (const role of layers) void prepare(role)
       draw()
     } else last = 0
   })
@@ -46,7 +62,7 @@ export function createCrowd(scene: Scene, profile: Profile, draw: () => void, si
   motion.addEventListener('change', draw, {signal})
 
   function needed(role: Role) {
-    return model && !signal.aborted && (role === 'staff' || current)
+    return model && !signal.aborted && (role === 'staff' || layers.includes(role))
   }
   async function prepare(role: Role) {
     if (!visible || !needed(role) || loading.has(role) || cast[role]) return
@@ -57,12 +73,10 @@ export function createCrowd(scene: Scene, profile: Profile, draw: () => void, si
       const actors = await addVisitors(scene, model, profile, role)
       if (!needed(role)) return actors.dispose()
       cast[role] = actors
-      if (role === 'guests') steps = 0
       actors.place(latest)
       draw()
     } catch {
       release(role)
-      if (role === 'guests') current = ''
     } finally {
       loading.delete(role)
     }
@@ -81,34 +95,48 @@ export function createCrowd(scene: Scene, profile: Profile, draw: () => void, si
     },
     update(states: Crowd) {
       const key = Object.entries(states).sort().join('|')
-      if (current === key || !model || signal.aborted) return
+      if (!model || signal.aborted) return
+      if (key === current) {
+        for (const role of layers) void prepare(role)
+        return
+      }
       current = key
       latest = states
-      if (!key) { release('guests'); draw() }
-      else if (cast.guests) { cast.guests.place(states); draw() }
-      else void prepare('guests')
+      layers = guestLayers(states)
+      if (!key) steps = 0
+      for (const role of ['guests','seated'] as const) {
+        if (!layers.includes(role)) release(role)
+        else if (cast[role]) cast[role].place(states)
+        else void prepare(role)
+      }
+      draw()
     },
     tick(now: number, camera: Camera | null) {
       if (!visible || !camera || document.hidden) { last = 0; return }
       if (motion.matches) {
-        if (walking) cast.guests?.pose(null)
+        if (walking) {
+          cast.guests?.pose(null)
+          cast.seated?.pose(null)
+        }
         walking = false
         last = 0
         return
       }
       const staff = cast.staff?.inView(camera)
       const guests = cast.guests && (staff || cast.guests.inView(camera))
-      if (!staff && !guests) { last = 0; return }
+      const seated = cast.seated?.inView(camera)
+      if (!staff && !guests && !seated) { last = 0; return }
       const delta = last ? Math.max(0, Math.min(.18, (now - last) / 1000)) : 0
       seconds += delta
       last = now
       if (staff) cast.staff?.pose(seconds)
-      if (guests) {
+      if (guests || seated) {
         walking = true
         steps += delta
-        cast.guests?.pose(steps)
+        if (guests) cast.guests?.pose(steps)
+        if (seated) cast.seated?.pose(steps)
       }
-      const fps = profile === 'desktop' ? 28 : profile === 'compact' ? (guests ? 16 : 10) : 21
+      const fps = profile === 'desktop' ? 28 : profile === 'compact' ? (guests || seated ? 16 : 10) : 21
       if (!timer) timer = window.setTimeout(() => {
         timer = 0
         if (visible && !document.hidden && !signal.aborted) draw()
@@ -118,6 +146,7 @@ export function createCrowd(scene: Scene, profile: Profile, draw: () => void, si
       observer.disconnect()
       window.clearTimeout(timer)
       release('guests')
+      release('seated')
       release('staff')
       model = undefined
     },

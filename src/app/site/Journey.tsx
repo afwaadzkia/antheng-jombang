@@ -13,7 +13,7 @@ import entrance from '../../assets/site/hd/Pintu_Sela2304.webp'
 import entrancePreview from '../../assets/site/ringan/pintu.webp'
 import path from '../../assets/site/hd/Masuk_Sela2304.webp'
 import counter from '../../assets/site/hd/Kasir_Sela2304.webp'
-import { crowdFrom, queueFor } from '../../features/scene/crowd.ts'
+import { crowdFrom, visitorNote } from '../../features/scene/crowd.ts'
 import evening from '../../assets/site/hd/Malam2304.webp'
 import { areas } from './areas.ts'
 import { useNear } from './use-near.ts'
@@ -113,8 +113,7 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
   const departed = useRef(false)
   const current = stops[stop - 1]
   const { reports } = useBoard()
-  const status = current?.seat ? reports[stopIds[stop - 1]!]?.status : undefined
-  const crowded = status === 'limited' || status === 'full'
+  const note = visitorNote(crowdFrom(reports), stopIds[stop - 1] ?? '')
   const looking = !!viewer && !expanded && !trip && panorama > 0
   const scene = stops[panorama - 1]
 
@@ -352,9 +351,7 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
               <h2>{current.title}</h2>
               {current.line && <p>{stop === 1 && viewer ? 'Gulir untuk maju. Geser ke samping untuk menoleh.' : current.line}</p>}
               {current.seat && <Status id={stopIds[stop - 1]!} time />}
-              {crowded && viewer && !night && <small className="visitors-note">Figur 3D menandai area ramai atau penuh.</small>}
-              {current.image === counter && viewer && queueFor(crowdFrom(reports)) &&
-                <small className="visitors-note">Antrean kasir hanya ilustrasi.</small>}
+              {note && viewer && !night && <small className="visitors-note">{note}</small>}
               {current.seat && <button className="pill" onClick={() => ask(current.title)}>
                 <IconMessageCircle /> Tanya tempat
               </button>}

@@ -9,7 +9,10 @@ export const stations = stopIds.map((id) => {
   // Beri ruang untuk meja, layar laptop dan konter di bingkai tegak Jelajah.
   if (id === 'pintu') Object.assign(pose, { x: 1.4, z: 4.1, yaw: -124, pitch: -5 })
   if (id === 'indoor') Object.assign(pose, { x: -20.76, z: -22.73, yaw: -128, pitch: -13 })
-  if (id === 'selasar') Object.assign(pose, { yaw: -49, pitch: -11 })
+  if (id === 'selasar') Object.assign(pose, { x: -15.88, z: -19.25, yaw: -55, pitch: -11 })
+  if (id === 'teras') Object.assign(pose, { yaw: -22, pitch: -8 })
+  if (id === 'halaman') Object.assign(pose, { yaw: -23, pitch: -8 })
+  if (id === 'teras-belakang') Object.assign(pose, { yaw: -23, pitch: -9 })
   if (id === 'kasir') Object.assign(pose, { yaw: -185, pitch: -3 })
   return { id, pose }
 })
