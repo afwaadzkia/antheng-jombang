@@ -10,15 +10,19 @@ const files = readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter(file => file.isFile())
   .map(file => relative(dir, join(file.parentPath, file.name)).replaceAll('\\', '/'))
 const read = file => readFileSync(join(dir, file), 'utf8')
+const pours = new Set(['', 'matcha-', 'stroberi-'].flatMap(flavour =>
+  ['es', 'hemat'].map(quality => 'tuang-' + flavour + quality)))
 
 for (const file of files) {
   if (live && file === 'admin/index.html') {
     assert.match(read(file), /noindex/)
     continue
   }
-  if (/^assets\/tuang-(?:es|hemat)-[\w-]{8}\.mp4$/.test(file)) {
+  const pour = file.match(/^assets\/(tuang-[\w-]+)-[\w-]{8}\.mp4$/)?.[1]
+  if (pour) {
+    assert.ok(pours.delete(pour), 'Klip tidak dikenal atau ganda ' + file)
     const clip = readFileSync(join(dir, file))
-    assert.ok(clip.length <= (file.includes('tuang-hemat-') ? 220_000 : 450_000), file)
+    assert.ok(clip.length <= (pour.endsWith('-hemat') ? 220_000 : 450_000), file)
     const header = clip.indexOf('moov')
     assert.ok(header > 0 && header < clip.indexOf('mdat'), 'MP4 harus dapat diputar lebih awal')
     continue
@@ -28,7 +32,7 @@ for (const file of files) {
   // Jangan sertakan data panggung atau jalur keramaian buatan di situs pengunjung.
   assert.doesNotMatch(read(file), /simulasi|data uji|preview-people|staf-|indexedDB|BroadcastChannel|hold_until|katalog\.json|contoh|[a-z]:[\\/]Users[\\/]/i, file)
 }
-assert.equal(files.filter(file => file.endsWith('.mp4')).length, 2, 'Kedua versi tuangan harus tersedia')
+assert.deepEqual([...pours], [], 'Setiap racikan harus memiliki versi biasa dan hemat')
 const html = read('index.html')
 assert.doesNotMatch(html, /(?:src|href)="\/|noindex|<!--app:/)
 const entry = html.match(/src="\.\/(assets\/[^"]+\.js)"/)?.[1]

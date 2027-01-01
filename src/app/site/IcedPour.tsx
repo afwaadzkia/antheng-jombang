@@ -1,24 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { deviceProfile } from '../../features/scene/profile.ts'
-import lightFilm from '../../assets/site/ringan/tuang-hemat.mp4'
-import film from '../../assets/site/ringan/tuang-es.mp4'
-import firstFrame from '../../assets/site/ringan/gelas-awal.webp'
-import still from '../../assets/site/ringan/gelas-besar.webp'
-import smallStill from '../../assets/site/ringan/gelas.webp'
+import type { Drink } from './pour-menu.ts'
 
 const reduced = '(prefers-reduced-motion: reduce)'
+const saveData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
 
 // Video dan gambar akhir berasal dari kamera yang sama. Peramban mendekode
 // langsung ke layar tanpa menyalin piksel dari video ke kanvas setiap bingkai.
-export default function IcedPour() {
+export default function IcedPour({ recipe, replay }: { recipe: Drink; replay: boolean }) {
   const video = useRef<HTMLVideoElement>(null)
-  const [waiting, setWaiting] = useState(() => !document.hidden && !matchMedia(reduced).matches)
-  const [poster] = useState(() => matchMedia('(max-width: 800px)').matches ? smallStill : still)
+  const [waiting, setWaiting] = useState(() => !document.hidden && (replay || (!matchMedia(reduced).matches && !saveData())))
+  const [poster] = useState(() => matchMedia('(max-width: 800px)').matches ? recipe.smallStill : recipe.still)
 
   useEffect(() => {
     const clip = video.current
     const motion = matchMedia(reduced)
-    if (!clip?.parentElement || motion.matches || document.hidden) {
+    if (!clip?.parentElement || document.hidden || (!replay && (motion.matches || saveData()))) {
       setWaiting(false)
       return
     }
@@ -44,6 +41,11 @@ export default function IcedPour() {
       setWaiting(false)
       stop()
     }
+    // Koneksi yang lambat saat memuat gelas kosong tidak memotong akhir tuangan.
+    const armTimeout = () => {
+      clearTimeout(timeout)
+      timeout = window.setTimeout(finish, 7500)
+    }
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting) finish()
     })
@@ -55,6 +57,7 @@ export default function IcedPour() {
     }, { ...options, capture: true })
     clip.addEventListener('ended', finish, options)
     clip.addEventListener('error', finish, options)
+    clip.addEventListener('playing', armTimeout, options)
     clip.addEventListener('loadeddata', () => {
       clip.dataset.playing = 'true'
       // Gambar akhir dimuat di balik klip sebelum dekoder dilepas.
@@ -63,13 +66,13 @@ export default function IcedPour() {
     const mark = performance.getEntriesByName('antheng-open')[0]
     const earliest = (mark?.startTime ?? 0) + 320
     const link = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection
-    const limited = deviceProfile() === 'compact' || /2g|3g/.test(link?.effectiveType ?? '')
+    const limited = saveData() || deviceProfile() === 'compact' || /2g|3g/.test(link?.effectiveType ?? '')
     // Siapkan bingkai pertama saat tata letak dan font sedang dirender. Tunggu
     // empat bingkai stabil, dengan tambahan waktu tunggu maksimal 800 ms.
     start = requestAnimationFrame(() => {
       clip.muted = true
       clip.preload = 'auto'
-      clip.src = limited ? lightFilm : film
+      clip.src = limited ? recipe.lightFilm : recipe.film
       let previous = 0, stable = 0
       const play = (now: number) => {
         stable = now - previous <= 65 ? stable + 1 : 0
@@ -82,13 +85,13 @@ export default function IcedPour() {
       }
       start = requestAnimationFrame(play)
     })
-    timeout = window.setTimeout(finish, 7500)
+    armTimeout()
     return stop
-  }, [])
+  }, [recipe, replay])
 
   return <div className="iced-pour">
-    <img src={waiting ? firstFrame : poster} width="700" height="1020"
-      fetchPriority={waiting ? 'high' : 'auto'} decoding="async" alt="Es kopi susu Antheng" />
+    <img src={waiting ? recipe.start : poster} width="700" height="1020"
+      fetchPriority={waiting ? 'high' : 'auto'} decoding="async" alt={recipe.name} />
     <video ref={video} muted playsInline disablePictureInPicture tabIndex={-1} aria-hidden="true" />
   </div>
 }

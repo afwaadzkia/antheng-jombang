@@ -73,6 +73,8 @@
 }
 .ask svg { width: 1.16em; height: 1.16em; stroke-width: 2; }
 .ask:hover { background: var(--copper); }
+.topbar:not(.scrolled) .ask { background: transparent; color: var(--milk); padding-right: 0; }
+.topbar:not(.scrolled) .ask:hover { color: var(--gold); }
 @media(min-width:851px) {
   .nav-sections a:is([href="#beranda"],[href="#menu"]) { display: none; }
 }
@@ -109,7 +111,7 @@
     display: grid;
     place-items: center;
     width: 44px; height: 44px;
-    border: 1px solid #ffefcf78;
+    border: 1px solid transparent;
     border-radius: 50%;
   }
   .menu-toggle span { width: 20px; height: 10px; position: relative; }

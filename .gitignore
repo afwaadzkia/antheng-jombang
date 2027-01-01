@@ -26,3 +26,7 @@ config.php
 Akses-Awal.txt
 !src/assets/site/ringan/tuang-es.mp4
 !src/assets/site/ringan/tuang-hemat.mp4
+!src/assets/site/ringan/tuang-matcha-es.mp4
+!src/assets/site/ringan/tuang-matcha-hemat.mp4
+!src/assets/site/ringan/tuang-stroberi-es.mp4
+!src/assets/site/ringan/tuang-stroberi-hemat.mp4

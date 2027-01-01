@@ -34,12 +34,12 @@ export function Summary({ open, hero = false }: { open: () => void; hero?: boole
     : closed ? closed + ' area tutup'
     : hero ? 'Cek kondisi ' + areas.length + ' area' : 'Cek tempat duduk'
   const detail = pending ? 'Mengecek kondisi…' : error ? 'Coba lagi atau tanya staf'
-    : !known ? 'Belum dicek · Tanya staf'
-    : quiet === 1 ? checkTime(reports[best.id]) + (full ? ' · ' + full + ' penuh' : busy ? ' · ' + busy + ' ramai' : ' · Lihat semua')
-    : full === areas.length || closed === areas.length ? 'Lihat ' + areas.length + ' area · Tanya staf'
-    : busy && full && closed ? 'Lihat kondisi tiap area'
-    : [quiet > 0 && busy && busy + ' ramai', (busy || quiet) && full && full + ' penuh', (busy || quiet || full) && closed && closed + ' tutup',
-      known < areas.length && (areas.length - known) + ' belum dicek'].filter(Boolean).join(' · ') || 'Lihat semua area'
+    : !known ? 'Belum dicek oleh staf'
+    : quiet === 1 ? checkTime(reports[best.id])
+    : known < areas.length ? (areas.length - known) + ' area belum dicek'
+    : full && (quiet || busy) ? full + ' area penuh' + (closed ? ' · ' + closed + ' tutup' : '')
+    : quiet && busy ? busy + ' area ramai'
+    : 'Lihat semua area'
   return <button type="button" className="condition-summary" onClick={open} title="Kondisi area" aria-haspopup="dialog">
     {hero && <span className="area-stack" aria-hidden="true">
       {sorted.slice(0, 3).map(a => <img key={a.id} src={a.thumb} alt="" width="40" height="40" decoding="async" />)}

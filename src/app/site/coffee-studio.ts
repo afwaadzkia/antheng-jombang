@@ -1,18 +1,19 @@
 import { deviceProfile } from '../../features/scene/profile.ts'
+import type { Drink } from './pour-menu.ts'
 import {
   AmbientLight, CanvasTexture, DirectionalLight, DoubleSide, Group,
   LatheGeometry, Mesh, MeshPhongMaterial, OrthographicCamera, Scene, SRGBColorSpace,
   Vector2, WebGLRenderer,
 } from 'three'
 
-// Foto permukaan kopi dibungkus mengikuti profil gelas. Pertemuan kedua tepi di belakang.
-function cupLabel(photo: HTMLImageElement) {
+// Bentangkan tekstur minuman mengikuti profil gelas. Pertemuan kedua tepi di belakang.
+function cupLabel(photo: HTMLImageElement, isCoffee: boolean) {
   const paper = document.createElement('canvas')
   const w = paper.width = photo.naturalWidth
   const h = paper.height = photo.naturalHeight
   const seamWidth = Math.round(w * 190 / 3072)
   const ctx = paper.getContext('2d')!
-  ctx.filter = 'saturate(.72) brightness(1.05)'
+  ctx.filter = isCoffee ? 'saturate(.72) brightness(1.05)' : 'brightness(1.13)'
   ctx.drawImage(photo, 0, 0, w, h)
   const strip = document.createElement('canvas')
   strip.width = seamWidth
@@ -30,11 +31,11 @@ function cupLabel(photo: HTMLImageElement) {
   ctx.filter = 'none'
   ctx.drawImage(strip, w-seamWidth, 0)
   const shade = ctx.createLinearGradient(0,0,0,h)
-  shade.addColorStop(0,'#37150688')
+  shade.addColorStop(0,isCoffee ? '#37150688' : '#110e0833')
   shade.addColorStop(.13,'#e6b57d0a')
-  shade.addColorStop(.6,'#bc80501a')
-  shade.addColorStop(.94,'#3b1c1055')
-  shade.addColorStop(1,'#190800a6')
+  shade.addColorStop(.6,isCoffee ? '#bc80501a' : 'transparent')
+  shade.addColorStop(.94,isCoffee ? '#3b1c1055' : '#10090911')
+  shade.addColorStop(1,isCoffee ? '#190800a6' : '#10090944')
   ctx.fillStyle = shade
   ctx.fillRect(0,0,w,h)
   const map = new CanvasTexture(paper)
@@ -76,13 +77,13 @@ function print(compact: boolean) {
   return map
 }
 
-function takeaway(photo: HTMLImageElement) {
+function takeaway(photo: HTMLImageElement, recipe: Drink) {
   const group = new Group()
   const lid = new Group()
   group.add(lid)
   const ink=new MeshPhongMaterial({map:print(photo.naturalWidth < 1400),transparent:true,depthWrite:false,shininess:8,specular:0x080808})
-  const coffee = new MeshPhongMaterial({map:cupLabel(photo),specular:0x0f0c09,shininess:38})
-  const dark = new MeshPhongMaterial({color:0x4d210e,specular:0x534336,shininess:24})
+  const coffee = new MeshPhongMaterial({map:cupLabel(photo, recipe.id === 'kopi'),specular:0x0f0c09,shininess:38})
+  const dark = new MeshPhongMaterial({color:recipe.base,specular:0x534336,shininess:24})
   const plastic = (opacity: number, color = 0xe1e9eb) => new MeshPhongMaterial({
     color,shininess:94,specular:0xffffff,transparent:true,opacity,depthWrite:false,
     side:DoubleSide,
@@ -129,7 +130,7 @@ function takeaway(photo: HTMLImageElement) {
   turn(edge, [[23.6,140],[22,140.7],[19,139.5]],6)
   return group
 }
-export function startStudio(canvas: HTMLCanvasElement, photo: HTMLImageElement, onReady: () => void, replay: () => void) {
+export function startStudio(canvas: HTMLCanvasElement, photo: HTMLImageElement, recipe: Drink, onReady: () => void, replay: () => void) {
   const profile = deviceProfile()
   const limit = profile === 'compact' ? 540 : profile === 'mobile' ? 900 : 2100
   const gl = new WebGLRenderer({canvas, antialias:profile !== 'compact', alpha:true})
@@ -137,7 +138,7 @@ export function startStudio(canvas: HTMLCanvasElement, photo: HTMLImageElement, 
   const stage = new Scene()
   const camera = new OrthographicCamera(-350,350,340,-340,1,2400)
   camera.position.z=1250
-  const cup = takeaway(photo)
+  const cup = takeaway(photo, recipe)
   cup.scale.setScalar(1.92)
   stage.add(cup, new AmbientLight(0xfffaf5,.95))
   function light(x:number,y:number,z:number,amount:number,color=0xfff9f2) {
