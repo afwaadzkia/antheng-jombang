@@ -40,12 +40,6 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-.sign-off {
-  font-size: clamp(2.1rem, 6vw, 5.5rem);
-  text-align: center;
-  padding: .85em 0 .48em;
-}
-.sign-off .hand { color: var(--cream); }
 .ink-heart { width: 1.05em; margin-left: .22em; vertical-align: -.02em; }
 .price-change { display: inline-block; }
 
@@ -92,15 +86,6 @@
     transform-origin: left;
   }
   .foot-bottom[data-reveal="visible"]::before { animation: draw-rule .72s var(--ease) backwards; }
-  @media (max-width: 850px) {
-    #main-links.expanded > * { --rise: 8px; animation: rise .32s var(--ease) backwards; }
-    #main-links.expanded > :nth-child(2) { animation-delay: .03s; }
-    #main-links.expanded > :nth-child(3) { animation-delay: .06s; }
-    #main-links.expanded > :nth-child(4) { animation-delay: .09s; }
-    #main-links.expanded > :nth-child(5) { animation-delay: .12s; }
-    #main-links.expanded > :nth-child(6) { animation-delay: .15s; }
-    #main-links.expanded > :nth-child(7) { animation-delay: .18s; }
-  }
 }
 @keyframes draw-rule {
   from { transform: scaleX(0); }

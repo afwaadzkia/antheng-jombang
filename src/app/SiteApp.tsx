@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   IconArrowLeft, IconArrowRight, IconArrowUp, IconArrowUpRight,
-  IconBox, IconBrandInstagram, IconMapPin, IconMenu2, IconMessageCircle,
-  IconMoon, IconSun, IconX,
+  IconArmchair2, IconBox, IconBrandInstagram, IconMapPin, IconMessageCircle,
+  IconMoon, IconReceipt, IconSun,
 } from '@tabler/icons-react'
 import { address, instagram, mapUrl } from '../content/site.ts'
 import { Band, Status, useBoard } from './site/ConditionsPanel.tsx'
@@ -21,6 +21,7 @@ import { stopIds } from '../features/tour/path.ts'
 import { draftHash, initialPlan, readDraft, readPlan, type Draft } from '../domain/plan.ts'
 import Cover from './site/Cover.tsx'
 import { Lettering, SeatTitle, WordTitle } from './site/Lettering.tsx'
+import { CoffeeSeal } from './site/CoffeeSeal.tsx'
 import { Ink } from './site/Ink.tsx'
 import Journey from './site/Journey.tsx'
 import Roastery from './site/Roastery.tsx'
@@ -34,6 +35,7 @@ import '../styles/studio.css'
 import '../styles/roast.css'
 import '../styles/scroll.css'
 import '../styles/ink.css'
+import '../styles/navigation.css'
 
 const unavailable = () => ({
   default: () => <p className="sheet-content" role="alert">Belum bisa dimuat. <button className="inline-action" onClick={() => location.reload()}>Muat ulang</button></p>,
@@ -43,7 +45,7 @@ const SeatFinder = lazy(() => import('./site/SeatFinder.tsx').catch(unavailable)
 const MenuNotes = lazy(() => import('./site/MenuNotes.tsx').catch(unavailable))
 const Credits = lazy(() => import('./site/Credits.tsx').catch(unavailable))
 const sections = [
-  ['beranda', 'Beranda'], ['tur', 'Lihat Tempat'], ['area', 'Area'], ['menu', 'Menu'], ['tentang', 'Tentang'], ['lokasi', 'Lokasi'],
+  ['beranda', 'Beranda'], ['tur', 'Lihat tempat'], ['area', 'Area'], ['menu', 'Buku menu'], ['tentang', 'Tentang'], ['lokasi', 'Lokasi'],
 ] as const
 type Panel =
   | { type: 'model'; group?: string }
@@ -68,6 +70,14 @@ function Header({ show }: { show: Show }) {
   const [active, setActive] = useState<string>('beranda')
   const toggle = useRef<HTMLButtonElement>(null)
   const header = useRef<HTMLElement>(null)
+  const open = (type: 'conditions' | 'catalog' | 'plan') => {
+    if (expanded) {
+      // Kembalikan fokus ke pemicu yang tetap terlihat setelah panel ditutup.
+      toggle.current?.focus({ preventScroll: true })
+      setExpanded(false)
+    }
+    show({ type })
+  }
   useEffect(() => {
     const blocks = sections.map(([id]) => document.getElementById(id)!)
     let frame = 0
@@ -104,10 +114,14 @@ function Header({ show }: { show: Show }) {
         toggle.current?.focus()
       }
     }
+    const desktop = matchMedia('(min-width: 851px)')
+    const collapse = () => setExpanded(false)
+    desktop.addEventListener('change', collapse)
     document.addEventListener('pointerdown', outside)
     document.addEventListener('focusin', outside)
     document.addEventListener('keydown', escape)
     return () => {
+      desktop.removeEventListener('change', collapse)
       document.removeEventListener('pointerdown', outside)
       document.removeEventListener('focusin', outside)
       document.removeEventListener('keydown', escape)
@@ -119,19 +133,37 @@ function Header({ show }: { show: Show }) {
       if ((e.target as Element).closest('a')) setExpanded(false)
     }}>
       <Band top />
+      {expanded && <button className="nav-curtain" aria-label="Tutup panel navigasi" tabIndex={-1}
+        onClick={() => { setExpanded(false); toggle.current?.focus() }} />}
       <div className="frame bar-inner">
-        <Brand />
-        <button className="menu-toggle round" aria-controls="main-links" aria-expanded={expanded}
+        <button className="menu-toggle" aria-controls="main-links" aria-expanded={expanded}
           aria-label={expanded ? 'Tutup navigasi' : 'Buka navigasi'} ref={toggle} onClick={() => setExpanded(!expanded)}>
-          {expanded ? <IconX /> : <IconMenu2 />}
+          <span aria-hidden="true" />
         </button>
         <nav id="main-links" aria-label="Utama" className={expanded ? 'expanded' : ''}>
-          {sections.map(([id, name]) => <a key={id} href={'#' + id} aria-current={id === active ? 'location' : undefined}>{name}</a>)}
-          <button className="nav-condition" onClick={() => { setExpanded(false); show({ type: 'conditions' }) }}>Kondisi</button>
+          <div className="nav-sections">
+            {sections.map(([id, name]) => <a key={id} href={'#' + id} aria-current={id === active ? 'location' : undefined}>
+              {id === 'tur' && <IconBox aria-hidden="true" />}
+              <span>{name}<Ink name="sweep" /></span>
+            </a>)}
+          </div>
+          {expanded && <>
+            <CoffeeSeal />
+            <div className="nav-tools">
+              <button onClick={() => open('conditions')} aria-haspopup="dialog"><IconArmchair2 aria-hidden="true" /> Kondisi tempat</button>
+              <button onClick={() => open('plan')} aria-haspopup="dialog"><IconReceipt aria-hidden="true" /> Patungan</button>
+            </div>
+          </>}
         </nav>
-        <button className="pill ask" onClick={() => { setExpanded(false); show({ type: 'catalog' }) }}>
-          Lihat menu <IconArrowUpRight aria-hidden="true" />
-        </button>
+        <Brand />
+        <div className="bar-actions">
+          <button className="nav-condition" onClick={() => open('conditions')} aria-haspopup="dialog">
+            <IconArmchair2 aria-hidden="true" /> Kondisi<span> tempat</span>
+          </button>
+          <button className="ask" onClick={() => open('catalog')} aria-haspopup="dialog">
+            Lihat menu <IconArrowUpRight aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </header>
   )
@@ -225,16 +257,29 @@ function Location() {
 function Footer({ show }: { show: Show }) {
   return (
     <footer className="foot">
-      <div className="frame">
-        <p className="sign-off" data-appear="type"><span className="hand">Sampai ketemu!</span><Ink name="heart" /></p>
-        <div className="foot-main" data-appear="links">
-          <Brand />
-          <a href={instagram} {...external}><IconBrandInstagram /> @warkopantheng.jbg</a>
-          <a className="round" href="#beranda" aria-label="Kembali ke atas"><IconArrowUp /></a>
+      <div className="foot-inner">
+        <div className="foot-top">
+          <p className="sign-off" data-appear="type"><span className="hand">Sampai ketemu!</span><Ink name="heart" /></p>
+          <nav aria-label="Pintasan" data-appear="links">
+            <button onClick={() => show({ type: 'conditions' })} aria-haspopup="dialog">Kondisi tempat</button>
+            <button onClick={() => show({ type: 'plan' })} aria-haspopup="dialog">Patungan</button>
+            <a href="#menu">Buku menu</a>
+            <a href={instagram} {...external} aria-label="Instagram @warkopantheng.jbg">
+              <IconBrandInstagram aria-hidden="true" /> <span>Instagram</span><IconArrowUpRight aria-hidden="true" />
+            </a>
+          </nav>
+          <a className="foot-up" href="#beranda" aria-label="Kembali ke atas"><IconArrowUp aria-hidden="true" /></a>
+        </div>
+        <div className="foot-art" data-appear="mark" aria-hidden="true">
+          <svg className="foot-name" viewBox="0 0 980 274" focusable="false">
+            <text x="-5" y="199" textLength="977" lengthAdjust="spacingAndGlyphs">antheng.</text>
+          </svg>
+          <CoffeeSeal />
         </div>
         <div className="foot-bottom" data-appear="links">
           <small>© {new Date().getFullYear()} Antheng Jombang</small>
-          <button onClick={() => show({ type: 'credits' })}>Kredit gambar dan 3D</button>
+          <a href={mapUrl} {...external}><IconMapPin aria-hidden="true" /> {address} <IconArrowUpRight aria-hidden="true" /></a>
+          <button onClick={() => show({ type: 'credits' })} aria-haspopup="dialog">Kredit gambar dan 3D</button>
         </div>
       </div>
     </footer>

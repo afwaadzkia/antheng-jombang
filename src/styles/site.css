@@ -47,56 +47,6 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.45rem); }
 .round:hover, .switches [aria-pressed="true"] { background: var(--ink); color: white; border-color: var(--ink); }
 .note { color: var(--muted); font-size: .9175rem; line-height: 1.55; }
 
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: #0c372e;
-  color: var(--cream);
-  box-shadow: 0 1px 0 #13332c12;
-}
-.bar-inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  min-height: var(--bar);
-}
-.brand {
-  height: calc(var(--bar) - 12px);
-  width: calc(var(--bar) - 12px);
-  display: grid;
-  place-content: center;
-  overflow: hidden;
-}
-.brand img { width: calc(var(--bar) * 1.32); max-width: none; }
-.topbar nav { display: flex; gap: clamp(24px, 3.3vw, 54px); }
-.topbar nav a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 46px;
-  color: #f8f3e6;
-  font: 600 .9375rem/1 var(--judul);
-}
-.topbar nav a::after {
-  content: '';
-  position: absolute;
-  bottom: 3px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  border-radius: 4px;
-  background: #ecad0c;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform .38s var(--ease);
-}
-.topbar nav a:is(:hover, [aria-current]) { color: var(--gold); }
-.topbar nav a[aria-current]::after { transform: scaleX(1); }
-.ask:hover { background: #ffda76; }
-.ask { background: var(--gold); color: var(--ink); justify-self: end; font-size: .9rem; padding: 13px 22px; }
-.menu-toggle { display: none; }
-
 .welcome {
   position: sticky;
   top: var(--bar);
@@ -164,7 +114,7 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.45rem); }
   background: var(--cream);
   font-size: .88rem;
 }
-.gallery-head, .place span, .prices li, .sheet-head, .foot-bottom {
+.gallery-head, .place span, .prices li, .sheet-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -228,24 +178,6 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.45rem); }
 .visit address { margin-block: 26px 12px; display: flex; align-items: flex-start; gap: 8px; font-weight: 650; font-size: 1.12rem; }
 .visit address svg { margin-top: 2px; }
 .visit address + p { font-size: 1.07rem; max-width: 43ch; color: var(--muted); line-height: 1.65; }
-
-.foot { background: #0c372e; color: var(--cream); }
-.foot-main { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding-block: 24px; }
-.foot-main .brand { height: 72px; width: 72px; }
-.foot-main .brand img { width: 112px; }
-.foot :is(a:not(.brand,.round), button) {
-  display: inline-flex;
-  color: #e3ebe4;
-  align-items: center;
-  gap: 10px;
-  min-height: 38px;
-  font-size: .96rem;
-}
-.foot :is(a:not(.brand,.round), button):hover { text-decoration: underline; text-underline-offset: 4px; color: var(--gold); }
-.foot .round { color: var(--cream); border-color: #ffffff70; }
-.foot .round:hover { background: var(--gold); color: var(--ink); border-color: var(--gold); transform: translateY(-3px); }
-.foot-bottom { padding-block: 16px; border-top: 1px solid #ffffff30; }
-.foot-bottom :is(small, button) { color: #c3d1c9; font-size: .88rem; }
 
 .sheet {
   --inset: clamp(18px, 3.4vw, 30px);
@@ -341,22 +273,6 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.45rem); }
   .gallery { grid-auto-columns: calc(43% - var(--gap)); }
 }
 @media (max-width: 850px) {
-  .bar-inner { display: flex; gap: 12px; }
-  .ask { margin-left: auto; }
-  .menu-toggle { display: flex; order: 3; border: 0; }
-  .topbar nav {
-    display: none;
-    position: absolute;
-    inset: 100% 0 auto;
-    padding: 10px var(--pad) 20px;
-    background: #0c372e;
-    box-shadow: 0 18px 25px #10372c16;
-    max-height: calc(100dvh - var(--bar));
-    overflow-y: auto;
-  }
-  .topbar nav.expanded { display: block; animation: fade .2s ease; }
-  .topbar nav a { min-height: 52px; border-top: 1px solid #ffffff30; }
-  .topbar nav a::after { bottom: auto; left: auto; height: 9px; width: 9px; border-radius: 50%; }
   .welcome .pill { font-size: .84rem; padding-inline: 13px; gap: 7px; }
   .invitation { padding-block: 40px; }
 }
@@ -377,8 +293,6 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.45rem); }
   .welcome .button-row { margin-top: 22px; }
   .welcome .pill { padding-inline: clamp(16px, 5vw, 30px); }
   .block { padding-block: 46px; }
-  .bar-inner { gap: 6px; }
-  .ask { padding: 10px 14px; gap: 7px; font-size: .8125rem; min-height: 43px; }
   .gallery-head { gap: 12px; margin-bottom: 22px; }
   .gallery-head h2 { font-size: clamp(1.64rem, 5.85vw, 2.25rem); }
   .gallery { grid-auto-columns: 73%; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); scroll-padding-inline: var(--pad); }
@@ -386,21 +300,12 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.45rem); }
   .arrows { gap: 6px; }
   .place img { aspect-ratio: 1.25; }
   .place { border-radius: 18px; }
-  .foot-main { padding-block: 12px; gap: 6px; }
-  .foot-main .brand { width: 46px; height: 60px; }
-  .foot-main .brand img { width: 76px; }
-  .foot-main .round { flex: none; width: 42px; }
-  .foot :is(a:not(.brand,.round), button) { min-height: 44px; font-size: .89rem; gap: 6px; }
-  .foot-bottom { flex-wrap: wrap; gap: 0 10px; }
-  .foot-bottom small { font-size: .83rem; }
   .sheet .pill, .inline-action { font-size: .87rem; padding-inline: 13px; gap: 7px; }
   .sheet .button-row { gap: 6px; }
 }
 @media (max-width: 480px) {
   .gallery { grid-auto-columns: 87%; gap: 14px; }
   .place span { font-size: 1.25rem; }
-  .ask { margin-right: -4px; }
-  .menu-toggle { margin-right: -9px; }
   .switches { gap: 5px; }
   .switches button { font-size: .8rem; padding-inline: 10px; }
   .switches button[aria-pressed] { flex: 1 0 auto; }
@@ -417,10 +322,8 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.45rem); }
 @media (max-width: 374px) {
   :root { --pad: 16px; }
   .diorama .tools button { width: 41px; }
-  .ask { padding-inline: 12px; font-size: .76rem; }
   .welcome .pill { padding-inline: 13px; font-size: .815rem; gap: 6px; }
   .welcome h1 { font-size: 13vw; }
-  .foot :is(a:not(.brand,.round), button) { font-size: .795rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root, .gallery { scroll-behavior: auto; }

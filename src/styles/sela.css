@@ -31,21 +31,11 @@ h2 { font-size: clamp(3rem, 4.7vw, 4.9rem); line-height: 1.02; }
 svg { stroke-width: 1.6; }
 .pill, .round { color: var(--ink); border: 1px solid var(--line); }
 .pill { background: var(--ink); color: var(--cream); border-color: transparent; padding: 15px 26px; }
-.pill:not(.ask):not(.outline):hover { background: var(--rust); color: white; }
+.pill:not(.outline):hover { background: var(--rust); color: white; }
 .round:hover { color: var(--cream); }
-.topbar { background: var(--cream); color: var(--ink); box-shadow: none; }
-.bar-inner { border-bottom: 1px solid var(--line); }
-.topbar .brand { width: 60px; height: calc(var(--bar) - 9px); margin-left: -3px; }
-.topbar .brand img { width: clamp(92px,6.95vw,108px); filter: brightness(.18) saturate(1.8); }
-.topbar nav a { font: 500 .95rem/1 var(--isi); color: var(--muted); }
-.topbar nav a:is(:hover, [aria-current]) { color: var(--ink); }
-.topbar nav a::after { background: var(--rust); height: 1.5px; bottom: 7px; }
-.ask { border-color: var(--ink); background: transparent; color: var(--ink); gap: 18px; padding: 10px 20px; min-height: 44px; }
-.ask:hover { background: var(--ink); color: var(--cream); }
-.ask svg, .menu-jump svg, .tour-options svg { transition: transform .35s var(--ease); }
-.ask:hover svg, .tour-options a:hover svg:last-child { transform: translate(2px,-2px); }
+.menu-jump svg, .tour-options svg { transition: transform .35s var(--ease); }
+.tour-options a:hover svg:last-child { transform: translate(2px,-2px); }
 .menu-jump:hover svg { transform: translate(3px,3px); }
-.menu-toggle { border: 0; }
 
 /* Sampul dan keterangan gambar */
 .cover {
@@ -171,8 +161,6 @@ svg { stroke-width: 1.6; }
 .menu__note { color: var(--muted); font-size: .845rem; margin-block: 15px 5px; }
 .menu__empty { padding-block: 18px; }
 .menu__empty .button { background:var(--ink); color:var(--cream); padding:11px 18px; border-radius:24px; border:0; margin-top:12px; }
-.foot { background: var(--ink); }
-.foot :is(a:not(.brand,.round), button), .foot-bottom small { color: #e6ddcf; }
 .location-map, .inquiry select { border-radius: 5px; }
 .draft { border-color:var(--rust); line-height:1.55; }
 .inquiry select { text-overflow:ellipsis; min-width:0; max-width:100%; }
@@ -183,7 +171,6 @@ svg { stroke-width: 1.6; }
 .sheet .price-list strong, .prices strong { white-space:nowrap; font-variant-numeric:tabular-nums; }
 .visit address { line-height:1.45; font-weight:550; }
 .visit address + p { font-size:1rem; }
-.foot-bottom button { padding-block:10px; }
 .attribution summary { cursor: pointer; padding-block: 8px; }
 .attribution pre { white-space: pre-wrap; font-size: .82rem; }
 
@@ -196,11 +183,6 @@ svg { stroke-width: 1.6; }
 }
 @media (max-width: 850px) {
   :root { --pad: 4.7vw; --bar: 72px; }
-  .topbar nav { background: var(--cream); box-shadow: 0 20px 20px #27170714; }
-  .topbar nav a { border-color: var(--line); }
-  .topbar nav a::after { bottom: auto; height: 8px; }
-  .topbar .brand { width: 52px; }
-  .topbar .brand img { width: 84px; }
   .gallery { grid-auto-columns: calc(50% - var(--gap) / 2); }
   .cover-actions { gap: 16px; }
   .cover-actions .pill, .menu-jump { font-size: .88rem; }
@@ -208,8 +190,6 @@ svg { stroke-width: 1.6; }
 }
 @media (max-width: 740px) {
   :root { --bar: 69px; --pad: max(20px,5.6vw); }
-  .topbar .brand { height: 60px; }
-  .ask { padding: 9px 17px; gap: 11px; font-size: .8125rem; }
   .cover { grid-template-columns: 1fr; gap: 17px; padding-block: clamp(32px, 8vw, 46px) 27px; }
   .cover-copy { padding: 0; }
   .cover-actions { margin-top:6px; }
