@@ -2,7 +2,7 @@
 
 **Mau ngopi berempat di Sengon?** Cek laporan staf, lihat tempat duduknya, lalu bagikan menu dan patungan ke teman.
 
-[**Buka situs**](https://antheng.formatra.id/) · [Denah 3D](https://antheng.formatra.id/#jelajah/denah) · [Video demo](https://youtu.be/H8XcpkH1pvg) · [Versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9)
+[**Situs**](https://antheng.formatra.id/) · [Denah 3D](https://antheng.formatra.id/#jelajah/denah) · [Video](https://youtu.be/H8XcpkH1pvg) · [Versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9)
 
 [![Beranda Antheng Jombang dengan es kopi susu, pintasan untuk menjelajahi tempat dan menghitung patungan](docs/tampilan/sampul.jpg)](https://antheng.formatra.id/)
 
