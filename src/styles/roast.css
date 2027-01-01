@@ -258,14 +258,55 @@
   position: absolute; inset: 24px auto auto var(--edge);
   text-align:left; padding:0; width: fit-content; max-width:42%; z-index:2;
 }
-.welcome .invitation .button-row { margin:0; justify-content:flex-start; }
+.welcome .invitation h2 {
+  font: 400 clamp(2rem,4vw,3.65rem)/1.1 var(--serif); letter-spacing: -.035em;
+}
+.welcome .map-hint { font: 400 .92rem/1.45 var(--isi); color: var(--muted); margin: 8px 0 16px; }
+.welcome .invitation .button-row { margin: 0; justify-content: flex-start; gap: 8px; }
+.welcome .invitation .button-row .pill { min-height: 44px; font-size: .91rem; padding: 11px 18px; }
 .invitation .condition-summary { margin-top: 5px; }
-.invitation .area-label { font-size:.91rem; }
-.diorama > .model .tools { align-self:start; justify-self:end; top:24px; margin-right:var(--edge); bottom:auto; }
-.diorama > .model .model-anchor { width: 90%; margin: 74px auto 0; height:calc(100% - 190px); }
-.diorama > .model .poster { width:90%; height:82%; align-self:center; }
-.welcome::before { mask-image:none; opacity:.48; }
-.welcome[data-walking=true] .invitation { visibility:hidden; }
+.invitation .area-label { font-size: .91rem; }
+.diorama > .model .tools { align-self: start; justify-self: end; top: 24px; margin-right: var(--edge); bottom: auto; }
+.diorama > .model .model-anchor { width: 90%; margin: 74px auto 0; height: calc(100% - 190px); }
+.diorama > .model .poster { width: 90%; height: 82%; align-self: center; }
+.welcome::before { mask-image: none; opacity: .48; }
+.welcome[data-walking=true] .invitation { visibility: hidden; }
+/* Kontrol kamera lengkap tetap tersedia dalam denah layar penuh. */
+@media (max-width:1023px) {
+  .welcome .invitation { top: 24px; left: 0; width: 100%; max-width: none; text-align: center; }
+  .welcome .invitation .button-row { justify-content: center; }
+  .welcome .invitation .condition-summary { display: none; }
+  .welcome .map-hint { font-size: clamp(.79rem,3.35vw,.89rem); margin: 6px 0 12px; }
+  .diorama > .model .tools { top: 16px; padding: 0; box-shadow: none; }
+  .diorama > .model .tools button:not(.expand-map) { display: none; }
+  .welcome .diorama > .model .tools .expand-map { width: 44px; min-height: 44px; color: var(--ink); background: #fffdf6; }
+  .diorama > .model .model-anchor { width: 100%; margin-top: 138px; height: calc(100% - 225px); }
+  .welcome .invitation .button-row .pill, .welcome .free-walk { font-size: .85rem; }
+  .area-dial { gap: 7px; }
+}
+@media (max-width:740px) {
+  .area-dial { max-width: 390px; bottom: 18px; }
+  .area-dial .area-shortcut { padding: 5px 9px 5px 5px; gap: 9px; border-radius: 12px; }
+  .area-shortcut img { height: 48px; width: 26%; border-radius: 8px; }
+  .area-shortcut > span { font-size: .875rem; gap: 3px; }
+  .area-shortcut .density { font-size: .7rem; padding: 2px 7px; }
+  .area-shortcut svg { width: 18px; }
+}
+@media (max-height:680px) and (min-width:1024px) {
+  .welcome .map-hint { margin: 5px 0; }
+  .welcome .invitation h2 { font-size: 2rem; }
+}
+@media (max-height:550px) {
+  .area-dial, .invitation .condition-summary, .welcome .invitation :is(h2,.map-hint) { display: none; }
+  .diorama > .model .model-anchor { margin: 60px auto 0; height: calc(100% - 67px); }
+  .diorama > .model .tools { top: 8px; margin-right: 10px; }
+  .welcome .invitation { width: fit-content; top: 8px; left: 12px; }
+  .welcome .invitation .button-row .pill, .welcome .invitation .free-walk { font-size: .78rem; padding: 9px; }
+}
+@media (max-width:359px) {
+  .welcome .invitation .button-row .pill, .welcome .invitation .free-walk { padding-inline: 8px; }
+}
+
 /* Judul halaman dan petunjuk tur */
 .gallery-head h2, .cover h2, .editorial-head h2, .visit h2, .about h2 {
   font: 400 clamp(2.2rem,4.2vw,4.4rem)/1.1 var(--serif);
@@ -283,32 +324,4 @@
 @media (max-width:480px) {
   .gallery-head h2 { font-size:clamp(1.56rem,7.6vw,2.2rem); }
   .cover h2 { max-width:none; font-size:clamp(1.9rem,8.2vw,2.25rem); }
-}
-@media(max-width:850px) {
-  .welcome .invitation { top:16px; }
-  .diorama > .model .tools { top:16px; }
-  .area-dial { gap:7px; }
-}
-@media(max-width:740px) {
-  .welcome .invitation { max-width:none; top:10px; left:0; width:100%; display:flex; justify-content:center; align-items:center; gap:10px; }
-  .welcome .invitation .button-row .pill { min-height:42px; font-size:.84rem; padding:11px 16px; }
-  .invitation .condition-summary { display:none; }
-  .diorama > .model .model-anchor { width:100%; margin:118px auto 0; height:calc(100% - 222px); }
-  .diorama > .model .tools { top:65px; justify-self:center; margin:0; }
-  .area-dial { max-width:390px; bottom:18px; }
-  .area-dial .area-shortcut { padding: 5px 9px 5px 5px; gap:9px; border-radius:12px; }
-  .area-shortcut img { height:48px; width:26%; border-radius:8px; }
-  .area-shortcut > span { font-size:.875rem; gap:3px; }
-  .area-shortcut .density { font-size:.7rem; padding:2px 7px; }
-  .area-shortcut svg { width:18px; }
-}
-@media(max-height:550px) {
-  .area-dial, .invitation .condition-summary { display:none; }
-  .diorama > .model .model-anchor { margin:60px auto 0; height:calc(100% - 67px); }
-  .diorama > .model .tools { align-self:start; justify-self:end; top:8px; margin-right:10px; }
-  .welcome .invitation { width:fit-content; top:10px; left:12px; }
-}
-@media(max-width:540px) and (max-height:550px) {
-  .diorama > .model .tools { top:auto; align-self:end; justify-self:center; margin:0; bottom:8px; }
-  .diorama > .model .model-anchor { margin-top:54px; height:calc(100% - 125px); }
 }

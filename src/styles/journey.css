@@ -114,7 +114,6 @@
   .map-pin::after { inset: 18px; }
   .ride-heading { font-size: .86rem; }
 }
-.welcome .invitation { pointer-events: auto; }
 .welcome[data-walking="true"] .diorama > .model :is(.tools, .model-status) { visibility: hidden; }
 .welcome:has(.walk-night) .model-host canvas { pointer-events: none; }
 .walk-photos, .walk-photos img, .walk-overlay {

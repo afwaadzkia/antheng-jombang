@@ -1,7 +1,7 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import {
   IconArrowDown, IconArrowLeft, IconArrowRight, IconBook2, IconChevronsDown, IconDoorEnter,
-  IconHome, IconMessageCircle, IconMoon, IconPlayerPause, IconPlayerPlay, IconSun, IconView360,
+  IconHome, IconMessageCircle, IconMoon, IconPlayerPause, IconPlayerPlay, IconSun, IconView360, IconWalk,
 } from '@tabler/icons-react'
 import type { Viewer } from '../../features/scene/viewer.ts'
 import { prepareModel } from '../../features/scene/model-data.ts'
@@ -298,8 +298,11 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
       <div className="welcome" ref={stage}>
         <div className="frame">
           <div className="invitation" ref={intro}>
+            <h2>Pilih area</h2>
+            <p className="map-hint">{viewer ? 'Pilih titik di denah untuk melihat tempatnya.' : 'Lihat suasana dari pintu masuk hingga ruang dalam.'}</p>
             <div className="button-row" data-appear="links">
-              <button className="pill gold" onClick={begin}><IconDoorEnter aria-hidden="true" /> Masuk</button>
+              <button className="pill gold" onClick={begin}><IconDoorEnter aria-hidden="true" /> Ikuti rute</button>
+              <a className="free-walk" href="#jelajah/pintu"><IconWalk aria-hidden="true" /> Jelajah bebas</a>
             </div>
             <Summary open={conditions} />
           </div>

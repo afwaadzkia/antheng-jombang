@@ -102,7 +102,7 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.45rem); }
 .sheet .model-status { bottom: 24px; }
 .diorama .tools { background: #fffef7f5; border: 1px solid #e3ddce; }
 .diorama dialog .tools { bottom: 14px; }
-.diorama > .model .tools button:last-child { background: var(--ink); color: white; }
+.diorama > .model .tools .expand-map { background: var(--ink); color: white; }
 .model-status {
   position: absolute;
   left: 50%;

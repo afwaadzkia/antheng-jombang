@@ -35,17 +35,20 @@ export default function SeatFinder({ choose, ask }: {
   const busy = filtered.filter(a => state(a) === 'limited').length
   const full = filtered.filter(a => state(a) === 'full').length
   const closed = filtered.filter(a => state(a) === 'closed').length
-  const suggestion = selected !== 'all' ? matches.length + ' area · ' + words[selected]
+  const suggestion = error ? 'Info belum tersedia'
+    : pending ? 'Mengecek kondisi…'
+    : !reported && roof === 'Semua' ? 'Belum dicek oleh staf'
+    : selected !== 'all' ? matches.length + ' area · ' + words[selected]
     : best ? best.name + ' masih longgar'
     : full === filtered.length ? 'Semua pilihan penuh'
     : closed === filtered.length ? 'Semua pilihan tutup'
     : full + closed === filtered.length ? 'Penuh atau tutup'
     : busy ? 'Pilihan tempat terbatas'
     : roof === 'Meja panjang' ? 'Duduk bareng teman' : roof === 'Semua' ? '4 area beratap, 1 terbuka' : filtered.length + ' area ' + roof.toLowerCase()
-  const info = error ? 'Kondisi belum bisa dimuat. Coba lagi atau tanya staf.'
-    : pending ? 'Mengecek kondisi tempat…'
+  const info = error ? 'Coba muat ulang atau tanya staf.'
+    : pending ? 'Menunggu laporan staf.'
     : reported ? reported + ' dari ' + areas.length + ' area dicek dalam 10 menit terakhir.'
-    : live ? 'Belum dicek. Tanya staf sebelum berangkat.'
+    : live ? 'Pilih area atau tanya staf sebelum berangkat.'
     : 'Pilih area untuk menanyakan ketersediaan tempat.'
 
   useEffect(() => {
@@ -55,7 +58,7 @@ export default function SeatFinder({ choose, ask }: {
   }, [sync])
 
   return <div className="condition-panel">
-    <div className="check-line">
+    <div className="check-line" data-state={best && selected === 'all' && !error && !pending ? 'open' : undefined}>
       <div><strong>{suggestion}</strong><p role="status">{sync === 'busy' ? 'Mengecek kondisi tempat…' : sync === 'done' && !error
         ? reported ? 'Kondisi terbaru sudah dimuat.' : 'Belum ada info baru dari staf.' : info}</p></div>
       {refresh && <button type="button" className="round" aria-label="Muat ulang kondisi" title="Muat ulang kondisi"
@@ -83,9 +86,12 @@ export default function SeatFinder({ choose, ask }: {
       {matches.length === 0 && <button className="seat-reset" onClick={() => setFilter('all')}>Kondisi berubah. Lihat semua</button>}
       {matches.map(a => <button type="button" key={a.id} onClick={() => choose(a)}>
         <img src={a.thumb} decoding="async" alt="" width="84" height="60" />
-        <span>{a.name}<small>{a.detail}</small>
-          {state(a) !== 'unknown' && <small>{checkTime(reports[a.id])}</small>}</span>
-        {reported > 0 && <Status id={a.id} />}<IconChevronRight aria-hidden="true" />
+        <span>{a.name}<small>{a.detail}</small></span>
+        {reported > 0 && <span className="seat-reading">
+          <Status id={a.id} />
+          {state(a) !== 'unknown' && <small>{checkTime(reports[a.id])}</small>}
+        </span>}
+        <IconChevronRight aria-hidden="true" />
       </button>)}
     </div>
     {other && !filtered.some(a => state(a) === 'open') &&

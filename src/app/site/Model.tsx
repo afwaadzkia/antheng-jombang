@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import {
-  IconArrowRight, IconChevronLeft, IconChevronRight, IconHome, IconWalk, IconMaximize, IconMinus, IconPlus, IconRotate, IconRotateClockwise,
+  IconArrowRight, IconChevronLeft, IconChevronRight, IconHome, IconMaximize, IconMinus, IconPlus, IconRotate, IconRotateClockwise,
 } from '@tabler/icons-react'
 import { crowdFrom } from '../../features/scene/crowd.ts'
 import { prepareDetail } from '../../features/scene/detail.ts'
@@ -20,9 +20,9 @@ import garden from '../../assets/site/teras/P_Halaman_Sela4096.webp'
 import terrace from '../../assets/site/teras/P_Teras_Sela4096.webp'
 import gallery from '../../assets/site/teras/P_Selasar_Sela4096.webp'
 import room from '../../assets/site/teras/P_Indoor_Sela4096.webp'
-import { areas } from './areas.ts'
+import { areas, type Area } from './areas.ts'
 import { Status, useBoard } from './ConditionsPanel.tsx'
-import { words } from './conditions.ts'
+import { rankedAreas, words } from './conditions.ts'
 import { Dialog } from './Details.tsx'
 
 const panoramas = { 1: gate, 2: entry, 3: front, 4: counter, 5: garden, 6: terrace, 7: gallery, 8: room }
@@ -42,9 +42,10 @@ interface Props {
 
 export default function Model({ stills, expanded, initial, start, visit, onViewer, expand, close }: Props) {
   const { reports } = useBoard()
-  const [focus, setFocus] = useState(0)
-  const area = areas[focus]
-  const changeArea = (step: number) => setFocus(i => (i + step + areas.length) % areas.length)
+  // Ikuti rekomendasi beranda sampai pengunjung menelusuri area sendiri.
+  const [chosen, setChosen] = useState<Area>()
+  const area = chosen ?? rankedAreas(areas, reports)[0]!
+  const changeArea = (step: number) => setChosen(areas[(areas.indexOf(area) + step + areas.length) % areas.length])
   const holder = useRef<HTMLDivElement>(null)
   const [host] = useState(() => document.createElement('div'))
   const [anchor] = useState(() => document.createElement('div'))
@@ -155,7 +156,7 @@ export default function Model({ stills, expanded, initial, start, visit, onViewe
           <button key={zone.id} className="map-pin" data-state={zone.id === 'kasir' ? undefined : reports[zone.id]?.status ?? 'unknown'}
             aria-description={zone.id === 'kasir' ? undefined : words[reports[zone.id]?.status ?? 'unknown']} aria-label={'Jalan ke ' + zone.label}
             ref={node => { if (node) markers.current.set(zone.id, node); else markers.current.delete(zone.id) }}
-            data-preview={!expanded && area?.id === zone.id}
+            data-preview={!expanded && area.id === zone.id}
             onClick={() => visit(zone)}>
             <span>{zone.label}{zone.id !== 'kasir' && ' · ' + words[reports[zone.id]?.status ?? 'unknown']}</span>
           </button>
@@ -163,17 +164,14 @@ export default function Model({ stills, expanded, initial, start, visit, onViewe
       </div>
       {!ready && <img className="poster" src={poster} alt="Denah Antheng Jombang dari atas" />}
       {ready && <div className="tools" role="group" aria-label="Kontrol kamera">
-        {!expanded && <a className="free-walk" href="#jelajah/pintu" aria-label="Jelajah bebas" title="Jelajah bebas">
-          <IconWalk /><span>Jelajah</span>
-        </a>}
         <button aria-label="Putar kiri" onClick={() => viewer.current?.turn(-30)}><IconRotate /></button>
         <button aria-label="Putar kanan" onClick={() => viewer.current?.turn(30)}><IconRotateClockwise /></button>
         <button aria-label="Perkecil" onClick={() => viewer.current?.zoom(0.8)}><IconMinus /></button>
         <button aria-label="Perbesar" onClick={() => viewer.current?.zoom(1.25)}><IconPlus /></button>
         <button aria-label="Kembali ke tampilan awal" onClick={reset}><IconHome /></button>
-        {!expanded && <button aria-label="Perluas denah 3D" onClick={() => expand()}><IconMaximize /></button>}
+        {!expanded && <button className="expand-map" aria-label="Perluas denah 3D" title="Perluas denah dan atur kamera" onClick={() => expand()}><IconMaximize /></button>}
       </div>}
-      {ready && !expanded && area && <div className="area-dial" role="group" aria-label="Pilih area di denah">
+      {ready && !expanded && <div className="area-dial" role="group" aria-label="Pilih area di denah">
         <button aria-label="Sorot area sebelumnya" onClick={() => changeArea(-1)}><IconChevronLeft /></button>
         <button className="area-shortcut" onClick={() => pickArea(area.id)}>
           <img src={area.thumb} alt="" key={area.id} fetchPriority="low" />
