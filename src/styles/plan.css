@@ -72,9 +72,13 @@
 .plan-status button:hover, .plan-heading button:hover { text-decoration: underline; }
 .plan-body { padding: 14px var(--inset); }
 .plan-return { display: flex; align-items: center; gap: 5px; color: var(--rust); font-weight: 600; font-size: .88rem; margin-bottom: 6px; }
-.plan-party { color: var(--muted); font-size: .89rem; margin-bottom: 14px; }
-.plan-balance { font-size: .88rem; color: #285c45; font-weight: 600; }
-.plan-balance[data-over=true] { color: #9c3d1d; }
+.plan-party { color: var(--muted); font-size: .89rem; }
+.plan-body .budget { margin: 5px 0 12px; }
+.plan-view[data-split=true] { min-height: clamp(132px, 17svh, 175px); }
+.split-preview {
+  display: block; color: var(--rust); font: 600 .86rem/1.4 var(--isi);
+  text-decoration: underline; text-underline-offset: 4px; text-align: left;
+}
 .plan-confirm { margin: 4px 0 10px; font-size: .92rem; }
 .plan-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-weight: 600; font-size: .89rem; }
 .party, .plan-inputs select {
@@ -96,7 +100,6 @@
 .plan-heading h3 { font: 400 1.38rem/1.2 var(--serif); letter-spacing: -.02em; }
 .plan-heading button { font-size: .875rem; }
 .plan-payers { display:block; font-size:.8rem; font-weight:400; color:var(--muted); }
-.plan-lines.per-person { margin-block:12px; padding-top:8px; border-top:1px dashed var(--line); }
 .plan-lines { list-style: none; margin: 1px 0 8px; padding: 0; }
 .plan-lines li { font-size: .925rem; padding-block: 3px; }
 .plan-lines li span:last-child { white-space: nowrap; }
@@ -128,7 +131,8 @@
   .plan-inputs { gap: 8px; }
   .plan-body { padding-block: 12px; }
   .plan-lines li { font-size: .86rem; }
-  .plan-total b { font-size: 1.41rem; }
+  .plan-total b { font-size: 1.28rem; }
+  .plan-total { font-size: .79rem; }
 }
 @media(max-height: 540px) {
   .sheet-plan .sheet-head, .plan-bottom { position: static; }

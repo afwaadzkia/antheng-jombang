@@ -35,19 +35,19 @@ export default function SeatFinder({ choose, ask }: {
   const busy = filtered.filter(a => state(a) === 'limited').length
   const full = filtered.filter(a => state(a) === 'full').length
   const closed = filtered.filter(a => state(a) === 'closed').length
+  const checked = filtered.filter(a => state(a) !== 'unknown').length
   const suggestion = error ? 'Info belum tersedia'
     : pending ? 'Mengecek kondisi…'
-    : !reported && roof === 'Semua' ? 'Belum dicek oleh staf'
     : selected !== 'all' ? matches.length + ' area · ' + words[selected]
+    : !checked ? 'Belum dicek oleh staf'
     : best ? best.name + ' masih longgar'
     : full === filtered.length ? 'Semua pilihan penuh'
     : closed === filtered.length ? 'Semua pilihan tutup'
     : full + closed === filtered.length ? 'Penuh atau tutup'
-    : busy ? 'Pilihan tempat terbatas'
-    : roof === 'Meja panjang' ? 'Duduk bareng teman' : roof === 'Semua' ? '4 area beratap, 1 terbuka' : filtered.length + ' area ' + roof.toLowerCase()
+    : busy ? 'Pilihan tempat terbatas' : 'Sebagian belum dicek'
   const info = error ? 'Coba muat ulang atau tanya staf.'
     : pending ? 'Menunggu laporan staf.'
-    : reported ? reported + ' dari ' + areas.length + ' area dicek dalam 10 menit terakhir.'
+    : checked ? checked + ' dari ' + filtered.length + ' area dicek dalam 10 menit terakhir.'
     : live ? 'Pilih area atau tanya staf sebelum berangkat.'
     : 'Pilih area untuk menanyakan ketersediaan tempat.'
 

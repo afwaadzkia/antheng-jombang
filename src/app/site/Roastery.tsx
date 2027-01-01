@@ -74,8 +74,8 @@ function CoffeeCup({ preview, recipe, replay, change }: {
   </div>
 }
 
-export default function Roastery({ conditions, plan, hasNotes, exploring }: {
-  conditions: () => void; plan: () => void; hasNotes: boolean; exploring: boolean
+export default function Roastery({ conditions, ask, plan, hasNotes, exploring }: {
+  conditions: () => void; ask: () => void; plan: () => void; hasNotes: boolean; exploring: boolean
 }) {
   const section = useRef<HTMLElement>(null)
   // Tautan langsung ke menu, tur atau peta tidak membutuhkan WebGL gelas.
@@ -119,7 +119,7 @@ export default function Roastery({ conditions, plan, hasNotes, exploring }: {
         <button type="button" aria-label="Minuman berikutnya" onClick={() => change(1)}><IconArrowRight /></button>
       </div>
     </div>
-    <Summary open={conditions} hero />
+    <Summary open={conditions} ask={ask} />
     <div className="roast-links">
       <a href="#tur"><IconBox aria-hidden="true" /> Jelajahi tempat</a>
       <button type="button" aria-haspopup="dialog" onClick={plan}>

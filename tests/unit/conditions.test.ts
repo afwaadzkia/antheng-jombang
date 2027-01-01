@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readings, checkTime, expiryTime, nextCheck, rankedAreas } from '../../src/app/site/conditions.ts'
+import { summarizeAreas } from '../../src/app/site/summary.ts'
 
 const at = '2026-12-31T00:20:00Z'
 const now = Date.parse(at)
@@ -46,4 +47,37 @@ test('Panel memprioritaskan area yang belum diperiksa, lalu laporan paling lama'
   assert.deepEqual(nextCheck(areas, reports), { count: 3, next: areas[2] })
   reports.teras = { status: 'unknown', checkedAt: at, why: 'stale' }
   assert.deepEqual(nextCheck(areas, reports), { count: 2, next: areas[0] })
+})
+
+const rooms = ['Teras depan', 'Halaman tengah', 'Teras belakang', 'Selasar', 'Ruang dalam']
+  .map((name, i) => ({ id: String(i), name }))
+
+test('ringkasan lima area mempertahankan kategori ramai ketika ada yang longgar dan penuh', () => {
+  const states = ['limited', 'limited', 'open', 'full', 'open'] as const
+  const reports = readings(states.map((status, i) => ({ id: String(i), at, status })), now)
+  const view = summarizeAreas(rooms, reports)
+  assert.equal(view.title, '2 area longgar')
+  assert.equal(view.detail, '2 ramai · 1 penuh')
+  assert.equal(view.ask, false)
+  assert.equal(view.known, 5)
+})
+
+test('laporan sebagian tidak memberi tanda hijau pada area yang belum dicek', () => {
+  const reports = readings([{ id: '1', status: 'full', at }, { id: '3', status: 'closed', at }], now)
+  const view = summarizeAreas(rooms, reports)
+  assert.equal(view.signal, 'full')
+  assert.equal(view.detail, '1 tutup · 3 belum dicek')
+  assert.equal(view.title, '1 area penuh')
+})
+
+test('sediakan pintasan bertanya saat semua terhalang dan tepat setelah laporan habis', () => {
+  const rows = rooms.map(({ id }) => ({ id, at, status: id === '1' ? 'full' as const : 'closed' as const }))
+  const view = summarizeAreas(rooms, readings(rows, now))
+  assert.equal(view.title, 'Semua penuh atau tutup')
+  assert.equal(view.detail, '1 penuh · 4 tutup')
+  assert.equal(view.ask, true)
+  const expired = summarizeAreas(rooms, readings(rows, now + 600000))
+  assert.equal(expired.detail, 'Belum dicek oleh staf')
+  assert.equal(expired.known, 0)
+  assert.equal(expired.ask, true)
 })

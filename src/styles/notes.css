@@ -35,9 +35,9 @@
 .notes-total, .notes-split { justify-content: space-between; flex-wrap: wrap; }
 .notes-total { padding-block: 18px; border-top: 1px solid var(--ink); font-weight: 600; }
 .notes-total strong { font-size: 1.38rem; }
-.notes-split { font-size: .91rem; margin-bottom: 22px; }
-.notes-split span { color: var(--rust); font-weight: 600; }
-.notes-split select { border: 1px solid var(--line); border-radius: 5px; background: white; padding: 10px; color: inherit; font-family: inherit; font-size: 1rem; }
+.notes-split { font-size: .85rem; margin-bottom: 12px; }
+.notes-split label { flex: 1; align-items: stretch; flex-direction: column; gap: 4px; }
+.notes-split select { min-height: 44px; border: 1px solid var(--line); border-radius: 5px; background: white; padding: 10px; color: inherit; font-family: inherit; font-size: 1rem; }
 .notes .price-list { scroll-margin: 84px 0 88px; }
 .notes-step button { scroll-margin-block: 86px; }
 @media (max-width: 490px) {
@@ -59,14 +59,13 @@
 }
 .notes:has(.notes-back) { background: #e5ddcf; padding-bottom: 1px; }
 .notes .notes-total { border-top: 2px dashed #bcaf9d; }
-.notes .price-list strong, .notes-total strong, .notes-split span {
+.notes .price-list strong, .notes-total strong, .receipt-budget strong {
   font-variant-numeric: tabular-nums; letter-spacing:normal;
 }
 .notes > .sheet-content .price-list li { border-top: 1px dashed #d0c5b7; }
 .notes .notes-total strong { color: #783515; }
-.receipt-budget,.parts div { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-.receipt-budget { color:#276344; font-size:.87rem; margin:-8px 0 16px; font-weight:600; }
-.receipt-budget[data-over="true"] { color:#983d15; }
+.receipt-budget { margin: 0 0 12px; font-size: .9rem; }
+.split-choice button small { display: block; font: 500 .8rem var(--isi); color: var(--rust); }
 .split-choice { display:flex; padding:4px; background:#f1ebdf; border-radius:28px; }
 .split-choice button { flex:1; font-weight:600; min-height:44px; border-radius:24px; font-size:.9rem; }
 .split-choice button[aria-pressed="true"] { background:#fff; box-shadow:0 1px 5px #2b20101a; }
@@ -76,6 +75,3 @@
 .split-item div { display:flex; flex-wrap:wrap; gap:6px; padding:7px 0; }
 .split-item button { font-weight:600; border:1px solid #d2c5b2; border-radius:26px; padding:0 12px; min-width:44px; min-height:44px; }
 .split-item button[aria-pressed="true"] { background:#392516; border-color:#392516; color:#fffaf0; }
-.parts { padding:10px 0; margin:12px 0; border-block:1px dashed #bcaf9d; }
-.parts div { min-height:30px; }
-.parts dd { margin:0; font-weight:600; font-variant-numeric:tabular-nums; }

@@ -1,0 +1,21 @@
+.budget, .portions > div, .portions dt {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 10px; justify-content: space-between;
+}
+.budget {
+  margin-top: 8px; color: #245740; font: 600 .86rem/1.45 var(--isi);
+}
+.budget[data-over=true], .portions [data-over=true] { color: #913615; }
+.budget strong { font-weight: 600; }
+.budget strong + span { font-weight: 400; color: var(--muted); }
+.portions {
+  margin: 8px 0; padding-block: 7px; border-block: 1px dashed #bcaf9d;
+  font: 500 .9rem/1.45 var(--isi); font-variant-numeric: tabular-nums;
+}
+.portions > div { padding: 2px 0; }
+.portions dd { font-weight: 600; margin: 0; }
+.portions small { background: #f9eadf; padding: 0 6px; border-radius: 4px; font-weight: 500; font-size: .8rem; }
+@media(max-width: 374px) {
+  .portions { font-size: .84rem; }
+  .portions dt { gap: 6px; }
+  .portions small { font-size: .75rem; }
+}

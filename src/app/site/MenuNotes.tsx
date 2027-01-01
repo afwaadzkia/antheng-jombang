@@ -1,8 +1,10 @@
 import { useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { IconArrowLeft, IconChevronRight, IconMinus, IconNotes, IconPlus } from '@tabler/icons-react'
 import { catalog } from '../../content/demo/katalog-menu.ts'
+import { budgetReport } from '../../domain/budget.ts'
+import { Budget, Portions } from './Budget.tsx'
 import { rupiah } from '../../domain/format.ts'
-import { draftHash, individualCosts, maxPortions, setPayers, splitCost, summarize, type Draft } from '../../domain/plan.ts'
+import { draftHash, individualCosts, limits, maxPortions, setPayers, splitCost, summarize, type Draft } from '../../domain/plan.ts'
 import { Catalog } from '../../features/venue/Catalog.tsx'
 import { Copy, Share } from './Details.tsx'
 import { areas } from './areas.ts'
@@ -17,11 +19,13 @@ export default function MenuNotes({ draft, update, review, setReview, plan }: {
   setReview: (review: boolean) => void
 }) {
   const [assign, setAssign] = useState(!!draft.payers)
+  const previousSplit = useRef<Draft['payers']>(undefined)
   const amounts = individualCosts(draft)
   const body = useRef<HTMLDivElement>(null)
   const previous = useRef(0)
   const { notes, plan: { people, area, limit } } = draft
   const { lines: list, total } = summarize(notes, people)
+  const report = budgetReport(amounts, limit)
   const count = list.reduce((sum, [, n]) => sum + n, 0)
   const link = new URL(draftHash(draft), location.href).href
   const place = areas.find(a => a.id === area)
@@ -35,10 +39,13 @@ export default function MenuNotes({ draft, update, review, setReview, plan }: {
     'Perkiraan total ' + rupiah(total),
     ...(draft.payers ? amounts.map((amount, i) => 'Orang ' + (i+1) + ' · ' + rupiah(amount))
       : people > 1 ? ['Patungan ' + people + ' orang · ' + (shares.length > 1 ? exact : split)] : []),
+    'Bujet ' + rupiah(limit) + ' per orang · ' + report.label,
+    ...(report.warning ? [report.warning] : []),
     'Harga bisa berubah. Catatan ini tidak dikirim ke kasir.',
   ].join('\n')
 
   function adjust(item: Item, by: number) {
+    if ((notes.get(item) ?? 0) + by < 1) previousSplit.current = undefined
     update(current => {
       const next = new Map(current.notes)
       const n = (next.get(item) ?? 0) + by
@@ -98,26 +105,39 @@ export default function MenuNotes({ draft, update, review, setReview, plan }: {
         </ul>
         <div className="notes-total"><span>Perkiraan total</span><strong aria-live="polite"><span className="price-change" key={total}>{rupiah(total)}</span></strong></div>
         <div className="notes-split">
-          <label>Patungan
+          <label>Jumlah orang
             <select value={people} onChange={e => {
+              previousSplit.current = undefined
               setAssign(false)
               update({ notes, plan: { ...draft.plan, people: Number(e.target.value), pick: 0 } })
             }}>
               {Array.from({ length: 20 }, (_, n) => <option key={n} value={n+1}>{n+1} orang</option>)}
             </select>
           </label>
-          {people > 1 && !draft.payers && <span aria-live="polite">{shares.length > 1 ? 'Maks. ' : ''}{split}</span>}
+          <label>Bujet per orang
+            <select value={limit} onChange={e => update({ ...draft, plan: { ...draft.plan, limit: Number(e.target.value), pick: 0 } })}>
+              {limits.map(value => <option key={value} value={value}>{rupiah(value)}</option>)}
+            </select>
+          </label>
         </div>
-        {!draft.payers && shares.length > 1 && <p className="note" aria-live="polite">Agar pas, {exact}.</p>}
-        {area && <div className="receipt-budget" data-over={total > people * limit}>
-          <span role="status">{total === people * limit ? 'Pas sesuai bujet'
-            : (total > people * limit ? 'Melebihi bujet ' : 'Sisa bujet ') + rupiah(Math.abs(people * limit - total))}</span>
-          {total > people * limit && <button className="notes-back" onClick={() => plan(true)}>Cari opsi hemat <IconChevronRight /></button>}
-        </div>}
+        <div className="receipt-budget">
+          {people > 1 && !draft.payers && <strong aria-live="polite">{shares.length > 1 ? exact : split}</strong>}
+          <Budget report={report} />
+          {report.balance < 0 && <button className="notes-back" onClick={() => plan(true)}>Cari opsi hemat <IconChevronRight /></button>}
+        </div>
         {people > 1 && <>
           <div className="split-choice" role="group" aria-label="Cara patungan">
-            <button aria-pressed={!assign} onClick={() => { setAssign(false); update({ notes, plan: draft.plan }) }}>Bagi rata</button>
-            <button aria-pressed={assign} onClick={() => setAssign(true)}>Sesuai menu</button>
+            <button aria-pressed={!assign} onClick={() => {
+              if (!assign) return
+              previousSplit.current = draft.payers
+              setAssign(false)
+              update({ notes, plan: draft.plan })
+            }}>Bagi rata{report.over > 0 && report.balance >= 0 && <small>{shares.length > 1 && 'Maks. '}{rupiah(Math.ceil(total / people))}</small>}</button>
+            <button aria-pressed={assign} onClick={() => {
+              if (assign) return
+              setAssign(true)
+              if (previousSplit.current) update({ ...draft, payers: previousSplit.current })
+            }}>Sesuai menu</button>
           </div>
           {assign && <div className="split-custom">
             <p className="note">Pilih nomor teman yang ikut bayar tiap menu. Ubah jumlah orang untuk mengatur ulang.</p>
@@ -132,8 +152,7 @@ export default function MenuNotes({ draft, update, review, setReview, plan }: {
                 </div>
               </div>
             })}
-            <dl aria-live="polite" className="parts">{amounts.map((amount, i) =>
-              <div key={i}><dt>Orang {i+1}</dt><dd>{rupiah(amount)}</dd></div>)}</dl>
+            <Portions amounts={amounts} report={report} />
           </div>}
         </>}
         <div className="inquiry"><div className="button-row">

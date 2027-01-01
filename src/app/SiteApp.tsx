@@ -48,8 +48,8 @@ const sections = [
 ] as const
 type Panel =
   | { type: 'model'; group?: string }
-  | { type: 'contact'; area?: string; menu?: string; count?: number }
-  | { type: 'plan'; invalid?: boolean; suggestion?: boolean; shared?: Draft }
+  | { type: 'contact'; area?: string; menu?: string; count?: number; back?: Panel }
+  | { type: 'plan'; invalid?: boolean; suggestion?: boolean; shared?: Draft; even?: boolean }
   | { type: 'area'; area: Area; origin?: HTMLAnchorElement }
   | { type: 'credits' }
   | { type: 'conditions' }
@@ -454,7 +454,8 @@ export default function SiteApp() {
       <a href="#konten" className="skip">Ke konten utama</a>
       <Header show={show} />
       <main id="konten">
-        <Roastery exploring={exploring} plan={() => show({ type: 'plan' })} hasNotes={hasNotes} conditions={() => show({ type: 'conditions' })} />
+        <Roastery exploring={exploring} plan={() => show({ type: 'plan' })} hasNotes={hasNotes}
+          ask={() => show({ type: 'contact', count: hasNotes ? draft.plan.people : undefined })} conditions={() => show({ type: 'conditions' })} />
         <div id="tur">
           <Journey exploring={exploring} expanded={panel?.type === 'model'} initial={panel?.type === 'model' ? panel.group : undefined}
             expand={group => show({ type: 'model', group })} close={() => show(null)}
@@ -471,20 +472,22 @@ export default function SiteApp() {
         mapFirst={destination === 'denah'} onExit={exitWalk} />}
       {panel && panel.type !== 'model' && <Dialog key={panel.type === 'area' ? panel.area.id : panel.type}
         origin={panel.type === 'area' ? panel.origin : undefined} type={panel.type} title={title} close={() => {
+        if (panel.type === 'contact' && panel.back) return show(panel.back)
         if (history.state?.anthengPhoto && returnToAlbum.current) return history.back()
         clearInvite()
         show(null)
       }}>
         <Suspense fallback={<p className="sheet-content" role="status">Sebentar…</p>}>
           {panel.type === 'plan' &&
-            <PlanSheet plan={activePlan} change={editPlan} invalid={!!panel.invalid && plan === initialPlan}
+            <PlanSheet even={!!panel.even} switchSplit={() => show({ ...panel, even: !panel.even })}
+              plan={activePlan} change={editPlan} invalid={!!panel.invalid && plan === initialPlan}
               items={reviewing ? draft : panel.shared} saved={hasNotes ? draft : undefined} reviewing={reviewing}
               toggle={() => {
                 if (reviewing) changePlan(draft.plan)
                 clearInvite()
                 show({ type: 'plan', suggestion: reviewing })
               }}
-              ask={area => show({ type: 'contact', area, count: activePlan.people })}
+              ask={area => show({ type: 'contact', area, count: activePlan.people, back: panel })}
               edit={next => {
                 clearInvite()
                 setDraft(next)
