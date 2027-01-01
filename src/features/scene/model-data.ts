@@ -9,10 +9,10 @@ async function bytes(url: string, signal: AbortSignal, background: boolean) {
   return response.arrayBuffer()
 }
 
-async function load(background: boolean) {
+export async function loadModel(asset: string, background = false) {
   const timer = new AbortController()
   const deadline = window.setTimeout(() => timer.abort(), background ? 16000 : 35000)
-  const url = new URL(model, document.baseURI).href
+  const url = new URL(asset, document.baseURI).href
   try {
     if (import.meta.env.PROD && typeof DecompressionStream !== 'undefined') {
       try {
@@ -39,7 +39,7 @@ async function load(background: boolean) {
 }
 
 function read(background: boolean) {
-  return shared ??= load(background).catch(error => {
+  return shared ??= loadModel(model, background).catch(error => {
     shared = undefined
     throw error
   })

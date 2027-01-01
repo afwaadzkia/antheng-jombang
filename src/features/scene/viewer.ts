@@ -34,7 +34,7 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { type Box, type Vec3, clamp01, coverBox, descent, modelBox, poseAt, ramp, stopPoses } from '../tour/path.ts'
+import { type Box, type Vec3, clamp01, coverBox, descent, modelBox, poseAt, ramp, stopIds, stopPoses } from '../tour/path.ts'
 import { type CameraPose, dragAngles, verticalFov } from '../tour/look.ts'
 import { buildLines, PROPS } from './lines.ts'
 import type { CatalogCamera, SceneManifest } from './manifest.ts'
@@ -178,7 +178,7 @@ export function createViewer(options: ViewerOptions): Viewer {
   host.append(canvas)
 
   const scene = new Scene()
-  const visitors = createCrowd(scene, profile, requestDetails, abort.signal)
+  const visitors = createCrowd(scene, profile, requestDetails, abort.signal, host)
   const horizon = options.horizonUrl ? createHorizon(scene, options.horizonUrl, requestDetails) : null
   const panoramaView = options.panoramas && createPanorama(invalidate)
   const backdrop = CONCRETE.clone()
@@ -252,9 +252,13 @@ export function createViewer(options: ViewerOptions): Viewer {
     if (progress >= 1) {
       const pose = routePose ?? poseAt(progress)
       walk.position.set(...pose.position)
-      facing(pose.yaw, pose.pitch, heading)
       // Hilangkan pemotongan sisi foto saat beralih ke kamera 360° di posisi yang sama.
       const panorama = routePose?.panorama ?? 0
+      const id = stopIds[progress - 1]
+      const angle = visitors.activeAt(id) ? panorama : 0
+      const yaw = id === 'indoor' ? -32 : id === 'selasar' ? 19 : id === 'kasir' ? -5 : 0
+      const pitch = id === 'indoor' ? -14 : id === 'selasar' ? -7 : id === 'kasir' ? -5 : 0
+      facing(pose.yaw + angle*yaw, pose.pitch + angle*pitch, heading)
       shift.x *= 1 - panorama
       walk.fov = MathUtils.lerp(MathUtils.radToDeg(lensFor(pose.fov)), verticalFov(width, height), panorama)
       walk.near = 0.05
@@ -345,9 +349,12 @@ export function createViewer(options: ViewerOptions): Viewer {
       for (const prop of props) prop.visible = true
       renderer.clippingPlanes = []
     } else {
-      const image = routePose?.panorama !== undefined ? options.panoramas?.[progress] : undefined
+      // Panorama foto yang kosong akan menutupi pengunjung. Pertahankan ruang 3D saat ada aktivitas.
+      const image = routePose?.panorama !== undefined && !visitors.activeAt(stopIds[progress - 1])
+        ? options.panoramas?.[progress] : undefined
       const front = image && options.stills?.[progress - 1]
       const surround = panoramaView?.at(image, walk, front ? { url: front, pose: poseAt(progress) } : undefined)
+      visitors.tick(now, inWalk() && !holding && !surround && !options.reducedMotion() ? walk : null)
       renderer.render(surround ?? scene, camera)
     }
     if (options.pickZone && inWalk()) return

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
-import { crowdFrom } from '../scene/crowd.ts'
+import { crowdFrom, queueFor } from '../scene/crowd.ts'
 import { words } from '../../app/site/conditions.ts'
 import { Band, Status, useBoard } from '../../app/site/ConditionsPanel.tsx'
 import { stops as originals } from '../tour/stops.ts'
@@ -48,7 +48,7 @@ export function Explorer({ initial, mapFirst, onExit }: Props) {
   const ready = stage === 'ready'
   const { reports } = useBoard()
   const crowd = useMemo(() => crowdFrom(reports), [reports])
-  const busy = map ? Object.keys(crowd).length > 0 : Boolean(crowd[current])
+  const queue = queueFor(crowd)
   useEffect(() => {
     if (ready) engine.current?.setCrowd(crowd)
   }, [crowd, ready])
@@ -202,7 +202,10 @@ export function Explorer({ initial, mapFirst, onExit }: Props) {
             {!ready && <p>Ilustrasi area</p>}
             <h2 aria-live="polite">{map ? 'Mau ke mana?' : selected.title}</h2>
             {!map && <Status id={selected.id} time />}
-            {ready && busy && <small className="visitors-note">Figur 3D menandai area ramai atau penuh.</small>}
+            {ready && queue && (map || current === 'kasir' || crowd[current]) && <small className="visitors-note">
+              {map || crowd[current] ? 'Figur 3D menandai area ramai atau penuh. ' : ''}
+              {(map || current === 'kasir') && 'Antrean kasir hanya ilustrasi.'}
+            </small>}
             {ready && <p>{map ? 'Pilih nomor di denah untuk pindah area.' : 'Geser untuk menoleh. Tarik tuas untuk berjalan.'}</p>}
           </div>
           {ready && !map && <Joystick onMove={(x,y) => engine.current?.stick(x,y)} />}

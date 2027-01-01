@@ -5,10 +5,12 @@ export interface Position { x: number; z: number; yaw: number; pitch: number }
 
 export const stations = stopIds.map((id) => {
   const { position, yaw, pitch } = stopPoses[id]
-  // Arah awal menghadap celah pintu, bukan titik kamera foto di tepi parkir.
-  const pose: Position = id === 'pintu'
-    ? { x: 1.4, z: 4.1, yaw: -124, pitch: -5 }
-    : { x: position[0], z: position[2], yaw, pitch }
+  const pose: Position = { x: position[0], z: position[2], yaw, pitch }
+  // Beri ruang untuk meja, layar laptop dan konter di bingkai tegak Jelajah.
+  if (id === 'pintu') Object.assign(pose, { x: 1.4, z: 4.1, yaw: -124, pitch: -5 })
+  if (id === 'indoor') Object.assign(pose, { x: -20.76, z: -22.73, yaw: -128, pitch: -13 })
+  if (id === 'selasar') Object.assign(pose, { yaw: -49, pitch: -11 })
+  if (id === 'kasir') Object.assign(pose, { yaw: -185, pitch: -3 })
   return { id, pose }
 })
 

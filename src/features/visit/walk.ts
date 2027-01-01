@@ -53,7 +53,7 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
   host.append(canvas)
 
   const scene = new Scene()
-  const visitors = createCrowd(scene, profile, redraw, abort.signal)
+  const visitors = createCrowd(scene, profile, redraw, abort.signal, host)
   const sky = new Color('#bbd5e4')
   const paper = new Color('#efe8da')
   const sun = new DirectionalLight('#fff4e6', 2.3)
@@ -118,6 +118,7 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
       if (down.size || stride || strafe) redraw()
     }
     horizon.update(eye, !overhead)
+    visitors.tick(time, overhead ? null : eye)
     renderer.render(scene, overhead ? map : eye)
     if (overhead) {
       const projected = stations.map(({ id, pose: p }) => {

@@ -1,128 +1,109 @@
 import {
-  BufferGeometry, Color, Float32BufferAttribute, InstancedMesh, Matrix4, MeshStandardMaterial,
-  Quaternion, Vector3, type Object3D, type Scene,
+  type Camera, Color, Frustum, InstancedMesh, Matrix4, MeshStandardMaterial, type Mesh, type Object3D, type Scene, Sphere, Vector3,
 } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import people from '../../assets/site/pengunjung.glb?url'
+import { type Crowd, queueFor } from './crowd.ts'
+import { loadModel } from './model-data.ts'
 import type { Profile } from './profile.ts'
-import type { Crowd } from './crowd.ts'
+import { coffee, contact, laptop, phone } from './props.ts'
+import { createBag, meshesOf } from './resources.ts'
 
-type Point = [number, number, number]
-const clothes = ['#ab4e34', '#356668', '#dbad59', '#285170', '#ead2b3', '#5a6041', '#995468', '#35333b']
-const tones = ['#c17d56', '#df9d70', '#b6724f', '#d99566']
-const hair = '#2a201f', dark = '#25262e', linen = '#f5ebdc'
+let data: Promise<ArrayBuffer> | undefined
+const poses = {
+  // Titik putar leher dalam koordinat lokal, kemiringan kepala, dan arah pandang.
+  anders: [0, 1.06, .12, .13, .055],
+  nora: [.015, 1.03, .015, -.035, .16],
+  owen: [0, 1.055, .30, -.09, .105],
+  mei: [.02, 1.29, .025, -.035, .18],
+  quinn: [.02, 1.47, .02, .105, .15],
+  morgan: [-.05, 1.46, .03, .06, .26],
+} as const
+type Person = keyof typeof poses
+type Item = Person | 'laptop' | 'coffee' | 'contact' | 'phone'
 
-// Sumbu lokal +Z menghadap meja. Titik nol ada di permukaan dudukan.
-function figure(style: number, compact: boolean) {
-  const positions: number[] = [], colors: number[] = [], indices: number[] = []
-  const sides = compact ? 7 : 10
-  const shirt = clothes[style]!, skin = tones[style % tones.length]!
-  const trouser = ['#383637', '#705443', '#25354a'][style % 3]!
-  const scarf = style === 1 || style === 6
-  const pose = style % 3 // minum, mengobrol, membaca HP
-  const base = new Color()
-  const up = new Vector3(0, 1, 0)
-  // Satu geometri berwarna untuk semua bagian tubuh, tanpa pemuatan tekstur.
-  function rings(color: string, rows: [number, number, number, number][], origin: Point, angle?: Quaternion, segments = sides) {
-    base.set(color)
-    const pos = new Vector3()
-    const start = positions.length / 3
-    for (const [k, [y, w, d, z]] of rows.entries()) {
-      for (let i = 0; i < segments; i++) {
-        const a = 2 * Math.PI * i / segments
-        pos.set(Math.cos(a) * w, y, z + Math.sin(a) * d)
-        if (angle) pos.applyQuaternion(angle)
-        positions.push(pos.x + origin[0], pos.y + origin[1], pos.z + origin[2])
-        colors.push(base.r, base.g, base.b)
-        if (k) {
-          const l = start + (k - 1) * segments + i
-          const r = start + (k - 1) * segments + (i + 1) % segments
-          indices.push(l, l + segments, r, r, l + segments, r + segments)
-        }
+// Gunakan satu jam untuk semua figur. Fase mengikuti posisi agar tamu tidak bergerak serempak.
+function animate(name: Person, material: MeshStandardMaterial, clock: {value: number}) {
+  const [x,y,z,tilt,turn] = poses[name]
+  const seated = name === 'anders' || name === 'nora' || name === 'owen'
+  const gesture = {
+    anders: `
+      float hand = smoothstep(.27, .47, position.z) * smoothstep(.57, .70, position.y);
+      float typing = sin(17.0*t + 3.0*sign(position.x) + position.x*45.0);
+      float keyboard = instanceMatrix[1].y < .95 ? .79 : .853;
+      transformed.y = mix(transformed.y, keyboard + (position.y - .781)*.46 + .008*typing, hand);
+      transformed.x += hand * .012*sin(2.6*t);
+    `,
+    nora: `
+      float hand = smoothstep(.16, .33, position.x) * smoothstep(.65, .91, position.y);
+      float high = step(1.02, instanceMatrix[1].y);
+      float lower = mix(.09,.034,high)*(1.0+sin(phase));
+      float forearm = smoothstep(.09,.25,position.z) * smoothstep(.17,.32,position.x);
+      transformed.y += .068*high*forearm*smoothstep(.56,.75,position.y);
+      transformed.y += hand * (.031*sin(2.7*t) - lower);
+      transformed.x += hand * (.029*cos(1.6*t) - lower*.42);
+    `,
+    owen: `
+      float sleeve = smoothstep(.37, .46, position.y) * (1.0 - smoothstep(.80, .94, position.y));
+      float arm = smoothstep(.31, .52, position.z) * sleeve * _fabric.b;
+      float high = step(.96, instanceMatrix[1].y);
+      float fingers = .865 + .32 * (position.y - .49);
+      transformed.y = mix(transformed.y, mix(position.y+.155, fingers, high) + .01*cos(2.2*t), arm);
+      transformed.x += arm * .014*sin(2.7*t);
+    `,
+    mei: `
+      float arm = smoothstep(.10, .23, position.z) * (1.0 - smoothstep(.98, 1.2, position.y));
+      transformed.z += arm * (.058 + .022*sin(2.4*t));
+      transformed.y += arm * (.094 + .015*cos(2.4*t));
+    `,
+    morgan: 'transformed.x += .016*sin(t)*smoothstep(.52,1.29,position.y);',
+    quinn: `
+      if (instanceMatrix[3].z > -5.0) {
+        // Leher dan siku pembeli yang menunjukkan layar ponsel ke kasir.
+        float arm = smoothstep(.245,.29,position.x) * (1.0-smoothstep(1.04,1.17,position.y));
+        vec2 elbow = vec2(1.105, .062);
+        vec2 bent = mat2(.19,-.982,.982,.19)*(position.yz-elbow)+elbow;
+        transformed.yz = mix(transformed.yz, bent, arm);
+      } else {
+        transformed.z += .017*sin(1.2*t)*smoothstep(.75,1.29,position.y);
       }
-    }
-    for (let i = 1; i < segments - 1; i++) {
-      const top = start + (rows.length - 1) * segments
-      indices.push(start, start+i, start+i+1, top, top+i+1, top+i)
-    }
+    `,
+  }[name]
+  material.customProgramCacheKey = () => 'antheng-' + name
+  material.onBeforeCompile = shader => {
+    shader.uniforms.uSeconds = clock
+    shader.vertexShader = `
+      uniform float uSeconds;
+      attribute vec4 _fabric;
+      varying float fabric;
+    ` + shader.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      fabric = _fabric.r;
+      float phase = dot(instanceMatrix[3].xz, vec2(1.71, 3.29));
+      float t = uSeconds + phase;
+      float nod = sin(t*2.3) * smoothstep(-.5, .7, sin(t*.95));
+      float pitch = ${tilt} + .066*nod;
+      float yaw = ${turn} * sin(t*.93 + .55*sin(t*1.63));
+      vec3 neck = vec3(${x}, ${y}, ${z});
+      vec3 head = position - neck;
+      head.yz = mat2(cos(pitch),sin(pitch),-sin(pitch),cos(pitch))*head.yz;
+      head.xz = mat2(cos(yaw),-sin(yaw),sin(yaw),cos(yaw))*head.xz;
+      transformed = mix(position, head+neck, smoothstep(-.038, .048, position.y-neck.y));
+      transformed.y += .005*sin(1.72*t)*smoothstep(neck.y-.42, neck.y, position.y);
+      ${gesture}
+      ${seated ? 'transformed.y -= (1.0 - smoothstep(.0,.40,position.y)) * max(.0, instanceMatrix[3].y + .48) * step(instanceMatrix[3].y, -.38);' : ''}
+    `)
+    shader.fragmentShader = 'varying float fabric;\n' + shader.fragmentShader.replace(
+      '#include <color_fragment>', `
+        float luminance = dot(diffuseColor.rgb, vec3(.21, .71, .08));
+        diffuseColor.rgb = mix(diffuseColor.rgb, (.095 + 1.35*luminance)*vColor.rgb, fabric*.94);
+      `,
+    )
   }
-  function limb(color: string, from: Point, to: Point, r: number, tip = r, n = sides) {
-    const axis = new Vector3(to[0]-from[0], to[1]-from[1], to[2]-from[2])
-    rings(color, [[0,r,r,0], [axis.length(),tip,tip,0]], from, new Quaternion().setFromUnitVectors(up, axis.normalize()), n)
-  }
-  function oval(color: string, at: Point, w: number, height: number, d: number, n = sides) {
-    rings(color, [[-height,w*.31,d*.31,0],[-height*.6,w*.85,d*.85,0],[0,w,d,0],
-      [height*.64,w*.84,d*.84,0],[height,w*.27,d*.27,0]], at, undefined, n)
-  }
-  const lean = pose === 2 ? .115 : .068
-  for (const side of [-1,1]) {
-    const x = side * .09, foot = .31 + (side === 1 && pose !== 1 ? .09 : 0)
-    const knee: Point = [x*1.25,.055,.365]
-    limb(trouser, [x,.085,-.026], knee, .087,.068)
-    oval(trouser, knee,.068,.068,.065)
-    limb(trouser, knee, [x*1.32,-.32,foot], .066,.045)
-    oval(style % 2 ? dark : linen,[x*1.32,-.337,foot+.047],.059,.058,.113)
-    limb('#b7a18c',[x*1.32,-.377,foot-.04],[x*1.32,-.377,foot+.147],.020,.019,5)
-    const shoulder: Point = [side*.158,.465,lean*.78]
-    const elbow: Point = [side*.185,pose === 2 ? .301 : .235,pose === 1 ? .122 : .112]
-    const raising = side === 1 && pose === 0
-    const hand: Point = pose === 2 ? [side*.052,.433,.28]
-      : raising ? [.092,.478,.251] : pose === 1 && side === -1 ? [-.142,.455,.298] : [side*.098,.17,.244]
-    oval(shirt, shoulder,.068,.075,.073)
-    limb(shirt, shoulder, elbow,.077,.052)
-    oval(shirt,elbow,.053,.053,.055)
-    limb(scarf ? shirt : skin,elbow,hand,.046,.03)
-    oval(skin, hand, .036,.048,.047, 7)
-    if (!scarf) limb(shirt,elbow,[side*.18,.307,.093],.057,.058)
-  }
-  rings(shirt, [[.036,.159,.125,0],[.117,.176,.124,0],[.235,.146,.105,lean*.35],
-    [.375,.174,.122,lean*.75],[.476,.185,.102,lean],[.54,.079,.076,lean]], [0,0,0])
-  limb(skin,[0,.51,lean],[0,.626,lean+.018],.058,.051)
-  limb(style % 2 ? linen : dark,[0,.522,lean],[0,.538,lean],.08,.079)
-  const head: Point = [0,.669,lean+.029]
-  const angle = new Quaternion().setFromAxisAngle(up, style % 2 ? -.18 : .12)
-  angle.multiply(new Quaternion().setFromAxisAngle(new Vector3(1,0,0), pose === 2 ? .46 : .025))
-  function face(x: number,y: number,z: number): Point {
-    const v = new Vector3(x,y,z).applyQuaternion(angle)
-    return [v.x,head[1]+v.y,head[2]+v.z]
-  }
-  if (scarf) {
-    rings(shirt, [[-.19,.177,.134,-.04],[-.115,.132,.122,-.039],[.02,.114,.125,-.03],
-      [.10,.09,.094,-.027],[.145,.035,.053,-.023]],head,angle)
-  }
-  rings(skin,[[-.114,.043,.05,.039],[-.088,.069,.079,.02],[-.025,.09,.104,.006],
-    [.049,.09,.102,0],[.104,.066,.083,0],[.12,.027,.04,0]],head,angle,12)
-  if (!scarf) {
-    rings(hair,[[-.071,.083,.058,-.059],[.019,.10,.093,-.021],[.071,.104,.114,-.008],
-      [.119,.084,.088,-.006],[.145,.041,.049,-.013]],head,angle)
-    if (style === 4) oval(hair,face(0,.117,-.096),.073,.07,.076)
-    if (style === 3 || style === 7) {
-      rings(style === 3 ? dark : '#b26e44',[[.05,.114,.124,0],[.117,.1,.102,-.01],[.156,.051,.055,-.02]],head,angle)
-      oval(dark,face(0,.057,.11),.097,.009,.092)
-    } else oval(hair,face(.021,.084,.064),.078,.049,.057)
-  }
-  for (const s of [-1,1]) {
-    if (!scarf) oval(skin,face(.089*s,-.011,-.008),.014,.029,.02,6)
-    oval(hair,face(.036*s,-.007,.102),.008,.008,.006,5)
-    if (!compact) limb(hair,face(.019*s,.016,.106),face(.055*s,.021,.089),.004,.004,4)
-  }
-  oval(skin,face(0,-.034,.107),.012,.017,.014,6)
-  limb('#883f36',face(-.018,-.066,.096),face(.018,-.066,.096),.0035,.0035,4)
-  if (pose === 0) {
-    limb('#9a5128',[.063,.416,.228],[.063,.551,.228],.039,.05)
-    limb(linen,[.063,.539,.228],[.063,.554,.228],.054)
-    limb(linen,[.063,.459,.228],[.063,.498,.228],.046,.048)
-    limb(dark,[.063,.55,.228],face(0,-.067,.101),.0045,.0045,5)
-  } else if (pose === 2) {
-    const tilt = new Quaternion().setFromAxisAngle(new Vector3(1,0,0), .48)
-    rings(dark, [[-.07,.055,.012,0],[.07,.055,.012,0]],[0,.433,.28],tilt,4)
-    rings('#566775',[[-.058,.05,.01,0],[.057,.05,.01,0]],[0,.44,.274],tilt,4)
-  }
-  const geometry = new BufferGeometry()
-  geometry.setAttribute('position', new Float32BufferAttribute(positions,3))
-  geometry.setAttribute('color', new Float32BufferAttribute(colors,3))
-  geometry.setIndex(indices)
-  geometry.computeVertexNormals()
-  return geometry
 }
+
+const colors = [0x39505b, 0xe7ddc9, 0x984e37, 0x50684f, 0x8a9188, 0xe6ad69, 0x45404a, 0x6488a1]
+
 
 // Pilih titik yang berhadapan di meja yang sama. Koordinat hanya untuk
 // mencari kursi pada model, bukan data jumlah tamu atau ketersediaan kursi.
@@ -134,7 +115,7 @@ const centers: Record<string, [number,number][]> = {
   indoor: [[-22.75,-24.50],[-22.75,-26.15],[-22.75,-27.79],[-20.15,-19.61],[-22.75,-25.33],[-22.75,-26.97],[-24.2,-17.24],[-20.15,-14.86]],
 }
 
-export function addVisitors(scene: Scene, model: Object3D, states: Crowd, profile: Profile) {
+export async function addVisitors(scene: Scene, model: Object3D, profile: Profile) {
   const chairs: {position: Vector3; height: number}[] = []
   model.updateMatrixWorld(true)
   model.traverse(node => {
@@ -152,49 +133,126 @@ export function addVisitors(scene: Scene, model: Object3D, states: Crowd, profil
     } else chairs.push({ position: new Vector3().setFromMatrixPosition(node.matrixWorld), height })
   })
   const compact = profile === 'compact'
-  const variants = compact ? 5 : 8
-  const batches = Array.from({length:variants}, () => [] as Matrix4[])
-  for (const [index, [id, group]] of Object.entries(centers).entries()) {
-    if (!states[id]) continue
-    const count = Math.ceil(group.length * (states[id] === 'full' ? 1 : .62) * (compact ? .7 : 1))
-    for (const [i,[x,z]] of group.slice(0,count).entries()) {
-      const nearby = chairs.filter(({position:p}) => Math.hypot(p.x-x,p.z-z) < .94)
-      // Bedakan meja yang menghadap arah X dan Z.
-      const acrossX = id !== 'selasar' && (id !== 'indoor' || z < -22)
-      for (const side of [-1,1]) {
-        const seats = nearby.filter(({position:p}) => (acrossX ? p.x-x : p.z-z) * side > .4)
-        seats.sort(({position:a},{position:b}) => acrossX ? a.z-b.z : a.x-b.x)
-        const first = i%2 && seats.length > 1 ? 1 : 0
-        const take = states[id] === 'full' && !compact ? seats : seats.slice(first, first + 1)
-        for (const [j,seat] of take.entries()) {
-          const p = seat.position
-          const style = (index + 3*i + (side === 1 ? 2 : 0) + j + (id === 'indoor' ? 2 : 0)) % variants
-          const turn = (acrossX ? -side * Math.PI/2 : side === 1 ? Math.PI : 0)
-          const m = new Matrix4().makeRotationY(turn + .065 * ((style % 3)-1))
-          m.scale(new Vector3(1,1 + (style % 4 - 1.5) * .026,1))
-          m.setPosition(p.x,p.y+seat.height,p.z)
-          batches[style]!.push(m)
+  const buffer = await (data ??= loadModel(people).catch(error => {
+    data = undefined
+    throw error
+  }))
+  const { scene: figures } = await new GLTFLoader().parseAsync(buffer, '')
+  const bag = createBag()
+  bag.addTree(figures)
+  const clock = {value: 0}
+  const parts = new Map<Item, Mesh>()
+  for (const mesh of meshesOf(figures)) {
+    const name = mesh.name as Person
+    if (!(name in poses) || !(mesh.material instanceof MeshStandardMaterial)) continue
+    animate(name, mesh.material, clock)
+    parts.set(name, mesh)
+  }
+  parts.set('laptop', laptop())
+  parts.set('coffee', coffee())
+  parts.set('phone', phone())
+  parts.set('contact', contact())
+  const batches = new Map<Item, InstancedMesh>()
+  for (const [name, part] of parts) {
+    if (!(name in poses)) bag.addTree(part)
+    const batch = bag.add(new InstancedMesh(part.geometry, part.material, chairs.length + 8))
+    batch.count = 0
+    batch.name = 'Antheng ' + name
+    batches.set(name, batch)
+  }
+
+  const actors: Sphere[] = []
+  const frustum = new Frustum()
+  const projection = new Matrix4()
+  function put(name: Item, x: number, y: number, z: number, turn = 0, size = 1, color = 0xffffff) {
+    const batch = batches.get(name)!
+    const m = new Matrix4().makeRotationY(turn)
+    m.scale(new Vector3(size, size, size))
+    m.setPosition(x, y, z)
+    batch.setMatrixAt(batch.count, m)
+    if (name in poses) {
+      batch.setColorAt(batch.count, new Color(color))
+      actors.push(new Sphere(new Vector3(x, y + 1.1, z), .78))
+    }
+    batch.count++
+  }
+  function stand(name: Person, x: number, z: number, turn: number, size: number, color: number) {
+    put(name, x, .006, z, turn, size, color)
+    put('contact', x, .012, z)
+  }
+  function place(states: Crowd) {
+    actors.length = 0
+    for (const batch of batches.values()) batch.count = 0
+    const queue = queueFor(states)
+    if (queue) {
+      // Dalam jalur tiang antre, dengan ruang untuk melintas ke tangga.
+      stand('mei', -16.56, -4.65, 1.5, 1.06, 0xc49466)
+      stand('quinn', -14.96, -4.39, -1.49, 1.01, 0x477084)
+      put('phone', -14.96, .006, -4.39, -1.49, 1.01)
+      stand('morgan', -14.63, -5.56, -.41, .94, 0xdd9956)
+      if (queue === 'full') stand('quinn', -14.59, -6.62, -.17, 1.06, 0x884732)
+      put('coffee', -15.51, 1.024, -4.98)
+    }
+    const occupied = new Set<Vector3>()
+    for (const [index, [id, group]] of Object.entries(centers).entries()) {
+      if (!states[id]) continue
+      const full = states[id] === 'full'
+      const count = Math.ceil(group.length * (full ? 1 : .62) * (compact ? .7 : 1))
+      for (const [i,[x,z]] of group.slice(0,count).entries()) {
+        const nearby = chairs.filter(({position:p}) => Math.hypot(p.x-x,p.z-z) < .94 && !occupied.has(p))
+        const acrossX = id !== 'selasar' && (id !== 'indoor' || z < -22)
+        for (const side of [-1,1]) {
+          const seats = nearby.filter(({position:p}) => (acrossX ? p.x-x : p.z-z) * side > .4)
+          seats.sort(({position:a},{position:b}) => acrossX ? a.z-b.z : a.x-b.x)
+          const first = i%2 && seats.length > 1 ? 1 : 0
+          const take = full && !compact && i % 3 === 0 ? seats : seats.slice(first, first + 1)
+          if (id === 'indoor' && ((i === 4 && side === 1) || (i === 2 && side === 1) || (i === 0 && side === -1))) continue
+          if (id === 'selasar' && i === 0 && side === 1) continue
+          for (const [j,seat] of take.entries()) {
+            const p = seat.position
+            occupied.add(p)
+            const style = index + 3*i + (side === 1 ? 2 : 0) + j
+            const work = (id === 'indoor' && ((i === 0 && side === 1) || (i === 2 && side === -1))) ||
+              (id === 'selasar' && i === 0 && side === -1)
+            const person = work ? 'anders' : (i + j + index + (side === 1 ? 1 : 0))%2 ? 'owen' : 'nora'
+            const turn = (acrossX ? -side * Math.PI/2 : side === 1 ? Math.PI : 0) + (work ? 0 : .09 * (style%3 - 1))
+            const height = person === 'nora' ? .42 : person === 'owen' ? .462 : .45
+            const size = work ? (id === 'selasar' ? .9 : 1) : Math.max(.90, Math.min(1.04, seat.height / height))
+            const base = p.y + seat.height - size * height
+            put(person, p.x, base, p.z, turn, size, colors[style%colors.length]!)
+            put('contact', p.x, p.y + .018, p.z)
+            if (work) {
+              const y = p.y + (id === 'selasar' ? .73 : .825)
+              const dx = Math.sin(turn), dz = Math.cos(turn)
+              put('laptop', p.x + .5*dx, y, p.z + .5*dz, turn + (id === 'indoor' && side === 1 ? .17 : 0))
+              put('coffee', p.x + .54*dx - .25*dz, y, p.z + .54*dz + .25*dx)
+            }
+          }
         }
       }
     }
-  }
-  const material = new MeshStandardMaterial({ vertexColors:true, roughness:.9 })
-  const meshes: InstancedMesh[] = []
-  batches.forEach((matrices,style) => {
-    if (!matrices.length) return
-    const guests = new InstancedMesh(figure(style,compact), material, matrices.length)
-    guests.name = 'Ilustrasi pengunjung ' + style
-    matrices.forEach((m,i)=>guests.setMatrixAt(i,m))
-    guests.receiveShadow = !compact
-    meshes.push(guests)
-    scene.add(guests)
-  })
-  return () => {
-    for (const mesh of meshes) {
-      scene.remove(mesh)
-      mesh.dispose()
-      mesh.geometry.dispose()
+    for (const batch of batches.values()) {
+      batch.visible = batch.count > 0
+      if (!batch.visible) continue
+      batch.instanceMatrix.needsUpdate = true
+      if (batch.instanceColor) batch.instanceColor.needsUpdate = true
+      batch.computeBoundingSphere()
+      if (!batch.parent) scene.add(batch)
     }
-    material.dispose()
+  }
+
+  return {
+    clock,
+    place,
+    inView(camera: Camera) {
+      camera.updateMatrixWorld()
+      frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+      const radius = compact ? 7 : 11
+      return actors.some(actor => actor.center.distanceToSquared(camera.position) < radius * radius && frustum.intersectsSphere(actor))
+    },
+    dispose() {
+      for (const batch of batches.values()) batch.removeFromParent()
+      bag.release()
+    },
   }
 }
