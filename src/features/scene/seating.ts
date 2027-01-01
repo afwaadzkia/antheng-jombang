@@ -1,5 +1,7 @@
-import type { Density } from './crowd.ts'
+import type { EffectiveStatus } from '../../domain/types.ts'
 import type { Profile } from './profile.ts'
+
+export type Density = Exclude<EffectiveStatus, 'closed'>
 
 // Pilih titik yang berhadapan di meja yang sama. Koordinat hanya untuk
 // mencari kursi pada model, bukan data jumlah tamu atau ketersediaan kursi.
@@ -12,7 +14,7 @@ export const centers: Record<string, [number,number][]> = {
 }
 
 export function seatBudget(status: Density, profile: Profile) {
-  if (status === 'open') return 2
+  if (status === 'open' || status === 'unknown') return 2
   const busy = status === 'limited'
   if (profile === 'compact') return busy ? 5 : 8
   if (profile === 'mobile') return busy ? 6 : 10

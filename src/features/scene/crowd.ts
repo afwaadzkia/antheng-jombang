@@ -1,14 +1,16 @@
 import type { Camera, Object3D, Scene } from 'three'
 import type { Conditions } from '../../app/site/conditions.ts'
 import type { Profile } from './profile.ts'
+import { centers, type Density } from './seating.ts'
 
-export type Density = 'open' | 'limited' | 'full'
 export type Crowd = Record<string, Density>
 
+// Ilustrasi hanya untuk area berkursi. Laporan staf tetap menjadi sumber status di situs.
 export function crowdFrom(reports: Conditions): Crowd {
   const result: Crowd = {}
-  for (const [id, row] of Object.entries(reports)) {
-    if (row?.status === 'open' || row?.status === 'limited' || row?.status === 'full') result[id] = row.status
+  for (const id of Object.keys(centers)) {
+    const status = reports[id]?.status ?? 'unknown'
+    if (status !== 'closed') result[id] = status
   }
   return result
 }
