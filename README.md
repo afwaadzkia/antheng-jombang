@@ -61,7 +61,9 @@ Buka [halaman pengunjung](http://localhost:5180/). Di ponsel dan desktop, animas
 
 Gulir ke bawah atau pilih **Jelajahi tempat**. Denah 3D aktif otomatis begitu masuk layar. Terus gulir untuk berjalan dari pintu ke ruang dalam, lalu geser ke samping untuk menoleh. Tombol **Masuk** membawa kamera ke pintu. Ketuk penanda di denah untuk langsung menuju area tertentu. Pilih **Lihat 360°** untuk membuka panorama.
 
-Di HP, klip pembuka mendapat prioritas. Jika jaringan memadai dan beranda masih terbuka, aplikasi mulai mengambil model terkompresi setelah 1,6 detik atau ketika denah terlihat lebih dulu. Pada jaringan 2G, 3G atau mode hemat data yang terdeteksi, pengambilan model menunggu hingga bagian denah terlihat. Denah dan jelajah memakai data yang sama. Gambar cadangan menjaga agar pengunjung tetap bisa menjelajah saat model belum siap atau WebGL tidak tersedia. Perangkat dengan sedikit memori, empat inti atau kurang, atau penghemat data aktif memperoleh klip 219 KB dan bayangan lebih ringan.
+Di HP, klip pembuka mendapat prioritas. Jika jaringan memadai dan beranda masih terbuka, aplikasi mulai mengambil model terkompresi setelah 1,6 detik atau ketika denah terlihat lebih dulu. Pada jaringan 2G, 3G atau mode hemat data yang terdeteksi, pengambilan model menunggu hingga bagian denah terlihat. Denah dan Jelajah memakai data yang sama. Saat Jelajah dibuka langsung, aplikasi mengambil bangunan bersama kode 3D. Pengunduhan figur yang diperlukan bisa berjalan selama bangunan dimuat. Setelah lima detik tanpa data dari berkas gzip, tampilan aktif mencoba GLB asli. Gambar area tetap tersedia jika WebGL atau unduhan gagal.
+
+Pada profil HP ringan, Jelajah menargetkan sisi pendek 720 piksel dengan anggaran 1,152 juta piksel. Saat kamera diam dan perangkat mendukungnya, aplikasi menggunakan kembali warna dan kedalaman bangunan sehingga hanya pengunjung dan perlengkapannya yang perlu digambar ulang. Gerakan kamera, perubahan ukuran layar atau tekstur baru memperbarui gambar bangunan. Mode kurangi gerakan menghentikan animasi pengunjung.
 
 ## Uji lokal dengan dua tab
 

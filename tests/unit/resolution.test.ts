@@ -75,11 +75,13 @@ test('tur memakai batas piksel tetap per profil di dua orientasi', () => {
     for (const [w, h] of [[390, 775], [320, 560], [412, 915], [812, 320], [1024, 1366]] as const) {
       const scale = renderScale(w, h, 3, 8192, profile)
       assert.equal(scale, renderScale(h, w, 3, 8192, profile))
-      assert.ok(w * h * scale * scale <= (profile === 'compact' ? 1080001 : 2450001))
+      assert.ok(w * h * scale * scale <= (profile === 'compact' ? 1152001 : 2450001))
       assert.ok(scale * Math.max(w, h) <= 8192)
     }
   }
   assert.equal(Math.round(390 * renderScale(390, 775, 3, 8192, 'compact')), 720)
+  assert.equal(Math.floor(390 * renderScale(390, 844, 3, 8192, 'compact')), 720)
+  assert.equal(Math.floor(360 * renderScale(360, 800, 2, 8192, 'compact')), 720)
   assert.equal(Math.round(390 * renderScale(390, 775, 3, 8192, 'mobile')), 1080)
   assert.equal(renderScale(1920, 1080, 2, 8192, 'desktop'), 2)
 })

@@ -19,7 +19,7 @@ export function renderScale(width: number, height: number, dpr: number, maxSide:
   const original = displayScale(width, height, dpr, maxSide)
   if (profile === 'desktop' || width <= 0 || height <= 0) return original
   const short = Math.min(width, height)
-  const budget = profile === 'compact' ? 1_080_000 : 2_450_000
+  const budget = profile === 'compact' ? 1_152_000 : 2_450_000
   const target = profile === 'compact' ? 720 : 1080
   return Math.min(original, Math.sqrt(budget / (width * height)), Math.max(1, target / short))
 }

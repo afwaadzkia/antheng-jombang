@@ -1,32 +1,18 @@
 import {
   type Camera, Color, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshStandardMaterial,
-  type Mesh, type Object3D, type Scene, Sphere, Vector3,
+  type Mesh, type Object3D, Sphere, Vector3,
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import people from '../../assets/site/pengunjung.glb?url'
-import seatedPeople from '../../assets/site/duduk.glb?url'
 import { centers, seating } from './seating.ts'
-import cashier from '../../assets/site/petugas.glb?url'
 import { counterWalk } from './gait.ts'
 import { holdCoffee, holdPhone, phoneMotion, sipMotion, walkingJoints, walkingPose, walkingRig } from './gestures.ts'
 import { type Crowd, type Role, queueFor } from './crowd.ts'
-import { loadModel } from './model-data.ts'
 import type { Profile } from './profile.ts'
 import { coffee, contact, handset, laptop, phone } from './props.ts'
 import { createBag, meshesOf } from './resources.ts'
 
-const data = new Map<string, Promise<ArrayBuffer>>()
-function read(url: string) {
-  let result = data.get(url)
-  if (!result) {
-    result = loadModel(url).catch(error => {
-      data.delete(url)
-      throw error
-    })
-    data.set(url, result)
-  }
-  return result
-}
+export const actorLayer = 3
+
 const poses = {
   // Titik putar leher dalam koordinat lokal, kemiringan kepala, dan arah pandang.
   anders: [0, 1.06, .12, .13, .055],
@@ -190,7 +176,7 @@ function animate(name: Person, material: MeshStandardMaterial, clock: {value: nu
 
 const colors = [0x39505b, 0xe7ddc9, 0x984e37, 0x50684f, 0x8a9188, 0xe6ad69, 0x45404a, 0x6488a1]
 
-export async function addVisitors(scene: Scene, model: Object3D, profile: Profile, role: Role) {
+export async function addVisitors(scene: Object3D, model: Object3D, profile: Profile, role: Role, buffer: ArrayBuffer) {
   const staff = role === 'staff'
   const chairs: {position: Vector3; height: number}[] = []
   if (!staff) model.updateMatrixWorld(true)
@@ -209,7 +195,6 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
     } else chairs.push({ position: new Vector3().setFromMatrixPosition(node.matrixWorld), height })
   })
   const compact = profile === 'compact'
-  const buffer = await read(staff ? cashier : role === 'seated' ? seatedPeople : people)
   const { scene: figures } = await new GLTFLoader().parseAsync(buffer, '')
   const bag = createBag()
   bag.addTree(figures)
@@ -251,6 +236,7 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
       offsets.set(name, offset)
     }
     const batch = bag.add(new InstancedMesh(part.geometry, part.material, capacity))
+    batch.layers.enable(actorLayer)
     batch.count = 0
     batch.name = 'Antheng ' + name
     batches.set(name, batch)
@@ -259,20 +245,63 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
   const actors: Sphere[] = []
   const frustum = new Frustum()
   const projection = new Matrix4()
+  // Satu batch per jenis figur dapat membentang sepanjang warung. Saring kursi
+  // per orang saat kamera berubah, lalu pakai ulang susunannya selama animasi.
+  const seats: { bounds: Sphere; write: () => void }[] = []
+  const sitting = ['anders', 'nora', 'owen'] as const
+  const previous = new Matrix4()
+  let filtered = false
+  function filter(camera: Camera | null) {
+    if (!seats.length || (!camera && !filtered)) return
+    if (camera) {
+      camera.updateMatrixWorld()
+      projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+      if (filtered && previous.equals(projection)) return
+      previous.copy(projection)
+      frustum.setFromProjectionMatrix(projection)
+    }
+    filtered = !!camera
+    for (const name of sitting) {
+      const batch = batches.get(name)
+      if (batch) batch.count = 0
+    }
+    for (const seat of seats) if (!camera || frustum.intersectsSphere(seat.bounds)) seat.write()
+    for (const name of sitting) {
+      const batch = batches.get(name)
+      if (batch) updateBatch(name, batch)
+    }
+  }
+  function updateBatch(name: Item, batch: InstancedMesh) {
+    batch.visible = batch.count > 0
+    if (!batch.visible) return
+    batch.instanceMatrix.needsUpdate = true
+    if (batch.instanceColor) batch.instanceColor.needsUpdate = true
+    const offset = offsets.get(name)
+    const interaction = interactions.get(name)
+    if (offset) offset.needsUpdate = true
+    if (interaction) interaction.needsUpdate = true
+  }
   function put(name: Item, x: number, y: number, z: number, turn = 0, size = 1, color = 0xffffff,
     attribute = -1, hands = 0, phase = -1) {
     const batch = batches.get(name)!
     const m = new Matrix4().makeRotationY(turn)
     m.scale(new Vector3(size, size, size))
     m.setPosition(x, y, z)
-    batch.setMatrixAt(batch.count, m)
-    offsets.get(name)?.setX(batch.count, attribute)
-    interactions.get(name)?.setXY(batch.count, hands, phase)
-    if (name in poses) {
-      batch.setColorAt(batch.count, new Color(color))
-      actors.push(new Sphere(new Vector3(x, y + 1.1, z), .78))
+    const tint = name in poses ? new Color(color) : null
+    const write = () => {
+      const i = batch.count++
+      batch.setMatrixAt(i, m)
+      offsets.get(name)?.setX(i, attribute)
+      interactions.get(name)?.setXY(i, hands, phase)
+      if (tint) batch.setColorAt(i, tint)
     }
-    batch.count++
+    write()
+    if (tint) {
+      const sittingDown = name === 'anders' || name === 'nora' || name === 'owen'
+      const bounds = new Sphere(new Vector3(x, y + (sittingDown ? .72 : 1.1), z), sittingDown ? 1.02 : .78)
+      actors.push(bounds)
+      if (sittingDown && profile !== 'desktop') seats.push({ bounds, write })
+    }
   }
   function stand(name: Person, x: number, z: number, turn: number, size: number, color: number) {
     put(name, x, .006, z, turn, size, color)
@@ -298,6 +327,8 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
   }
   function place(states: Crowd) {
     actors.length = 0
+    seats.length = 0
+    filtered = false
     moving = undefined
     for (const batch of batches.values()) batch.count = 0
     const queue = queueFor(states)
@@ -366,13 +397,9 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
         }
       }
     }
-    for (const offset of offsets.values()) offset.needsUpdate = true
-    for (const interaction of interactions.values()) interaction.needsUpdate = true
     for (const [name, batch] of batches) {
-      batch.visible = batch.count > 0
+      updateBatch(name, batch)
       if (!batch.visible) continue
-      batch.instanceMatrix.needsUpdate = true
-      if (batch.instanceColor) batch.instanceColor.needsUpdate = true
       batch.computeBoundingSphere()
       if (name === 'morgan' || name === 'contact') batch.boundingSphere!.radius += 6
       if (name === 'drink' || name === 'handset') batch.boundingSphere!.radius += 1.5
@@ -383,6 +410,7 @@ export async function addVisitors(scene: Scene, model: Object3D, profile: Profil
   return {
     pose,
     place,
+    filter,
     inView(camera: Camera) {
       camera.updateMatrixWorld()
       frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))

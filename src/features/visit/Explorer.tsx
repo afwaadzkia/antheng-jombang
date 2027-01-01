@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { prepareWalk } from '../scene/model-data.ts'
 import { crowdFrom, visitorNote } from '../scene/crowd.ts'
 import { words } from '../../app/site/conditions.ts'
 import { Band, Status, useBoard } from '../../app/site/ConditionsPanel.tsx'
@@ -49,9 +50,10 @@ export function Explorer({ initial, mapFirst, onExit }: Props) {
   const { reports } = useBoard()
   const crowd = useMemo(() => crowdFrom(reports), [reports])
   const note = visitorNote(crowd, current, map)
+  const initialCrowd = useEffectEvent(() => crowd)
   useEffect(() => {
-    if (ready) engine.current?.setCrowd(crowd)
-  }, [crowd, ready])
+    engine.current?.setCrowd(crowd)
+  }, [crowd])
 
   useLayoutEffect(() => {
     const modal = dialog.current!
@@ -77,6 +79,7 @@ export function Explorer({ initial, mapFirst, onExit }: Props) {
       setStage('failed')
       setMap(false)
     }
+    prepareWalk()
     void import('./walk.ts').then(({ createWalk }) => {
       if (gone || !canvas.current) return
       engine.current = createWalk(canvas.current, initial, mapFirst, {
@@ -96,6 +99,7 @@ export function Explorer({ initial, mapFirst, onExit }: Props) {
           }
         },
       })
+      engine.current.setCrowd(initialCrowd())
     }).catch(fail)
     return () => {
       gone = true

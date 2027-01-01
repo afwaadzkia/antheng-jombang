@@ -53,9 +53,10 @@ export default function Model({ stills, expanded, initial, start, visit, onViewe
   const [drawn, setDrawn] = useState(false)
   const [open, setOpen] = useState(true)
   const [ready, setReady] = useState<ViewerReady | null>(null)
+  const initialCrowd = useEffectEvent(() => crowdFrom(reports))
   useEffect(() => {
-    if (ready) viewer.current?.setCrowd(crowdFrom(reports))
-  }, [reports, ready])
+    viewer.current?.setCrowd(crowdFrom(reports))
+  }, [reports])
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   // Pindahkan kanvas yang sama ke dalam dialog tanpa mengunduh atau membuat model kedua.
@@ -106,6 +107,7 @@ export default function Model({ stills, expanded, initial, start, visit, onViewe
         onIntroEnd: () => { if (active) setDrawn(true) }, onLost: fail,
       })
       viewer.current = instance
+      instance.setCrowd(initialCrowd())
       instance.ready.then(info => { if (active && viewer.current) setReady(info) }, fail)
     }
     function begin() {

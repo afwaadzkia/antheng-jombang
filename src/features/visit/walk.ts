@@ -1,4 +1,5 @@
-import { createCrowd, type Crowd } from '../scene/crowd.ts'
+import type { Crowd } from '../scene/crowd.ts'
+import { createCrowd } from '../scene/actors.ts'
 import { deviceProfile, yieldToInput } from '../scene/profile.ts'
 import { prepareDetail } from '../scene/detail.ts'
 import { createViewport } from '../scene/resolution.ts'
@@ -17,6 +18,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createBag, materialsOf, meshesOf } from '../scene/resources.ts'
 import type { StopId } from '../tour/path.ts'
 import { floorY, move, nearestStation, spreadPins, stations } from './navigation.ts'
+import { createBackdrop } from './backdrop.ts'
 
 export interface TourEngine {
   setCrowd: (states: Crowd) => void
@@ -38,7 +40,9 @@ const keys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'A
 
 export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean, events: Events): TourEngine {
   const profile = deviceProfile()
-  const renderer = new WebGLRenderer({ antialias: profile !== 'compact', powerPreference: 'high-performance' })
+  const renderer = new WebGLRenderer({
+    antialias: profile !== 'compact', stencil: profile === 'compact', powerPreference: 'high-performance',
+  })
   const abort = new AbortController()
   const options = { signal: abort.signal }
   const bag = createBag()
@@ -54,6 +58,7 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
 
   const scene = new Scene()
   const visitors = createCrowd(scene, profile, redraw, abort.signal, host)
+  const backdrop = profile === 'compact' ? createBackdrop(renderer, scene, visitors.group) : undefined
   const sky = new Color('#bbd5e4')
   const paper = new Color('#efe8da')
   const sun = new DirectionalLight('#fff4e6', 2.3)
@@ -90,7 +95,11 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
   const down = new Set<string>()
   const fingers = new Map<number, { x: number; y: number }>()
 
-  const horizon = createHorizon(scene, horizonUrl, redraw)
+  const horizon = createHorizon(scene, horizonUrl, refreshScene)
+  function refreshScene() {
+    backdrop?.invalidate()
+    redraw()
+  }
   function redraw() {
     if (!frame && ready && !abort.signal.aborted && !document.hidden) frame = requestAnimationFrame(draw)
   }
@@ -118,8 +127,8 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
       if (down.size || stride || strafe) redraw()
     }
     horizon.update(eye, !overhead)
-    visitors.tick(time, overhead ? null : eye)
-    renderer.render(scene, overhead ? map : eye)
+    const animating = visitors.tick(time, overhead ? null : eye)
+    if (!animating || !backdrop?.render(eye, time)) renderer.render(scene, overhead ? map : eye)
     if (overhead) {
       const projected = stations.map(({ id, pose: p }) => {
         marker.set(p.x, floorY(p.x, p.z) + .65, p.z).project(map)
@@ -136,6 +145,7 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
     height = host.clientHeight
     if (!width || !height) return
     resizeBuffer(width, height)
+    backdrop?.invalidate()
     eye.aspect = width / height
     eye.fov = clamp(fov + (eye.aspect < .9 ? 13 : 0), 40, 95)
     eye.updateProjectionMatrix()
@@ -167,7 +177,7 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
     }
     scene.background = value ? paper : sky
     renderer.shadowMap.needsUpdate = true
-    redraw()
+    refreshScene()
   }
   function go(id: StopId) {
     clearInput()
@@ -272,20 +282,20 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
     if (abort.signal.aborted) { bag.release(); return }
     const center = new Box3().setFromObject(model).getCenter(new Vector3())
     if (profile !== 'desktop') await yieldToInput(abort.signal)
-    batch(redraw)
+    batch(refreshScene)
     sun.target.position.copy(center)
     sun.position.copy(center).add(new Vector3(22, 39, 12))
     Object.assign(sun.shadow.camera, { left: -29, right: 29, top: 29, bottom: -29, near: 2, far: 92 })
     sun.shadow.camera.updateProjectionMatrix()
     illuminateRoom(model)
     scene.add(model)
-    visitors.attach(model)
     if (profile !== 'desktop') {
       await yieldToInput(abort.signal)
       await renderer.compileAsync(scene, mapFirst ? map : eye)
       await yieldToInput(abort.signal)
     }
     ready = true
+    visitors.attach(model)
     fit()
     viewMap(mapFirst)
     events.ready()
@@ -303,6 +313,7 @@ export function createWalk(host: HTMLElement, initial: StopId, mapFirst: boolean
       observer.disconnect()
       orbit.removeEventListener('change', redraw)
       visitors.dispose()
+      backdrop?.dispose()
       horizon.dispose()
       orbit.dispose()
       sun.dispose()

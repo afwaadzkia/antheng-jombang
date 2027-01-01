@@ -1,4 +1,5 @@
-import { createCrowd, type Crowd } from './crowd.ts'
+import type { Crowd } from './crowd.ts'
+import { createCrowd } from './actors.ts'
 import { deviceProfile, yieldToInput } from './profile.ts'
 import { download } from './model-data.ts'
 import { createBag, materialsOf, meshesOf } from './resources.ts'
@@ -717,7 +718,6 @@ export function createViewer(options: ViewerOptions): Viewer {
     root = gltf.scene
     illuminateRoom(root)
     scene.add(root)
-    visitors.attach(root)
     bounds.setFromObject(root)
     const center = bounds.getCenter(new Vector3())
     const radius = bounds.getSize(new Vector3()).length() / 2
@@ -748,6 +748,7 @@ export function createViewer(options: ViewerOptions): Viewer {
     fit()
     playIntro(root)
     if (!mobile) batch?.(requestDetails)
+    visitors.attach(root)
     paintSelection()
     // Lepas poster setelah kesempatan menggambar bingkai interaktif pertama.
     if (mobile) {
