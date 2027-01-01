@@ -1,52 +1,53 @@
 # Antheng Jombang
 
-**Xuki Team · SMK Telekomunikasi Darul Ulum · VibeIT 2026**
+**Mau ngopi berempat di Sengon?** Lihat tempat duduknya, cek kabar terakhir dari staf, lalu bagikan pilihan menu dan patungan ke teman.
 
-Sebelum berangkat ngopi, pengunjung bisa menjelajahi lima area Warkop Antheng Jombang, melihat menu, dan membagi perkiraan biaya bersama teman. Situs ini dibuat sebagai proyek kompetisi untuk UMKM.
+[**Buka situs**](https://antheng.formatra.id/) · [Jelajahi denah 3D](https://antheng.formatra.id/#jelajah/denah) · [Tonton demo](https://youtu.be/H8XcpkH1pvg) · [Versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9)
 
-**[Buka situs](https://antheng.formatra.id/)** · **[Coba rencana untuk empat orang](https://antheng.formatra.id/#ngopi/v1/halaman/4/20000/campur/0)** · **[Video demo](https://youtu.be/H8XcpkH1pvg)**
+[![Beranda Antheng Jombang dengan es kopi susu, pintasan untuk menjelajahi tempat dan menghitung patungan](docs/tampilan/sampul.jpg)](https://antheng.formatra.id/)
 
-## Ngopi bareng
+Landing page Warkop Antheng di Sengon, Jombang. Karya **Xuki Team** dari SMK Telekomunikasi Darul Ulum untuk **VibeIT 2026**.
 
-Empat teman punya bujet Rp20.000 per orang. Dua ingin kopi, dua lainnya ingin minuman tanpa kopi. Dengan harga acuan di katalog, dua Es Kopsu Antheng, dua Es Dawet Antheng, dan dua porsi mendoan berjumlah Rp78.000. Masing-masing cukup menyiapkan **Rp19.500**.
+## Cukupkah Rp20.000 per orang?
 
-1. Pilih **Hitung patungan** di beranda. Ubah jumlah orang, bujet, atau pilihan minuman. **Ganti menu** menampilkan kombinasi lain yang masih sesuai bujet.
-2. Lihat kondisi area dan buka **Lihat 3D**. Saat kembali, pilihan menu tetap ada. Jika area pilihan penuh dan ada area yang longgar, ketuk nama alternatif untuk berpindah.
-3. Pilih **Atur patungan**, lalu tambahkan satu mendoan. Total berubah menjadi Rp90.000 atau Rp22.500 per orang. Pilih **Lanjut patungan** di beranda untuk melihat kembali catatan. **Cari saran** membuka alternatif tanpa mengganti catatan sampai kamu menyetujuinya.
-4. Pilih **Bagi rata** atau **Sesuai menu**. Untuk mengatur pembayar tiap menu, gunakan nomor teman. **Semua** membagi satu menu ke seluruh kelompok. Mengubah jumlah orang mengatur ulang pembagian. Jika bujet terlampaui, gunakan **Cari opsi hemat**.
-5. Gunakan **Bagikan** atau **Salin tautan**. Teman menerima salinan yang bisa mereka ubah sendiri. [Buka catatan setelah porsi diubah](https://antheng.formatra.id/#ngopi/v2/halaman/4/20000/campur/es-kopsu-es-kopsu-antheng~2.unjukan-es-dawet-antheng~2.cemilan-mendoan~3). Harga dihitung dari katalog. Laporan area dibaca ulang saat dibuka.
+[Coba rencana untuk empat teman](https://antheng.formatra.id/#ngopi/v1/halaman/4/20000/campur/0). Dua orang mau es kopi susu, dua lainnya memilih es dawet. Tambahkan dua porsi mendoan untuk dimakan bersama.
 
-[Coba pembagian sesuai menu](https://antheng.formatra.id/#ngopi/v3/indoor/4/20000/campur/es-kopsu-es-kopsu-antheng~2~3.unjukan-es-dawet-antheng~2~c.cemilan-mendoan~2). Orang pertama dan kedua membayar kopi, orang ketiga dan keempat membayar dawet. Mendoan dibagi bersama. Hasilnya Rp21.000, Rp21.000, Rp18.000 dan Rp18.000.
+| Pilihan | Jumlah | Subtotal |
+| --- | ---: | ---: |
+| Es Kopsu Antheng | 2 × Rp15.000 | Rp30.000 |
+| Es Dawet Antheng | 2 × Rp12.000 | Rp24.000 |
+| Mendoan | 2 × Rp12.000 | Rp24.000 |
+| **Total** | **4 orang** | **Rp78.000** |
 
-Catatan bertahan saat halaman dimuat ulang di tab yang sama jika penyimpanan sesi diizinkan. Tautan berisi area, jumlah orang, bujet, selera, pilihan menu dan nomor pembayar bila dibagi sesuai menu. Siapa pun yang menerima tautan bisa melihat pilihan itu. Tidak ada nama atau nomor telepon di dalamnya.
+**Kalau dibagi rata, cukup.** Masing-masing menyiapkan Rp19.500. Kalau [dibagi sesuai menu](https://antheng.formatra.id/#ngopi/v3/indoor/4/20000/campur/es-kopsu-es-kopsu-antheng~2~3.unjukan-es-dawet-antheng~2~c.cemilan-mendoan~2), peminum kopi perlu Rp21.000 per orang dan peminum dawet Rp18.000. Totalnya sama, tetapi dua teman melewati bujet masing-masing.
 
-Saran menu dibuat dari harga acuan. Membuka atau membagikan rencana tidak memesan tempat, mengirim pesanan, atau melakukan pembayaran.
+## Kalau halaman penuh, pindah ke mana?
 
-![Denah 3D Antheng Jombang](src/assets/site/ringan/denah.webp)
+| [Cek lima area](https://antheng.formatra.id/#kondisi) | [Lihat selasar](https://antheng.formatra.id/#jelajah/selasar) | [Bagi biaya](https://antheng.formatra.id/#ngopi/v3/indoor/4/20000/campur/es-kopsu-es-kopsu-antheng~2~3.unjukan-es-dawet-antheng~2~c.cemilan-mendoan~2) |
+| :---: | :---: | :---: |
+| ![Daftar area dan pilihan beratap, terbuka atau meja panjang](docs/tampilan/area.jpg) | ![Jelajah 3D di selasar dengan status Belum dicek](docs/tampilan/jelajah.jpg) | ![Catatan empat teman dengan porsi dan bagian tiap orang](docs/tampilan/patungan.jpg) |
 
-## Kondisi tempat di situs publik
+Jika staf menandai halaman **Penuh**, aplikasi menawarkan area **Longgar** bila tersedia. Pindah area tidak menghapus pilihan menu. Saat teman membuka tautan, aplikasi membaca ulang kondisi tempat sehingga laporan lama tidak ikut tersebar.
 
-Di [Antheng Jombang](https://antheng.formatra.id/), pengunjung dapat melihat hasil pemeriksaan lima area. Pengelola masuk ke [panel staf](https://antheng.formatra.id/admin/) melalui HTTPS. Ketuk **Longgar**, **Ramai**, **Penuh**, atau **Tutup** untuk memperbarui satu area. Ketuk pilihan yang sama untuk memperbarui waktu setelah memeriksa kembali. Tanda silang membatalkan laporan.
+- **Laporan staf berlaku 10 menit.** Setelah itu status kembali ke **Belum dicek**. Pengunjung masih bisa membandingkan area atau memilih **Tanya tempat**.
+- **Figur 3D menggambarkan suasana.** Jumlah orang dan antrean di layar hanya ilustrasi. Gunakan label kondisi dan waktu pemeriksaan untuk mengambil keputusan.
+- **Bagikan rencana tanpa akun.** Tautan menyimpan pilihan kelompok dan nomor pembayar tanpa nama atau nomor telepon. Tidak ada reservasi, pesanan atau pembayaran otomatis.
 
-Ketuk ringkasan di bawah gelas atau buka [Kondisi tempat](https://antheng.formatra.id/#kondisi). Area yang longgar muncul lebih dulu. Saring menurut jenis tempat dan kondisi. Bila belum ada laporan, bandingkan area **Terbuka** dan **Beratap**, lalu pilih **Tanya tempat**. Pesan disiapkan untuk dikirim sendiri oleh pengunjung.
+## Di balik layar
 
-Bagikan [Teras depan](https://antheng.formatra.id/#kondisi/teras) atau [area beratap](https://antheng.formatra.id/#kondisi/beratap) lewat **Bagikan** atau **Salin tautan**. Penerima melihat laporan saat membuka tautan. Jika pilihan penuh dan ada area yang longgar, halaman menawarkan alternatif.
+Aplikasi memakai React, TypeScript, Vite dan Three.js. Situs publik membaca laporan staf dari PHP dan MySQL. Panduan lokal bisa dijalankan tanpa server PHP, basis data, atau kunci API.
 
-Di Jelajah, setiap area **Belum dicek** atau **Longgar** menampilkan dua pengunjung. Di teras depan dua teman mengobrol. Di halaman ada yang menyimak sambil ngopi. Di teras belakang ada yang melihat HP sambil menemani teman minum kopi. Di selasar dan ruang dalam ada yang bekerja dengan laptop.
+| Ingin memeriksa | Mulai di sini |
+| --- | --- |
+| Dasar harga dan kebutuhan pengunjung | [Sumber, pemeriksaan 95 item dan batas validasi](docs/BUKTI.md) |
+| Perhitungan yang bisa diulang | [Logika patungan](src/domain/plan.ts) · [Uji 360 kombinasi](tests/unit/plan.test.ts) |
+| Mengapa total pernah berubah setelah dibagikan | [Proses pengembangan dengan AI dan uji ulang](docs/VIBECODING.md) |
+| Cara mencoba denah, laporan staf dan dua tab lokal | [Panduan penggunaan](docs/PANDUAN.md) · [Pemasangan PHP dan MySQL](hosting/README.md) |
+| Asal model, material, ikon dan huruf | [Kredit dan lisensi aset](KREDIT.md) |
 
-Saat laporan belum ada atau sudah kedaluwarsa, status tetap **Belum dicek**. **Ramai** dan **Penuh** menambah pengunjung secara bertahap dan memunculkan antrean di kasir. Area **Tutup** terlihat kosong. Petugas tetap berada di konter. Aktivitas, jumlah pengunjung dan antrean hanya ilustrasi suasana.
+## Jalankan di komputer
 
-Tanpa laporan, pilih **Meja panjang**, **Beratap** atau **Terbuka** untuk membandingkan area. [Lihat denah 3D](https://antheng.formatra.id/#jelajah/denah) menampilkan semua area. Jika hanya satu area yang cocok, tautannya langsung membuka area itu. Tautan lama ke suasana warung juga mengikuti laporan staf. Pilih **Tanya tempat** untuk menyiapkan pesan ke warung.
-
-Panel staf menunjukkan jumlah area yang sudah diperiksa dan waktu berakhirnya setiap laporan dalam WIB. Pengingat tampil menjelang dua menit terakhir. Tekan **Cek** untuk menuju area yang belum diperiksa. Sesudah kelima area diperiksa, **Cek ulang** menuju laporan terlama. Pintasan ini hanya memindahkan fokus. Staf tetap harus memeriksa area dan memilih kondisinya sendiri.
-
-Pembaruan muncul otomatis pada tab aktif, biasanya dalam beberapa detik. Setelah 10 menit tanpa pemeriksaan, laporan berakhir. Tombol muat ulang hanya membaca data server dan tidak memperpanjang laporan.
-
-[Petunjuk pemasangan PHP dan MySQL](hosting/README.md) menjelaskan mode layanan lintas perangkat. Panduan statis dan pengujian lokal dua tab tetap tersedia terpisah.
-
-## Jalankan panduan statis di komputer
-
-Gunakan Node.js 24 dan npm 11. Proyek ini memakai React, TypeScript, Vite, CSS, Three.js dan Leaflet. Tidak perlu akun, kunci API, atau server aplikasi.
+Gunakan Node.js 24 dan npm 11. Dari terminal baru, jalankan perintah berikut.
 
 ```sh
 git clone https://github.com/afwaadzkia/antheng-jombang.git
@@ -55,54 +56,10 @@ npm ci
 npm run dev
 ```
 
-Buka [halaman pengunjung](http://localhost:5180/). Di ponsel dan desktop, animasi tuang es kopi susu berjalan sekali selama 3,2 detik saat beranda dibuka. Peramban memutar satu MP4 tanpa suara. HP dengan sumber daya terbatas memakai berkas yang lebih kecil. Ketuk **Putar gelas** untuk memuat versi 3D yang bisa diputar. Klik dua kali pada model atau tekan Enter untuk mengulang tuangan. Jika pemutaran otomatis diblokir atau pengaturan kurangi gerakan aktif, gelas tampil sebagai gambar. Ringkasan di bawah gelas membuka daftar lima area. Buka **Lihat menu** untuk mencari hidangan, mencatat pilihan dan menghitung patungan. Peta interaktif di bagian lokasi membutuhkan internet.
+Buka [localhost:5180](http://localhost:5180/). Mode ini menampilkan **Belum dicek** tanpa laporan staf. Untuk menguji perubahan kondisi sendiri, ikuti [skenario dua tab](docs/PANDUAN.md#uji-dua-tab). Jalankan `npm test` untuk uji unit dan `npm run build` untuk membuat situs statis.
 
-## Lihat Tempat
+## Versi lomba dan pengembangan lanjutan
 
-Gulir ke bawah atau pilih **Jelajahi tempat**. Denah 3D aktif otomatis begitu masuk layar. Terus gulir untuk berjalan dari pintu ke ruang dalam, lalu geser ke samping untuk menoleh. Tombol **Masuk** membawa kamera ke pintu. Ketuk penanda di denah untuk langsung menuju area tertentu. Pilih **Lihat 360°** untuk membuka panorama.
+[Arsip VibeIT 2026](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9) memuat Jelajah 3D, laporan lima area, saran menu, patungan rata dan tautan berbagi. Cabang `lomba-vibeit-2026` tetap pada commit `2ba9192`.
 
-Di HP, klip pembuka mendapat prioritas. Jika jaringan memadai dan beranda masih terbuka, aplikasi mulai mengambil model terkompresi setelah 1,6 detik atau ketika denah terlihat lebih dulu. Pada jaringan 2G, 3G atau mode hemat data yang terdeteksi, pengambilan model menunggu hingga bagian denah terlihat. Denah dan Jelajah memakai data yang sama. Saat Jelajah dibuka langsung, aplikasi mengambil bangunan bersama kode 3D. Pengunduhan figur yang diperlukan bisa berjalan selama bangunan dimuat. Setelah lima detik tanpa data dari berkas gzip, tampilan aktif mencoba GLB asli. Gambar area tetap tersedia jika WebGL atau unduhan gagal.
-
-Pada profil HP ringan, Jelajah menargetkan sisi pendek 720 piksel dengan anggaran 1,152 juta piksel. Saat kamera diam dan perangkat mendukungnya, aplikasi menggunakan kembali warna dan kedalaman bangunan sehingga hanya pengunjung dan perlengkapannya yang perlu digambar ulang. Gerakan kamera, perubahan ukuran layar atau tekstur baru memperbarui gambar bangunan. Mode kurangi gerakan menghentikan animasi pengunjung.
-
-## Uji lokal dengan dua tab
-
-> **Data uji · Tidak memesan tempat di warung**
-
-Jalankan `npm run dev:panggung`. Gunakan dua tab pada profil peramban dan perangkat yang sama.
-
-1. Buka [halaman pengunjung](http://localhost:5181/#area) dan [panel staf](http://localhost:5181/#pantau).
-2. Ubah kondisi salah satu area di panel staf. Kembali ke tab pengunjung untuk melihat pembaruan.
-3. Laporan berlaku sepuluh menit. Klik **Muat ulang skenario** untuk mengembalikan data contoh.
-
-Skenario memakai IndexedDB lokal. BroadcastChannel hanya memberi tahu tab lain untuk membaca ulang data. Tidak ada pemantauan langsung, pemesanan meja atau sinkronisasi antarperangkat. Versi panduan statis tidak memuat panel staf dan menampilkan **Belum dicek** ketika tidak ada laporan.
-
-## Uji dan bangun
-
-| Perintah | Hasil |
-| --- | --- |
-| `npm test` | Uji navigasi, panorama, denah, kondisi area, menu dan tautan |
-| `npm run build` | Pemeriksaan TypeScript, pembuatan situs pengunjung di `dist/` dan pemeriksaan berkas |
-| `npm run preview` | Pratinjau pengunjung di [port 4180](http://localhost:4180/) |
-| `npm run build:live` | Tampilan pengunjung dan panel staf di `dist-live/` untuk layanan PHP dan MySQL |
-| `npm run build:panggung` | Demo terpisah di `dist-panggung/` |
-| `npm run preview:panggung` | Demo dua tab di [port 4181](http://localhost:4181/) dan [panel staf](http://localhost:4181/#pantau) |
-
-Untuk hosting statis gunakan keluaran `dist/`. Pertahankan berkas GLB asli dan versi gzip. Pengunjung dapat melihat gambar area ketika WebGL tidak tersedia.
-
-Untuk cPanel dengan dukungan `mod_headers`, salin [aturan cache](hosting/cpanel-assets.htaccess) sebagai `assets/.htaccess` di dalam folder situs. Jika berkas itu sudah ada, gabungkan aturannya. Aset dengan hash di nama berkas dapat disimpan peramban selama setahun. Saat merilis perubahan, unggah aset baru lebih dulu dan `index.html` terakhir. Biarkan aset versi sebelumnya tersedia bagi pengunjung yang masih membuka halaman lama.
-
-## Pengembangan dengan bantuan AI
-
-Tim menguji rancangan bersama Codex. [Lihat proses revisi dan cara mengulangi uji](docs/VIBECODING.md).
-
-- **Melihat warung di HP.** Versi awal menunggu ketukan untuk membuka model dan menutupi kamera dengan gambar saat berhenti. Setelah tim mencoba alurnya, tim meminta aktivasi lewat guliran dan nama yang lebih sederhana. [Perubahan Lihat Tempat](https://github.com/afwaadzkia/antheng-jombang/commit/78b05a2c5dc30ca785880fee12f36e5d3d9dab9d) memakai satu model untuk denah dan jelajah. [Uji lintasan](tests/unit/tour.test.ts) memeriksa gerak kamera serta gambar cadangan.
-- **Merencanakan kunjungan.** Pemilihan area dan patungan awalnya terpisah. Codex membantu menyusun [aturan rekomendasi](src/domain/plan.ts) dan menguji batas bujet. Uji awal di layar kecil menemukan tombol tutup 42 piksel dan total di luar layar. Ukuran tombol dinaikkan menjadi 44 piksel dan total tetap terlihat saat daftar digulir. [Uji rencana](tests/unit/plan.test.ts) memeriksa 20 jumlah pengunjung × 6 batas bujet × 3 pilihan minuman, pembulatan, tautan rusak dan perubahan status area.
-
-## Sumber dan batasan
-
-Alamat dan harga merujuk pada [beranda](https://anthengwarkop.vercel.app/) dan [menu Antheng](https://anthengwarkop.vercel.app/menu.html). Harga adalah acuan. Profil di bagian Tentang mengacu pada [Antheng Tambak Beras](https://anthengwarkop.vercel.app/bantuan.html). Denah serta suasana warung merupakan ilustrasi untuk tur virtual. Konfirmasi harga dan kondisi aktual kepada pengelola.
-
-Proyek menggunakan bantuan AI untuk penulisan dan pengujian kode, perancangan antarmuka, pengolahan adegan Blender dan ilustrasi makanan serta minuman. Tim menyesuaikan arah tangga, posisi kasir, pembagian area dan tampilan situs berdasarkan referensi yang dikumpulkan selama pengembangan.
-
-Lihat [kredit model, material, ikon dan huruf](KREDIT.md).
+Cabang `main` dan gambar di halaman ini mencerminkan pengembangan setelah 31 Desember 2026. Pembagian per menu, animasi pengunjung dan pemulihan unduhan 3D ditambahkan setelah tenggat. [Bandingkan perubahan](https://github.com/afwaadzkia/antheng-jombang/compare/2ba9192769f171672ef3138cb5374c171dec86b9...main).

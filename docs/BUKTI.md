@@ -1,0 +1,57 @@
+# Dari menu warung ke rencana untuk empat orang
+
+[Beranda proyek](../README.md) · [Coba dua tab](PANDUAN.md#uji-dua-tab) · [Catatan pengembangan](VIBECODING.md)
+
+**Xuki Team · 1 Januari 2027**
+
+Pemeriksaan dilakukan pada kode [versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9) dan [versi aplikasi terbaru saat diuji](https://github.com/afwaadzkia/antheng-jombang/tree/5b9cb7d32d383d59c4f3e37c503ce5f268053006).
+
+## Masalah yang ingin kami selesaikan
+
+Empat teman memilih tempat lewat obrolan grup. Dua ingin duduk di luar, satu ingin membuka laptop, dan masing-masing membawa Rp20.000. Mereka bisa membagikan foto tempat dan harga minuman. Bagaimana kalau area pilihan sudah penuh saat teman terakhir membuka obrolan?
+
+Itu skenario desain kami. Dua jenis informasi punya masa berlaku berbeda. Teman perlu menerima **pilihan menu yang sama**, tetapi juga perlu melihat **kondisi tempat yang terbaru**. Karena itu, tautan Antheng menyimpan pilihan kelompok dan aplikasi membaca laporan staf saat tautan dibuka.
+
+| Pertanyaan | Keputusan produk | Cara memeriksa |
+| --- | --- | --- |
+| Kalau pindah ke selasar, apakah harus memilih ulang menu? | Pilihan area dan isi catatan disimpan terpisah. | [Ubah kondisi di dua tab](PANDUAN.md#uji-dua-tab) dan bandingkan total. |
+| Bagaimana jika staf belum memeriksa tempat? | Status kembali ke **Belum dicek**. Pengunjung bisa melihat ciri ruang dan menyiapkan pertanyaan. | [Aturan kondisi](../src/app/site/conditions.ts) · [Uji masa berlaku](../tests/unit/live.test.ts) |
+| Bagaimana staf tahu area mana yang perlu diperiksa dulu? | Panel memprioritaskan area tanpa laporan lalu laporan terlama. Staf tetap memilih statusnya. | [Uji prioritas pemeriksaan](../tests/unit/conditions.test.ts) |
+| Apakah semua teman cukup membawa Rp20.000? | Tampilkan total dan rincian sesuai menu yang ditanggung tiap orang. | [Perhitungan](../src/domain/plan.ts) · [Contoh hasil](https://antheng.formatra.id/#ngopi/v3/indoor/4/20000/campur/es-kopsu-es-kopsu-antheng~2~3.unjukan-es-dawet-antheng~2~c.cemilan-mendoan~2) |
+
+## Sumber dan pemeriksaan menu
+
+Pada 1 Januari 2027, kami mencocokkan **95 dari 95 pasangan nama dan harga** di [katalog aplikasi](../src/content/demo/katalog-menu.ts) dengan [menu daring Warkop Antheng Jombang](https://anthengwarkop.vercel.app/menu.html). Katalog aplikasi memuat sembilan kategori.
+
+Untuk mengulang pemeriksaan, cocokkan setiap baris dengan satu entri di menu daring. Abaikan perbedaan kapitalisasi dan spasi, ubah satuan K ke rupiah, lalu tandai baris yang sudah dipakai. Nama yang muncul dua kali harus punya dua pasangan. Saat diperiksa, tidak ada baris tersisa pada kedua sisi. Pemeriksaan ini membandingkan daftar daring dengan aplikasi. Harga di kasir dan persediaan hari ini perlu dikonfirmasi kepada pengelola.
+
+### Mengapa kopi dan dawet berbeda Rp3.000?
+
+Dua mendoan seharga Rp12.000 per porsi dibagi empat. Setiap orang menanggung Rp6.000 untuk camilan.
+
+| Yang dibayar | Minuman | Camilan bersama | Per orang |
+| --- | ---: | ---: | ---: |
+| Teman 1 dan 2, masing-masing | Rp15.000 | Rp6.000 | **Rp21.000** |
+| Teman 3 dan 4, masing-masing | Rp12.000 | Rp6.000 | **Rp18.000** |
+
+Total kelompok Rp78.000. Bila dibagi rata, setiap orang membayar Rp19.500. Bila dibagi sesuai menu, harga minuman menentukan bagian masing-masing. Menambah [satu mendoan](https://antheng.formatra.id/#ngopi/v2/halaman/4/20000/campur/es-kopsu-es-kopsu-antheng~2.unjukan-es-dawet-antheng~2.cemilan-mendoan~3) mengubah total menjadi Rp90.000.
+
+## Hasil yang dapat diuji ulang
+
+| Pemeriksaan | Hasil pada 1 Januari 2027 |
+| --- | --- |
+| [Versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9/tests/unit) | 47 dari 47 uji unit lulus pada salinan terpisah. |
+| [Versi aplikasi 5b9cb7d](https://github.com/afwaadzkia/antheng-jombang/tree/5b9cb7d32d383d59c4f3e37c503ce5f268053006/tests/unit) | 63 dari 63 uji unit lulus. Pemeriksaan TypeScript lulus. |
+| [Saran dan pembagian biaya](../tests/unit/plan.test.ts) | Salah satu uji mencakup 20 ukuran kelompok × 6 batas bujet × 3 pilihan minuman. Uji lain memeriksa sisa pembulatan, perubahan porsi dan tautan yang tidak valid. |
+| [Dua tab lokal](PANDUAN.md#uji-dua-tab) | Pada Chrome dengan layar emulasi 390 × 844, setelah Halaman tengah menjadi Penuh, Selasar ditawarkan. Total tetap Rp78.000. Setelah satu mendoan ditambahkan, total menjadi Rp90.000. |
+| [Jelajah 3D](../tests/unit/tour.test.ts) | Pengujian lintasan mencakup titik pandang, pergerakan kamera dan gambar cadangan. [Uji unduhan](../tests/unit/glb.test.ts) memeriksa pemulihan saat transfer terhenti. |
+
+Untuk mengulang uji unit, jalankan `npm ci` dan `npm test` pada revisi yang ingin diperiksa. Lingkungan pengujian menggunakan Node.js 24.13.1 dan npm 11.8.0. Jumlah uji di atas merujuk pada revisi yang tertera.
+
+## Apa yang masih perlu dibuktikan di warung?
+
+[Beranda Warkop Antheng](https://anthengwarkop.vercel.app/) mencantumkan outlet Jombang di Jalan Mayjend Sungkono No. 59. [Halaman profil](https://anthengwarkop.vercel.app/bantuan.html) menyebut Tambak Beras. Kami memakainya sebagai referensi cerita merek saja. Denah, posisi meja, figur dan antrean merupakan ilustrasi.
+
+Belum ada hasil wawancara berizin yang kami sertakan. Untuk menilai manfaat di lokasi, pengelola perlu memeriksa pembagian lima area, mencoba pembaruan saat jam sibuk dan menilai apakah masa berlaku sepuluh menit cocok untuk ritme kerja staf. Pengujian bersama pengunjung dapat memeriksa apakah mereka memahami kapan laporan kedaluwarsa dan dapat membagi biaya tanpa bantuan.
+
+Hasil teknis di halaman ini tidak mengukur kenaikan omzet, penghematan waktu staf, jumlah kursi yang tersedia atau performa pada HP fisik.
