@@ -3,7 +3,6 @@
   --paper: #fff1d9;
   --copper: #ffb478;
   --rule: #f5dcc340;
-  --stamp-ink: #31190f;
   color: var(--milk);
 }
 .topbar {
@@ -32,8 +31,8 @@
   height: var(--bar);
   overflow: hidden;
 }
-.brand img { width: calc(var(--bar) * 1.23); max-width: none; filter:brightness(1.13); }
-.menu-toggle, .nav-tools, .topbar .coffee-seal { display: none; }
+.brand img { width: calc(var(--bar) * 1.23); max-width: none; }
+.menu-toggle, .nav-tools, .topbar .brand-mark { display: none; }
 #main-links { grid-area: 1/1; justify-self: start; }
 .nav-sections, .bar-actions, .bar-actions button, .nav-sections a {
   display: flex;
@@ -88,11 +87,21 @@
   .ask { gap: .4em; padding-inline: 12px; }
 }
 
-/* Stempel cangkir */
-.coffee-seal { display: block; width: 100%; height: auto; color: var(--copper); stroke-width: 1.7; transform: rotate(-13deg); }
-.coffee-seal text { font: 800 15.5px Poppins, sans-serif; letter-spacing: 1.55px; }
-.cup-print { stroke-width: 3.2; }
-.cup-steam { stroke-width: 3.6; }
+/* Bingkai hanya memangkas ruang transparan di sekeliling logo asli. */
+.brand-mark {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.brand-mark img {
+  position: absolute;
+  inset: -25%;
+  width: 150%;
+  max-width: none;
+  height: auto;
+}
 
 @media(max-width:850px) {
   .menu-toggle {
@@ -151,7 +160,7 @@
   .nav-sections a { min-height: 45px; justify-content: flex-start; }
   .nav-sections a > svg { display: none; }
   .nav-sections .ink-sweep { height: .35em; top: 92%; }
-  .topbar .coffee-seal { display: block; width: clamp(90px,31vw,176px); margin-right: 1vw; }
+  .topbar .brand-mark { display: block; width: clamp(90px,31vw,176px); }
   .nav-tools {
     grid-column: 1/-1;
     display: flex;
@@ -173,11 +182,11 @@
 }
 @media(max-height:530px) and (min-aspect-ratio:1/1) {
   .nav-sections { display:grid; grid-template-columns: repeat(2, 1fr); gap: 4px 4vw; font-size: clamp(1.1rem,4.2vw,1.38rem); }
-  .topbar .coffee-seal { width: min(20vw,125px); }
+  .topbar .brand-mark { width: min(20vw,125px); }
   .nav-tools { margin-top: 13px; padding-top: 8px; }
 }
 @media(max-width:460px) and (min-aspect-ratio:1/1) {
-  .topbar .coffee-seal { display:none; }
+  .topbar .brand-mark { display:none; }
 }
 @media(max-width:359px) {
   .ask { padding-inline: 12px; }
@@ -262,10 +271,10 @@
   .ask:hover svg { transform:translate(2px,-2px); }
   .foot-up:hover svg { transform: translateY(-3px); }
   .foot-art[data-reveal="visible"] .foot-name { animation: uncover .85s var(--ease) backwards; }
-  .foot-art[data-reveal="visible"] .coffee-seal { animation: stamp .72s .22s var(--ease) backwards; }
+  .foot-art[data-reveal="visible"] .brand-mark { animation: brand-in .64s .16s var(--ease) backwards; }
   @media(max-width:850px) {
     #main-links.expanded, .nav-curtain { animation: fade .21s ease-out; }
-    .expanded .coffee-seal { animation: stamp .5s .13s var(--ease) backwards; }
+    .expanded .brand-mark { animation: brand-in .4s .1s var(--ease) backwards; }
     .expanded .nav-sections a { --rise:10px; animation: rise .35s var(--ease) backwards; }
     .expanded .nav-sections a:nth-child(2) { animation-delay:.035s; }
     .expanded .nav-sections a:nth-child(3) { animation-delay:.07s; }
@@ -284,7 +293,6 @@
     }
   }
 }
-@keyframes stamp {
-  from { opacity:0; transform:translateY(10%) rotate(12deg) scale(.82); }
-  70% { transform:rotate(-17deg) scale(1.035); }
+@keyframes brand-in {
+  from { opacity: 0; transform: translateY(6%); }
 }

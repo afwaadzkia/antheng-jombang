@@ -21,7 +21,6 @@ import { stopIds } from '../features/tour/path.ts'
 import { draftHash, initialPlan, readDraft, readPlan, type Draft } from '../domain/plan.ts'
 import Cover from './site/Cover.tsx'
 import { Lettering, SeatTitle, WordTitle } from './site/Lettering.tsx'
-import { CoffeeSeal } from './site/CoffeeSeal.tsx'
 import { Ink } from './site/Ink.tsx'
 import Journey from './site/Journey.tsx'
 import Roastery from './site/Roastery.tsx'
@@ -62,6 +61,14 @@ function Brand() {
     <a className="brand" href="#beranda" aria-label="Antheng Jombang, beranda">
       <img src={logo} alt="Antheng Jombang" />
     </a>
+  )
+}
+
+function BrandMark() {
+  return (
+    <span className="brand-mark" aria-hidden="true">
+      <img src={logo} alt="" width="384" height="384" draggable={false} />
+    </span>
   )
 }
 
@@ -148,7 +155,7 @@ function Header({ show }: { show: Show }) {
             </a>)}
           </div>
           {expanded && <>
-            <CoffeeSeal />
+            <BrandMark />
             <div className="nav-tools">
               <button onClick={() => open('conditions')} aria-haspopup="dialog"><IconArmchair2 aria-hidden="true" /> Kondisi tempat</button>
               <button onClick={() => open('plan')} aria-haspopup="dialog"><IconReceipt aria-hidden="true" /> Patungan</button>
@@ -274,7 +281,7 @@ function Footer({ show }: { show: Show }) {
           <svg className="foot-name" viewBox="0 0 980 274" focusable="false">
             <text x="-5" y="199" textLength="977" lengthAdjust="spacingAndGlyphs">antheng.</text>
           </svg>
-          <CoffeeSeal />
+          <BrandMark />
         </div>
         <div className="foot-bottom" data-appear="links">
           <small>© {new Date().getFullYear()} Antheng Jombang</small>
