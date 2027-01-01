@@ -5,8 +5,6 @@ import { Ink } from './Ink.tsx'
 import { Summary } from './ConditionsPanel.tsx'
 import latte from '../../assets/site/ringan/kopi.webp'
 import smallLatte from '../../assets/site/ringan/kopi-kecil.webp'
-import { suggestions, summarize, type Draft, type Plan } from '../../domain/plan.ts'
-import { rupiah } from '../../domain/format.ts'
 import { useNear } from './use-near.ts'
 
 function CoffeeCup({ preview }: { preview: boolean }) {
@@ -62,11 +60,9 @@ function CoffeeCup({ preview }: { preview: boolean }) {
   </div>
 }
 
-export default function Roastery({ conditions, plan, draft, planValue, exploring }: {
-  conditions: () => void; plan: () => void; draft?: Draft; planValue: Plan; exploring: boolean
+export default function Roastery({ conditions, plan, hasNotes, exploring }: {
+  conditions: () => void; plan: () => void; hasNotes: boolean; exploring: boolean
 }) {
-  const current = draft?.plan ?? planValue
-  const estimate = draft ? summarize(draft.notes, current.people) : suggestions(current)[current.pick]!
   const section = useRef<HTMLElement>(null)
   // Tautan langsung ke menu, tur atau peta tidak membutuhkan WebGL gelas.
   const onHome = !location.hash || location.hash === '#beranda'
@@ -75,16 +71,14 @@ export default function Roastery({ conditions, plan, draft, planValue, exploring
     <CoffeeCup preview={preview} />
     <div className="roast-copy">
       <h1>Antheng <em><span>Jombang<Ink name="sweep" /></span></em></h1>
-      <p className="roast-purpose">{draft ? 'Patungan' : 'Ngopi'} {current.people} orang · {draft?.payers
-        ? 'Total ' + rupiah(estimate.total)
-        : '±' + rupiah(estimate.each) + '/orang'}</p>
-      <div className="roast-links">
-        <a href="#tur"><IconBox aria-hidden="true" /> Jelajahi tempat</a>
-        <button type="button" onClick={plan}>
-          {draft ? 'Lanjut patungan' : 'Hitung patungan'} <IconArrowUpRight aria-hidden="true" />
-        </button>
-      </div>
+      <p className="roast-purpose">Lagi ramai? Cek sebelum berangkat.</p>
+      <Summary open={conditions} hero />
     </div>
-    <Summary open={conditions} hero />
+    <div className="roast-links">
+      <a href="#tur"><IconBox aria-hidden="true" /> Jelajahi tempat</a>
+      <button type="button" aria-haspopup="dialog" onClick={plan}>
+        {hasNotes ? 'Lanjut patungan' : 'Hitung patungan'} <IconArrowUpRight aria-hidden="true" />
+      </button>
+    </div>
   </section>
 }

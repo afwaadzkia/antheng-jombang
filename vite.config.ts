@@ -6,10 +6,10 @@ import react from '@vitejs/plugin-react'
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 const text = {
-  title: 'Warkop Antheng Jombang | Cek Tempat Duduk dan Hitung Patungan',
-  description: 'Cek kondisi lima area di Antheng Jombang, jelajahi warung dalam 3D, lalu pilih menu dan hitung patungan sebelum berangkat.',
+  title: 'Warkop Antheng Jombang | Cek Kondisi Sebelum Berangkat',
+  description: 'Lagi ramai? Cek laporan staf untuk lima area Warkop Antheng Jombang sebelum berangkat. Lihat tempatnya dalam 3D dan hitung patungan bersama teman.',
   noscript:
-      '<h1>Antheng Jombang</h1><p>Jl. Mayjend Sungkono No. 59, Sengon, Jombang.</p><p><a href="https://anthengwarkop.vercel.app/menu.html">Daftar menu</a></p><p>Aktifkan JavaScript untuk menjelajahi area dalam 3D.</p>',
+      '<h1>Antheng Jombang</h1><p>Aktifkan JavaScript untuk mengecek kondisi lima area sebelum berangkat.</p><p>Jl. Mayjend Sungkono No. 59, Sengon, Jombang.</p><p><a href="https://anthengwarkop.vercel.app/menu.html">Daftar menu</a></p>',
   head: '<link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/ooohbaby.woff2" crossorigin /><meta property="og:type" content="website" /><meta property="og:locale" content="id_ID" /><meta property="og:title" content="Antheng Jombang" />',
 }
 
@@ -24,7 +24,7 @@ function documentText(showcase: boolean): Plugin {
           .replace(/<link\s+rel="icon"[^>]+>/, '<link rel="icon" href="/src/assets/site/ringan/logo.png" />')
           .replace('<!--app:title-->', text.title)
           .replace('<!--app:description-->', text.description)
-          .replace('<!--app:head-->', text.head)
+          .replace('<!--app:head-->', text.head + '<meta property="og:description" content="' + text.description + '" />')
           .replace('<!--app:noscript-->', text.noscript),
     },
   }

@@ -1,4 +1,4 @@
-# Dari menu warung ke rencana untuk empat orang
+# Mengecek kondisi warkop sebelum berangkat
 
 [Beranda proyek](../README.md) · [Coba dua tab](PANDUAN.md#uji-dua-tab) · [Catatan pengembangan](VIBECODING.md)
 
@@ -8,9 +8,11 @@ Pemeriksaan dilakukan pada kode [versi lomba](https://github.com/afwaadzkia/anth
 
 ## Masalah yang ingin kami selesaikan
 
-Empat teman memilih tempat lewat obrolan grup. Dua ingin duduk di luar, satu ingin membuka laptop, dan masing-masing membawa Rp20.000. Mereka bisa membagikan foto tempat dan harga minuman. Bagaimana kalau area pilihan sudah penuh saat teman terakhir membuka obrolan?
+Kalau pelanggan baru tahu warkop ramai setelah tiba, mereka mungkin harus berpencar atau mencari tempat lain. Bagaimana staf Antheng bisa memberi tahu pelanggan lebih awal, saat mereka masih bisa mengubah rencana?
 
-Itu skenario desain kami. Dua jenis informasi punya masa berlaku berbeda. Teman perlu menerima **pilihan menu yang sama**, tetapi juga perlu melihat **kondisi tempat yang terbaru**. Karena itu, tautan Antheng menyimpan pilihan kelompok dan aplikasi membaca laporan staf saat tautan dibuka.
+Kami memakai skenario empat teman yang ingin duduk bersama di halaman tengah dengan bujet Rp20.000 per orang. Saat halaman penuh, mereka perlu melihat alternatif yang masih longgar. Tautan yang dibagikan menyimpan **pilihan menu**, sedangkan aplikasi membaca ulang **laporan staf** saat tautan dibuka.
+
+Skenario ini menjelaskan keputusan desain tim. Uji di bawah memeriksa perilaku aplikasi. Kami belum mengukur berapa banyak pelanggan yang terbantu di warung.
 
 | Pertanyaan | Keputusan produk | Cara memeriksa |
 | --- | --- | --- |

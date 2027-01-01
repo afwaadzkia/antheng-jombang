@@ -89,10 +89,10 @@ svg { stroke-width: 1.6; }
 .place svg { border: 0; width: 26px; height: 26px; padding: 0; }
 .place:hover svg { color: var(--rust); transform: translate(2px,-2px); }
 .place:focus-visible { outline-color: var(--ink); outline-offset: -2px; }
-.tour-options, .tour-options a { display: flex; align-items: center; }
+.tour-options, .tour-options :is(a,button) { display: flex; align-items: center; }
 .tour-options { gap: 32px; margin-top: 28px; flex-wrap: wrap; }
-.tour-options a { gap: 9px; font-size: .95rem; font-weight: 600; min-height: 44px; }
-.tour-options a:hover { color: var(--rust); }
+.tour-options :is(a,button) { gap: 9px; font-size: .95rem; font-weight: 600; min-height: 44px; }
+.tour-options :is(a,button):hover { color: var(--rust); }
 .welcome h1 em { color: var(--rust); }
 .welcome .eyebrow { color: var(--rust); }
 .walk button { color: inherit; }
@@ -200,7 +200,7 @@ svg { stroke-width: 1.6; }
   .place span { padding-block: 12px; font-size: 1.65rem; }
   .place img { aspect-ratio: 1.2; }
   .tour-options { gap: 4px 17px; margin-top: 19px; justify-content: space-between; }
-  .tour-options a { gap: 6px; font-size: .845rem; }
+  .tour-options :is(a,button) { gap: 6px; font-size: .845rem; }
   .block, .book-frame { padding-block: 42px; }
   .editorial-head { align-items: center; gap: 8px; margin-bottom: 22px; }
   .editorial-head h2 { font-size: clamp(1.75rem, 8.3vw, 3rem); }
@@ -221,7 +221,7 @@ svg { stroke-width: 1.6; }
   :root { --pad: 16px; }
   .cover-actions { gap: 15px; }
   .cover-actions .pill { padding-inline: 16px; }
-  .tour-options a { font-size: .775rem; }
+  .tour-options :is(a,button) { font-size: .775rem; }
   .switches button { padding-inline: 5px; }
   .sheet .pill, .sheet .inline-action { padding-inline: 10px; font-size: .79rem; }
 }

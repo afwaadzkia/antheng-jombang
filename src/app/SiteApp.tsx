@@ -212,7 +212,7 @@ function Gallery({ show }: { show: Show }) {
         </button>)}
       </div>
       <div className="tour-options" data-appear="links">
-        <a href="#tur"><IconBox /> Lihat Tempat</a>
+        <button onClick={() => show({ type: 'conditions' })} aria-haspopup="dialog"><IconArmchair2 aria-hidden="true" /> Cek kondisi</button>
         <a href="#jelajah/denah">Jelajahi sendiri <IconArrowUpRight /></a>
       </div>
     </section>
@@ -454,7 +454,7 @@ export default function SiteApp() {
       <a href="#konten" className="skip">Ke konten utama</a>
       <Header show={show} />
       <main id="konten">
-        <Roastery exploring={exploring} plan={() => show({ type: 'plan' })} draft={hasNotes ? draft : undefined} planValue={activePlan} conditions={() => show({ type: 'conditions' })} />
+        <Roastery exploring={exploring} plan={() => show({ type: 'plan' })} hasNotes={hasNotes} conditions={() => show({ type: 'conditions' })} />
         <div id="tur">
           <Journey exploring={exploring} expanded={panel?.type === 'model'} initial={panel?.type === 'model' ? panel.group : undefined}
             expand={group => show({ type: 'model', group })} close={() => show(null)}

@@ -45,7 +45,7 @@ export default function SeatFinder({ choose, ask }: {
   const info = error ? 'Kondisi belum bisa dimuat. Coba lagi atau tanya staf.'
     : pending ? 'Mengecek kondisi tempat…'
     : reported ? reported + ' dari ' + areas.length + ' area dicek dalam 10 menit terakhir.'
-    : live ? 'Belum ada info terbaru. Tanya staf sebelum berangkat.'
+    : live ? 'Belum dicek. Tanya staf sebelum berangkat.'
     : 'Pilih area untuk menanyakan ketersediaan tempat.'
 
   useEffect(() => {

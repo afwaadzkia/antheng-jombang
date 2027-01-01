@@ -1,12 +1,28 @@
 # Antheng Jombang
 
-**Mau ngopi berempat di Sengon?** Cek laporan staf, lihat tempat duduknya, lalu bagikan menu dan patungan ke teman.
+**Lagi ramai? Cek sebelum berangkat.** Sudah janjian ngopi berempat, tapi baru tahu tempatnya penuh saat tiba? Di Antheng, pelanggan bisa melihat laporan staf untuk lima area dan memilih tempat cadangan sebelum berangkat.
 
-[**Situs**](https://antheng.formatra.id/) · [Denah 3D](https://antheng.formatra.id/#jelajah/denah) · [Video](https://youtu.be/H8XcpkH1pvg) · [Versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9)
+[**Situs**](https://antheng.formatra.id/) · [Cek kondisi](https://antheng.formatra.id/#kondisi) · [Denah 3D](https://antheng.formatra.id/#jelajah/denah) · [Video](https://youtu.be/H8XcpkH1pvg) · [Versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9)
 
-[![Beranda Antheng Jombang dengan es kopi susu, pintasan untuk menjelajahi tempat dan menghitung patungan](docs/tampilan/sampul.jpg)](https://antheng.formatra.id/)
+[![Beranda Antheng Jombang dengan ringkasan kondisi lima area sebelum berangkat](docs/tampilan/sampul.jpg)](https://antheng.formatra.id/)
 
 Landing page Warkop Antheng di Sengon, Jombang. Karya **Xuki Team** dari SMK Telekomunikasi Darul Ulum untuk **VibeIT 2026**.
+
+## Kalau halaman penuh, pindah ke mana?
+
+Staf warung memperbarui kondisi tiap area dari HP. Misalnya, saat halaman tengah penuh, empat teman yang ingin duduk bersama bisa mencari pilihan lain.
+
+1. **[Cek kondisi](https://antheng.formatra.id/#kondisi)** langsung dari beranda, tanpa membuka denah 3D. Laporan staf berlaku **10 menit**. Jika belum ada laporan terbaru, statusnya **Belum dicek** dan pelanggan bisa memilih **Tanya tempat**.
+2. **[Lihat selasar](https://antheng.formatra.id/#jelajah/selasar)** jika halaman penuh dan staf melaporkan selasar longgar. Jelajah 3D memperlihatkan letak dan suasana ruang. Figur pengunjung dan antrean hanya ilustrasi.
+3. **[Bagikan rencana](https://antheng.formatra.id/#ngopi/v3/selasar/4/20000/campur/es-kopsu-es-kopsu-antheng~2~3.unjukan-es-dawet-antheng~2~c.cemilan-mendoan~2)** ke grup. Teman bisa mengganti area tanpa kehilangan pilihan menu. Saat tautan dibuka, aplikasi membaca ulang kondisi tempat.
+
+<p align="center">
+  <img src="docs/tampilan/area.jpg" width="32%" alt="Daftar area dan pilihan beratap, terbuka atau meja panjang">
+  <img src="docs/tampilan/jelajah.jpg" width="32%" alt="Jelajah 3D di selasar dengan status Belum dicek">
+  <img src="docs/tampilan/patungan.jpg" width="32%" alt="Catatan empat teman dengan porsi dan bagian tiap orang">
+</p>
+
+Kondisi bisa berubah selama perjalanan. Memilih area tidak memesan meja atau menjamin kursi tersedia.
 
 ## Cukupkah Rp20.000 per orang?
 
@@ -19,23 +35,9 @@ Landing page Warkop Antheng di Sengon, Jombang. Karya **Xuki Team** dari SMK Tel
 | Mendoan | 2 × Rp12.000 | Rp24.000 |
 | **Total** | **4 orang** | **Rp78.000** |
 
-**Kalau dibagi rata, cukup.** Masing-masing menyiapkan Rp19.500. Kalau [dibagi sesuai menu](https://antheng.formatra.id/#ngopi/v3/indoor/4/20000/campur/es-kopsu-es-kopsu-antheng~2~3.unjukan-es-dawet-antheng~2~c.cemilan-mendoan~2), peminum kopi perlu Rp21.000 per orang dan peminum dawet Rp18.000. Totalnya sama, tetapi dua teman melewati bujet masing-masing.
+**Kalau dibagi rata, cukup.** Masing-masing menyiapkan Rp19.500. Kalau [dibagi sesuai menu](https://antheng.formatra.id/#ngopi/v3/selasar/4/20000/campur/es-kopsu-es-kopsu-antheng~2~3.unjukan-es-dawet-antheng~2~c.cemilan-mendoan~2), peminum kopi perlu Rp21.000 per orang dan peminum dawet Rp18.000. Totalnya sama, tetapi dua teman melewati bujet masing-masing.
 
-## Kalau halaman penuh, pindah ke mana?
-
-[Cek lima area](https://antheng.formatra.id/#kondisi) · [Lihat selasar](https://antheng.formatra.id/#jelajah/selasar) · [Bagi biaya](https://antheng.formatra.id/#ngopi/v3/indoor/4/20000/campur/es-kopsu-es-kopsu-antheng~2~3.unjukan-es-dawet-antheng~2~c.cemilan-mendoan~2)
-
-<p align="center">
-  <img src="docs/tampilan/area.jpg" width="32%" alt="Daftar area dan pilihan beratap, terbuka atau meja panjang">
-  <img src="docs/tampilan/jelajah.jpg" width="32%" alt="Jelajah 3D di selasar dengan status Belum dicek">
-  <img src="docs/tampilan/patungan.jpg" width="32%" alt="Catatan empat teman dengan porsi dan bagian tiap orang">
-</p>
-
-Jika staf menandai halaman **Penuh**, aplikasi menawarkan area **Longgar** bila tersedia. Pindah area tidak menghapus pilihan menu. Saat teman membuka tautan, aplikasi membaca ulang kondisi tempat sehingga laporan lama tidak ikut tersebar.
-
-- **Laporan staf berlaku 10 menit.** Setelah itu status kembali ke **Belum dicek**. Pengunjung masih bisa membandingkan area atau memilih **Tanya tempat**.
-- **Figur 3D menggambarkan suasana.** Jumlah orang dan antrean di layar hanya ilustrasi. Gunakan label kondisi dan waktu pemeriksaan untuk mengambil keputusan.
-- **Bagikan rencana tanpa akun.** Tautan menyimpan pilihan kelompok dan nomor pembayar tanpa nama atau nomor telepon. Tidak ada reservasi, pesanan atau pembayaran otomatis.
+Tautan patungan menyimpan pilihan kelompok dan nomor pembayar tanpa nama atau nomor telepon. Tidak ada pesanan atau pembayaran otomatis.
 
 ## Di balik layar
 

@@ -4,6 +4,8 @@
 
 ## Pilih area sebelum berangkat
 
+Ketuk ringkasan di beranda untuk melihat [kondisi lima area](https://antheng.formatra.id/#kondisi). Perhatikan waktu pemeriksaan staf. Jika area pilihan penuh, cari area **Longgar**. Sepuluh menit setelah diperiksa, status setiap area kembali ke **Belum dicek** kecuali staf memperbaruinya. Pilih **Tanya tempat** untuk menyiapkan pertanyaan ke staf.
+
 [![Denah Jelajah dengan delapan titik pandang dari depan warung hingga ruang dalam](tampilan/denah3d.jpg)](https://antheng.formatra.id/#jelajah/denah)
 
 Delapan nomor di [denah](https://antheng.formatra.id/#jelajah/denah) adalah titik pandang. Hanya lima area duduk yang menerima laporan staf. Pintu dan kasir membantu orientasi.

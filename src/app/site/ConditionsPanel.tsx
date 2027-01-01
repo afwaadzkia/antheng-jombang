@@ -32,11 +32,12 @@ export function Summary({ open, hero = false }: { open: () => void; hero?: boole
     : busy ? busy + ' area ramai'
     : full ? full + ' area penuh'
     : closed ? closed + ' area tutup'
-    : 'Cek tempat duduk'
+    : hero ? 'Cek kondisi ' + areas.length + ' area' : 'Cek tempat duduk'
   const detail = pending ? 'Mengecek kondisi…' : error ? 'Coba lagi atau tanya staf'
-    : !known ? areas.length + ' area · Denah dan kontak staf'
+    : !known ? 'Belum dicek · Tanya staf'
     : quiet === 1 ? checkTime(reports[best.id]) + (full ? ' · ' + full + ' penuh' : busy ? ' · ' + busy + ' ramai' : ' · Lihat semua')
-    : full === areas.length || closed === areas.length ? 'Lihat 5 area · Tanya staf'
+    : full === areas.length || closed === areas.length ? 'Lihat ' + areas.length + ' area · Tanya staf'
+    : busy && full && closed ? 'Lihat kondisi tiap area'
     : [quiet > 0 && busy && busy + ' ramai', (busy || quiet) && full && full + ' penuh', (busy || quiet || full) && closed && closed + ' tutup',
       known < areas.length && (areas.length - known) + ' belum dicek'].filter(Boolean).join(' · ') || 'Lihat semua area'
   return <button type="button" className="condition-summary" onClick={open} title="Kondisi area" aria-haspopup="dialog">
