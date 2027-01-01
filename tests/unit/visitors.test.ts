@@ -2,6 +2,40 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { expireReports, parseBoard } from '../../src/domain/live.ts'
 import { crowdFrom, queueFor } from '../../src/features/scene/crowd.ts'
+import { counterWalk, strideAt } from '../../src/features/scene/gait.ts'
+
+test('Jalur kasir mengitari tiang, bangku dan pelanggan yang menunggu tanpa melompat', () => {
+  for (const full of [false, true]) {
+    let previous = counterWalk(0, full)
+    let arrival = false, departure = false
+    for (let i = 1; i <= 6000; i++) {
+      const p = counterWalk(i/100, full)
+      assert.ok(Math.hypot(p.x - previous.x, p.z - previous.z) < .011)
+      assert.ok(Math.abs(p.turn - previous.turn) < .04)
+      assert.ok(p.z < -8.1 || p.x < -14.32, 'Lewati ujung tali sebelum berbelok')
+      assert.ok(p.x > -14.98, 'Jaga jarak dari sisi konter')
+      if (full) assert.ok(Math.hypot(p.x + 14.59, p.z + 5.32) >= .9)
+      if (p.pace === 0 && p.x < -14.5 && p.turn === -1.49) arrival = true
+      if (p.x > -10.3 && p.pace === 0) departure = true
+      previous = p
+    }
+    assert.ok(arrival && departure)
+    assert.equal(counterWalk(null, full).pace, 0)
+  }
+})
+
+test('Langkah bergantian, kaki yang menumpu menapak lantai dan kedua kaki rileks saat diam', () => {
+  for (let i = 0; i < 100; i++) {
+    const step = strideAt(1.08*i/100, 1)
+    const aboveFloor = [step.left,step.right].map(leg =>
+      .78 - step.drop - .39 * (Math.cos(leg.thigh) + Math.cos(leg.shin)))
+    assert.ok(aboveFloor.every(h => h >= -1e-6 && h <= .103))
+    assert.ok(Math.min(...aboveFloor) < .001)
+  }
+  const idle = strideAt(1.25, 0)
+  assert.equal(idle.left.thigh, 0)
+  assert.equal(idle.right.shin, 0)
+})
 
 test('Antrean ilustratif mengikuti laporan aktif dari area mana pun', () => {
   assert.equal(queueFor({}), null)
@@ -13,7 +47,7 @@ test('Antrean ilustratif mengikuti laporan aktif dari area mana pun', () => {
 const ids = ['teras', 'halaman', 'teras-belakang', 'selasar', 'indoor']
 const now = 1_800_000_000
 
-test('Denah tanpa laporan yang berlaku tidak menampilkan figur', () => {
+test('Denah tanpa laporan yang berlaku tidak menampilkan pelanggan', () => {
   const areas = ids.map((id, i) => ({ id, version: 1, status: 'limited', at: now - 600 - i }))
   assert.deepEqual(crowdFrom({}), {})
   assert.deepEqual(crowdFrom(parseBoard({ now, areas }, ids).reports), {})

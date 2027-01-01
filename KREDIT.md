@@ -18,7 +18,7 @@ Keenam model dari Sketchfab diadaptasi untuk Blender dan web dengan lisensi [CC 
 Enam model dari [Innerscene](https://www.innerscene.com/tools/library/3d-parts/tag/people), [CC0](https://www.innerscene.com/tools/library/terms).
 Figur duduk memakai [Anders](https://www.innerscene.com/tools/library/3d-parts/anders-3d-person-seated-at-a-desk-typing-3217132b), [Seated Conversation](https://www.innerscene.com/tools/library/3d-parts/seated-conversation-3d-person-seated-c5931842) dan [Leaning Forward](https://www.innerscene.com/tools/library/3d-parts/seated-leaning-forward-3d-person-seated-54eefd12).
 Di kasir ada [Mei](https://www.innerscene.com/tools/library/3d-parts/mei-3d-person-receptionist-d36b82b9), [One Hand on Hip](https://www.innerscene.com/tools/library/3d-parts/one-hand-on-hip-3d-person-standing-7d13068a) dan [Weight on One Leg](https://www.innerscene.com/tools/library/3d-parts/weight-on-one-leg-3d-person-standing-1319d901).
-Adaptasi meliputi penyederhanaan geometri, pengemasan tekstur, penyesuaian pose, variasi pakaian dan animasi. Adegan ini ilustratif.
+Adaptasi meliputi penyederhanaan geometri, pengemasan tekstur, penyesuaian pose, variasi pakaian dan animasi. Petugas adalah bagian tetap dari model. Adegan berjalan, mengantre, bekerja dan minum kopi bersifat ilustratif.
 
 ## Lingkungan, huruf dan ikon
 

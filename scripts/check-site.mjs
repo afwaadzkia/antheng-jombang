@@ -42,13 +42,14 @@ if (live) {
 }
 assert.ok(files.some(file => /logo-.*\.png$/.test(file)), 'Logo belum tersedia')
 const models = files.filter(file => file.endsWith('.glb'))
-assert.equal(models.length, 2)
-for (const [name, limit] of [['antheng-sela', 3_000_000], ['pengunjung', 1_600_000]]) {
+assert.equal(models.length, 3)
+for (const [name, limit] of [['antheng-sela', 3_000_000], ['petugas', 185_000], ['pengunjung', 950_000]]) {
   const model = models.find(file => file.startsWith('assets/' + name + '-'))
   assert.ok(model, name)
   assert.ok(statSync(join(dir, model)).size <= limit)
   const compressed = readFileSync(join(dir, model + '.gz'))
-  if (name === 'pengunjung') assert.ok(compressed.length <= 900_000)
+  if (name === 'petugas') assert.ok(compressed.length <= 130_000)
+  if (name === 'pengunjung') assert.ok(compressed.length <= 620_000)
   assert.deepEqual(gunzipSync(compressed), readFileSync(join(dir, model)))
 }
 console.log('Build pengunjung lulus pemeriksaan, ' + files.length + ' berkas di ' + (live ? 'dist-live/' : 'dist/'))
