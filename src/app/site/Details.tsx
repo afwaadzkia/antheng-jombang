@@ -31,7 +31,8 @@ function openPhoto(node: HTMLDialogElement, origin: HTMLAnchorElement) {
   }], { duration: 420, easing: 'cubic-bezier(.21,.78,.22,1)' })
 }
 
-export function Dialog({ title, children, close, type, origin }: {
+export function Dialog({ title, children, close, type, origin, question }: {
+  question?: { area?: string; count?: number }
   title: string
   origin?: HTMLAnchorElement
   children: ReactNode
@@ -39,6 +40,18 @@ export function Dialog({ title, children, close, type, origin }: {
   type: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const resume = useRef<{ top: number; button: HTMLElement | null } | null>(null)
+  useLayoutEffect(() => {
+    const node = ref.current!
+    if (question) {
+      node.scrollTop = 0
+      node.querySelector<HTMLElement>('.sheet-head button')?.focus({ preventScroll: true })
+    } else if (resume.current) {
+      node.scrollTop = resume.current.top
+      resume.current.button?.focus({ preventScroll: true })
+      resume.current = null
+    }
+  }, [question])
   useLayoutEffect(() => {
     const node = ref.current!
     node.showModal()
@@ -49,15 +62,20 @@ export function Dialog({ title, children, close, type, origin }: {
     }
   }, [origin])
   return (
-    <dialog ref={ref} data-from-album={origin ? '' : undefined} className={'sheet sheet-' + type} aria-labelledby="sheet-title"
-      onCancel={close} onClick={event => { if (event.target === ref.current) close() }}>
+    <dialog ref={ref} data-from-album={origin ? '' : undefined} className={'sheet sheet-' + (question ? 'contact' : type)} aria-labelledby="sheet-title"
+      onClickCapture={event => {
+        const button = (event.target as Element).closest<HTMLElement>('button')
+        if (!question && button) resume.current = { top: event.currentTarget.scrollTop, button }
+      }}
+      onCancel={event => { event.preventDefault(); close() }} onClick={event => { if (event.target === ref.current) close() }}>
       <div className="sheet-body">
         <div className="sheet-head">
           <Band />
-          <h2 id="sheet-title">{title}</h2>
-          <button className="round" aria-label="Tutup" onClick={close}><IconX /></button>
+          <h2 id="sheet-title">{question ? 'Tanya tempat' : title}</h2>
+          <button className="round" aria-label="Tutup" title={question ? 'Kembali ke ' + title : undefined} onClick={close}><IconX /></button>
         </div>
-        {children}
+        <div className="sheet-view" hidden={!!question}>{children}</div>
+        {question && <Contact {...question} />}
       </div>
     </dialog>
   )

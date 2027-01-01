@@ -43,6 +43,7 @@ Total kelompok Rp78.000. Bila dibagi rata, setiap orang membayar Rp19.500. Bila 
 | Pemeriksaan | Hasil pada 1 Januari 2027 |
 | --- | --- |
 | [Versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9/tests/unit) | 47 dari 47 uji unit lulus pada salinan terpisah. |
+| [Navigasi setelah Tanya tempat](../tests/browser/skenario.js) · 1 Januari 2027 | **75 dari 75 uji unit lulus** secara lokal. Di empat ukuran layar, filter tetap terpilih setelah panel ditutup dengan tombol silang, Escape atau Kembali. [Hasil otomatis per revisi](https://github.com/afwaadzkia/antheng-jombang/actions/workflows/ci.yml). |
 | [Rilis pengunjung fcb3448](https://github.com/afwaadzkia/antheng-jombang/tree/fcb34482402c851c0b0c2e9016eda414042fb725/tests/unit) | **70 dari 70 uji unit lulus**. TypeScript serta build statis, publik dan demo lokal lulus. |
 | [Ringkasan lima area](../tests/unit/conditions.test.ts) | Pukul 16.52 WIB, beranda dan panel sesuai dengan lima laporan pada API publik. Setelah laporan berakhir pada 16.54 WIB, **Tanya tempat** muncul tanpa muat ulang. |
 | [Peringatan individu](../tests/unit/budget.test.ts) | Dua tautan dibuka di tab baru. Pembagian sesuai menu memberi dua peringatan. Bagi rata memberi Rp19.500 per orang. Keduanya berjumlah Rp78.000. |

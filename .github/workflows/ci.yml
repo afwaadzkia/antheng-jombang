@@ -1,0 +1,43 @@
+name: Uji Antheng
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uji-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Uji dan build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.13.1'
+          cache: npm
+      - name: Siapkan dependensi dari lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Uji unit
+        run: npm test
+      - name: Periksa sintaks PHP
+        run: find hosting -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Periksa tipe dan build situs publik
+        run: npm run build:live
+      - name: Uji navigasi dan patungan di Chrome lokal
+        run: node tests/browser/pengunjung.mjs
+      - name: Build panduan statis
+        run: npm run build
+      - name: Build demo dua tab
+        run: npm run build:panggung

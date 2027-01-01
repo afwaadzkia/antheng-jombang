@@ -9,6 +9,7 @@ import { Band, Status, useBoard } from './site/ConditionsPanel.tsx'
 import { rankedAreas } from './site/conditions.ts'
 import { useNear } from './site/use-near.ts'
 import { useSectionReveal } from './use-section-reveal.ts'
+import type { SeatFilters } from './site/seat-options.ts'
 import { Contact, Copy, Dialog, external, Share } from './site/Details.tsx'
 import { areas, type Area } from './site/areas.ts'
 import logo from '../assets/site/ringan/logo.png'
@@ -46,13 +47,15 @@ const Credits = lazy(() => import('./site/Credits.tsx').catch(unavailable))
 const sections = [
   ['beranda', 'Beranda'], ['tur', 'Lihat tempat'], ['area', 'Area'], ['menu', 'Buku menu'], ['tentang', 'Tentang'], ['lokasi', 'Lokasi'],
 ] as const
+type ConditionPanel = { type: 'conditions'; filters?: SeatFilters }
+type Inquiry = { area?: string; count?: number }
 type Panel =
   | { type: 'model'; group?: string }
-  | { type: 'contact'; area?: string; menu?: string; count?: number; back?: Panel }
+  | { type: 'contact'; area?: string; menu?: string; count?: number }
   | { type: 'plan'; invalid?: boolean; suggestion?: boolean; shared?: Draft; even?: boolean }
-  | { type: 'area'; area: Area; origin?: HTMLAnchorElement }
+  | { type: 'area'; area: Area; origin?: HTMLAnchorElement; list?: ConditionPanel }
   | { type: 'credits' }
-  | { type: 'conditions' }
+  | ConditionPanel
   | { type: 'catalog'; review?: boolean }
 type Show = (panel: Panel) => void
 
@@ -293,7 +296,9 @@ function Footer({ show }: { show: Show }) {
   )
 }
 
-function AreaDetails({ area, show, plan, count }: { area: Area; show: Show; plan: () => void; count?: number }) {
+function AreaDetails({ area, list, show, plan, ask, count }: {
+  area: Area; list?: ConditionPanel; count?: number; show: Show; plan: () => void; ask: (area?: string) => void
+}) {
   const [night, setNight] = useState(false)
   const [side, setSide] = useState(false)
   const { reports } = useBoard()
@@ -315,17 +320,17 @@ function AreaDetails({ area, show, plan, count }: { area: Area; show: Show; plan
         </button>}
       </div>
       <div className="sheet-content">
-        <button type="button" className="area-conditions" onClick={() => show({ type: 'conditions' })}>
+        <button type="button" className="area-conditions" onClick={() => show(list ?? { type: 'conditions' })}>
           <Status id={area.id} time /> <span>Lihat area lain</span>
         </button>
         <p>{area.text}</p>
         <div className="button-row">
-          {alternative && <button className="pill" onClick={() => show({ type: 'area', area: alternative })}>
+          {alternative && <button className="pill" onClick={() => show({ type: 'area', area: alternative, list })}>
             {alternative.name} longgar <IconArrowRight aria-hidden="true" />
           </button>}
           <button className={alternative || blocked ? 'inline-action' : 'pill'} onClick={plan}>{count ? 'Lanjut patungan' : 'Hitung patungan'} <IconArrowUpRight aria-hidden="true" /></button>
           <a className="inline-action" href={'#jelajah/' + area.id}><IconBox /> Lihat dalam 3D</a>
-          <button className="inline-action" onClick={() => show({ type: 'contact', area: blocked ? undefined : area.name, count })}>
+          <button className="inline-action" onClick={() => ask(blocked ? undefined : area.name)}>
             <IconMessageCircle aria-hidden="true" /> {blocked ? 'Tanya area lain' : 'Tanya tempat'}
           </button>
           <Share link={new URL('#kondisi/' + area.id, location.href).href} text={'Cek ' + area.name.toLowerCase() + ' di Antheng Jombang'} />
@@ -364,6 +369,12 @@ export default function SiteApp() {
   const [start] = useState(invitation)
   const [plan, changePlan] = useState(start.plan)
   const [panel, show] = useState<Panel | null>(start.panel)
+  // Tanya tempat adalah satu langkah dalam panel. Jangan bongkar daftar, foto atau patungan di bawahnya.
+  const [question, setQuestion] = useState<Inquiry>()
+  const ask = (area?: string, count = draft.notes.size ? draft.plan.people : undefined) => {
+    history.pushState({ ...history.state, anthengQuestion: true }, '')
+    setQuestion({ area, count })
+  }
   const previousPanel = useRef<Panel | null>(null)
   const returnToAlbum = useRef<{ route: string; y: number; link: HTMLAnchorElement } | null>(null)
   const hasNotes = draft.notes.size > 0
@@ -386,6 +397,7 @@ export default function SiteApp() {
   const destination = route.replace(/^jelajah\/(?:suasana\/)?/, '')
   useEffect(() => {
     const sync = () => {
+      setQuestion(undefined)
       if (previousPanel.current && !hash().startsWith('jelajah/')) show(previousPanel.current)
       else {
         const next = invitation()
@@ -395,8 +407,13 @@ export default function SiteApp() {
       previousPanel.current = null
       setRoute(hash())
     }
+    const dismiss = () => setQuestion(undefined)
+    window.addEventListener('popstate', dismiss)
     window.addEventListener('hashchange', sync)
-    return () => window.removeEventListener('hashchange', sync)
+    return () => {
+      window.removeEventListener('popstate', dismiss)
+      window.removeEventListener('hashchange', sync)
+    }
   }, [])
   useLayoutEffect(() => {
     if (exploring) return
@@ -471,8 +488,10 @@ export default function SiteApp() {
       {exploring && <Explorer key={route} initial={stopIds.find(id => id === destination) ?? 'pintu'}
         mapFirst={destination === 'denah'} onExit={exitWalk} />}
       {panel && panel.type !== 'model' && <Dialog key={panel.type === 'area' ? panel.area.id : panel.type}
-        origin={panel.type === 'area' ? panel.origin : undefined} type={panel.type} title={title} close={() => {
-        if (panel.type === 'contact' && panel.back) return show(panel.back)
+        origin={panel.type === 'area' ? panel.origin : undefined} type={panel.type} title={title}
+        question={question} close={() => {
+        if (question) return history.state?.anthengQuestion ? history.back() : setQuestion(undefined)
+        if (panel.type === 'area' && panel.list) return show(panel.list)
         if (history.state?.anthengPhoto && returnToAlbum.current) return history.back()
         clearInvite()
         show(null)
@@ -487,14 +506,15 @@ export default function SiteApp() {
                 clearInvite()
                 show({ type: 'plan', suggestion: reviewing })
               }}
-              ask={area => show({ type: 'contact', area, count: activePlan.people, back: panel })}
+              ask={area => ask(area, activePlan.people)}
               edit={next => {
                 clearInvite()
                 setDraft(next)
                 show({ type: 'catalog', review: true })
               }} />}
-          {panel.type === 'conditions' && <SeatFinder choose={area => show({ type: 'area', area })} ask={area => show({ type: 'contact', area, count: hasNotes ? draft.plan.people : undefined })} />}
-          {panel.type === 'area' && <AreaDetails area={panel.area} show={show} count={hasNotes ? draft.plan.people : undefined} plan={() => {
+          {panel.type === 'conditions' && <SeatFinder key={route} initial={panel.filters} ask={ask}
+            choose={(area, filters) => show({ type: 'area', area, list: { type: 'conditions', filters } })} />}
+          {panel.type === 'area' && <AreaDetails area={panel.area} list={panel.list} ask={ask} show={show} count={hasNotes ? draft.plan.people : undefined} plan={() => {
             if (hasNotes) setDraft({ ...draft, plan: { ...draft.plan, area: panel.area.id } })
             else changePlan(current => ({ ...current, area: panel.area.id }))
             show({ type: 'plan' })

@@ -193,6 +193,7 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.45rem); }
   box-shadow: 0 20px 90px #00130c45;
   animation: up .34s var(--ease);
 }
+.sheet-view:not([hidden]) { display: contents; }
 .sheet::backdrop { background: rgba(5, 22, 15, .65); backdrop-filter: blur(5px); }
 .sheet-head {
   background: var(--cream);

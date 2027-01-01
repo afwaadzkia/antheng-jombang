@@ -4,7 +4,9 @@
 
 ## Pilih area sebelum berangkat
 
-Ketuk ringkasan di beranda untuk melihat [kondisi lima area](https://antheng.formatra.id/#kondisi). Perhatikan waktu pemeriksaan staf. Jika area pilihan penuh, cari area **Longgar**. Sepuluh menit setelah diperiksa, status setiap area kembali ke **Belum dicek** kecuali staf memperbaruinya. Pilih **Tanya tempat** untuk menyiapkan pertanyaan ke staf.
+Ketuk ringkasan di beranda untuk melihat [kondisi lima area](https://antheng.formatra.id/#kondisi). Jam **Hingga** menunjukkan batas berlaku laporan tiap area. Jika area pilihan penuh, cari area **Longgar**. Sepuluh menit setelah diperiksa, status setiap area kembali ke **Belum dicek** kecuali staf memperbaruinya. Pilih **Tanya tempat** untuk menyiapkan pertanyaan ke staf.
+
+Jika ingin membandingkan lagi, tutup **Tanya tempat** dengan tombol silang atau tombol Kembali di ponsel. Filter dan posisi daftar tetap tersimpan. Jika kondisi berubah selagi kamu bertanya, daftar akan mengikuti laporan terbaru.
 
 [![Denah Jelajah dengan delapan titik pandang dari depan warung hingga ruang dalam](tampilan/denah3d.jpg)](https://antheng.formatra.id/#jelajah/denah)
 
@@ -57,6 +59,10 @@ Setelah [memasang dependensi](../README.md#jalankan-di-komputer), jalankan `npm 
 4. Tekan **Atur patungan** dan tambah satu porsi mendoan. Total menjadi Rp90.000. Kelompok melewati bujet Rp80.000 sebesar Rp10.000.
 
 Data uji tersimpan di IndexedDB. BroadcastChannel hanya memberi tahu tab lain untuk membaca ulang data lokal. Tidak ada sinkronisasi antarperangkat atau pengiriman laporan ke warung.
+
+## Uji otomatis
+
+[GitHub Actions](https://github.com/afwaadzkia/antheng-jombang/actions/workflows/ci.yml) memeriksa setiap perubahan yang masuk ke `main` dan pull request ke cabang itu. Untuk mengulang uji navigasi dan patungan, jalankan `npm ci`, `npm run build:live`, lalu `node tests/browser/pengunjung.mjs` di komputer dengan Chrome. Uji memakai laporan contoh pada server lokal. Data staf di situs publik tetap utuh.
 
 ## Perintah proyek
 

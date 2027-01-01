@@ -81,6 +81,12 @@ Setelah [menyiapkan proyek](../README.md#jalankan-di-komputer), jalankan `npm ru
 | --- | --- |
 | ![Uji lokal area penuh dan saran selasar](penuh.jpg) | ![Uji lokal catatan setelah kembali dari 3D](kembali.jpg) |
 
+## Kembali dari Tanya tempat
+
+Saat pengunjung memilih **Beratap** dan **Longgar** lalu menutup **Tanya tempat**, pilihan sebelumnya bisa hilang. Kami mempertahankan panel asal di balik formulir. Tombol Kembali di ponsel menutup formulir dan mengembalikan fokus ke tombol pemicu.
+
+Menyimpan salinan daftar berisiko membuat laporan yang sudah kedaluwarsa tetap terlihat. Karena itu kami hanya menyimpan pilihan pengunjung. Daftar mengikuti laporan terbaru. [Uji filter](../tests/unit/seat-options.test.ts) dan [alur Chrome](../tests/browser/skenario.js) dijalankan lewat [GitHub Actions](https://github.com/afwaadzkia/antheng-jombang/actions/workflows/ci.yml).
+
 ## Saat kondisi tempat berubah
 
 Tim meminta agar tujuan situs langsung terbaca di HP. Beranda versi lomba menjelaskan dua kegunaan utama dalam satu kalimat, yaitu mengecek tempat duduk dan biaya ngopi. Ketika staf belum melapor, pengunjung masih bisa memilih area beratap atau terbuka dan menyiapkan pertanyaan untuk warung.

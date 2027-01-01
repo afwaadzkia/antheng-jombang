@@ -1,5 +1,7 @@
 # Antheng Jombang
 
+[![Uji Antheng](https://github.com/afwaadzkia/antheng-jombang/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/afwaadzkia/antheng-jombang/actions/workflows/ci.yml)
+
 **Lagi ramai? Cek sebelum berangkat.** Sudah janjian ngopi berempat, tapi baru tahu tempatnya penuh saat tiba? Di Antheng, pelanggan bisa melihat laporan staf untuk lima area dan memilih tempat cadangan sebelum berangkat.
 
 [**Situs**](https://antheng.formatra.id/) · [Cek kondisi](https://antheng.formatra.id/#kondisi) · [Denah 3D](https://antheng.formatra.id/#jelajah/denah) · [Proses VibeCoding](docs/VIBECODING.md) · [Video](https://youtu.be/H8XcpkH1pvg) · [Versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9)
