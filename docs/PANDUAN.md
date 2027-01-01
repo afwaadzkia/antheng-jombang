@@ -20,6 +20,8 @@ Delapan nomor di [denah](https://antheng.formatra.id/#jelajah/denah) adalah titi
 
 Gulir beranda untuk mengikuti lintasan atau buka **Jelajahi tempat**. Pada denah, pilih nomor untuk berpindah. Di HP, geser layar untuk menoleh dan tarik tuas untuk berjalan. Jika WebGL atau unduhan gagal, gunakan [daftar area](https://antheng.formatra.id/#kondisi). Gambar area tetap tersedia.
 
+Beranda merangkum lima area. Saat semua laporan habis, sambungan gagal, atau semua area penuh atau tutup, tekan **Tanya tempat** di sebelah ringkasan. Pilih jumlah teman dan waktu datang, lalu periksa pesan sebelum mengirim sendiri.
+
 Untuk membandingkan tempat tanpa membuka 3D, pilih **Beratap**, **Terbuka**, atau **Meja panjang**. Bagikan [pilihan beratap](https://antheng.formatra.id/#kondisi/beratap) atau [satu area](https://antheng.formatra.id/#kondisi/teras). Jika informasi belum tersedia, **Tanya tempat** menyiapkan pesan yang bisa diperiksa sebelum dikirim sendiri.
 
 ## Hitung dan bagikan patungan
@@ -28,7 +30,8 @@ Untuk membandingkan tempat tanpa membuka 3D, pilih **Beratap**, **Terbuka**, ata
 2. Cek area yang dipilih. Jika muncul saran area longgar, tekan nama area itu untuk berpindah. **Lihat 3D** membuka titik pilihan.
 3. Tekan **Atur patungan** untuk mengubah porsi. Jika total melewati bujet kelompok, **Cari opsi hemat** menampilkan alternatif. Periksa sebelum mengganti catatan.
 4. Gunakan **Bagi rata** atau **Sesuai menu**. Pilih nomor teman yang membayar setiap hidangan. Tombol **Semua** membagi hidangan ke seluruh kelompok. Mengubah jumlah orang mengatur ulang pembagian.
-5. Pilih **Bagikan** atau **Salin tautan**. Penerima dapat menyesuaikan salinannya sendiri. Kembali ke **Lanjut patungan** untuk membuka catatan di tab yang sama jika penyimpanan sesi tersedia.
+5. Periksa bagian tiap orang. **Lebih Rp1.000** berarti orang tersebut perlu menyiapkan Rp1.000 di atas batas pribadinya. Jika pembagian rata mencukupi, ketuk **Bagi rata** untuk melihat angkanya. Ubah bujet di catatan tanpa memasukkan ulang menu.
+6. Pilih **Bagikan** atau **Salin tautan**. Penerima dapat menyesuaikan salinannya sendiri. Kembali ke **Lanjut patungan** untuk membuka catatan di tab yang sama jika penyimpanan sesi tersedia.
 
 Tautan bisa dibaca siapa pun yang menerimanya. Isinya meliputi area, jumlah orang, bujet, selera serta pilihan menu. Jika pembayar ditentukan, tautan juga berisi nomor urut mereka. Aplikasi menghitung harga dari katalog dan membaca ulang laporan area. Perubahan pada satu salinan tidak menyunting salinan orang lain.
 

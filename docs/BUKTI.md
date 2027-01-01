@@ -4,7 +4,7 @@
 
 **Xuki Team · 1 Januari 2027**
 
-Pemeriksaan dilakukan pada kode [versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9) dan [versi aplikasi terbaru saat diuji](https://github.com/afwaadzkia/antheng-jombang/tree/5b9cb7d32d383d59c4f3e37c503ce5f268053006).
+Pemeriksaan dilakukan pada kode [versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9) dan [rilis pengunjung fcb3448](https://github.com/afwaadzkia/antheng-jombang/tree/fcb34482402c851c0b0c2e9016eda414042fb725).
 
 ## Masalah yang ingin kami selesaikan
 
@@ -19,7 +19,7 @@ Skenario ini menjelaskan keputusan desain tim. Uji di bawah memeriksa perilaku a
 | Kalau pindah ke selasar, apakah harus memilih ulang menu? | Pilihan area dan isi catatan disimpan terpisah. | [Ubah kondisi di dua tab](PANDUAN.md#uji-dua-tab) dan bandingkan total. |
 | Bagaimana jika staf belum memeriksa tempat? | Status kembali ke **Belum dicek**. Pengunjung bisa melihat ciri ruang dan menyiapkan pertanyaan. | [Aturan kondisi](../src/app/site/conditions.ts) · [Uji masa berlaku](../tests/unit/live.test.ts) |
 | Bagaimana staf tahu area mana yang perlu diperiksa dulu? | Panel memprioritaskan area tanpa laporan lalu laporan terlama. Staf tetap memilih statusnya. | [Uji prioritas pemeriksaan](../tests/unit/conditions.test.ts) |
-| Apakah semua teman cukup membawa Rp20.000? | Tampilkan total dan rincian sesuai menu yang ditanggung tiap orang. | [Perhitungan](../src/domain/plan.ts) · [Contoh hasil](https://antheng.formatra.id/#ngopi/v3/indoor/4/20000/campur/es-kopsu-es-kopsu-antheng~2~3.unjukan-es-dawet-antheng~2~c.cemilan-mendoan~2) |
+| Apakah semua teman cukup membawa Rp20.000? | Tandai selisih tiap orang dan tampilkan sisa grup secara terpisah. | [Perhitungan](../src/domain/plan.ts) · [Contoh hasil](https://antheng.formatra.id/#ngopi/v3/indoor/4/20000/campur/es-kopsu-es-kopsu-antheng~2~3.unjukan-es-dawet-antheng~2~c.cemilan-mendoan~2) |
 
 ## Sumber dan pemeriksaan menu
 
@@ -43,12 +43,33 @@ Total kelompok Rp78.000. Bila dibagi rata, setiap orang membayar Rp19.500. Bila 
 | Pemeriksaan | Hasil pada 1 Januari 2027 |
 | --- | --- |
 | [Versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9/tests/unit) | 47 dari 47 uji unit lulus pada salinan terpisah. |
+| [Rilis pengunjung fcb3448](https://github.com/afwaadzkia/antheng-jombang/tree/fcb34482402c851c0b0c2e9016eda414042fb725/tests/unit) | **70 dari 70 uji unit lulus**. TypeScript serta build statis, publik dan demo lokal lulus. |
+| [Ringkasan lima area](../tests/unit/conditions.test.ts) | Pukul 16.52 WIB, beranda dan panel sesuai dengan lima laporan pada API publik. Setelah laporan berakhir pada 16.54 WIB, **Tanya tempat** muncul tanpa muat ulang. |
+| [Peringatan individu](../tests/unit/budget.test.ts) | Dua tautan dibuka di tab baru. Pembagian sesuai menu memberi dua peringatan. Bagi rata memberi Rp19.500 per orang. Keduanya berjumlah Rp78.000. |
 | [Versi aplikasi 5b9cb7d](https://github.com/afwaadzkia/antheng-jombang/tree/5b9cb7d32d383d59c4f3e37c503ce5f268053006/tests/unit) | 63 dari 63 uji unit lulus. Pemeriksaan TypeScript lulus. |
 | [Saran dan pembagian biaya](../tests/unit/plan.test.ts) | Salah satu uji mencakup 20 ukuran kelompok × 6 batas bujet × 3 pilihan minuman. Uji lain memeriksa sisa pembulatan, perubahan porsi dan tautan yang tidak valid. |
 | [Dua tab lokal](PANDUAN.md#uji-dua-tab) | Pada Chrome dengan layar emulasi 390 × 844, setelah Halaman tengah menjadi Penuh, Selasar ditawarkan. Total tetap Rp78.000. Setelah satu mendoan ditambahkan, total menjadi Rp90.000. |
 | [Jelajah 3D](../tests/unit/tour.test.ts) | Pengujian lintasan mencakup titik pandang, pergerakan kamera dan gambar cadangan. [Uji unduhan](../tests/unit/glb.test.ts) memeriksa pemulihan saat transfer terhenti. |
 
 Untuk mengulang uji unit, jalankan `npm ci` dan `npm test` pada revisi yang ingin diperiksa. Lingkungan pengujian menggunakan Node.js 24.13.1 dan npm 11.8.0. Jumlah uji di atas merujuk pada revisi yang tertera.
+
+### Berapa biaya perubahan di HP?
+
+| Bagian yang dimuat | [Sebelum](https://github.com/afwaadzkia/antheng-jombang/tree/0ee1e872ad5b0164e88265ce30214efff0ef0ba0) | [Sesudah](https://github.com/afwaadzkia/antheng-jombang/tree/fcb34482402c851c0b0c2e9016eda414042fb725) |
+| --- | ---: | ---: |
+| HTML dan berkas JS/CSS yang dirujuk langsung | 124.677 byte | 125.014 byte |
+| Panel kondisi | 3.256 byte | 3.231 byte |
+| Patungan, termasuk komponen bujet | 4.194 byte | 5.452 byte |
+
+Ukuran dari `npm run build:live` dengan gzip tingkat 9 per berkas. Komponen bujet dimuat bersama patungan atau catatan menu. Tabel tidak menghitung media, font atau permintaan API.
+
+- **Tata letak lokal.** Tujuh keadaan pada enam ukuran layar, dari 320 × 568 hingga 1366 × 768, termasuk dua posisi mendatar. Seluruh 42 pemeriksaan lebar halaman dan dialog lulus.
+- **Situs publik.** Satu uji Chrome 390 × 844, empat inti yang dilaporkan, CPU diperlambat empat kali dan hemat data aktif. Lima baris kondisi muncul 489 milidetik sejak awal tindakan ketuk, termasuk waktu otomatisasi. Hingga panel terbuka, tidak ada permintaan GLB, Three.js atau MP4.
+- **Denah.** Setelah membuka tampilan 3D secara terpisah, pengujian menekan tombol putar selama 2,21 detik. Persentil ke-95 jarak antarpanggilan animasi sebesar 20 milidetik. Angka tersebut mengukur penjadwalan peramban. FPS pada layar HP fisik belum diukur.
+
+### Cara memeriksa manfaat di lokasi
+
+Jika pengelola menyetujui uji lapangan, ambil sampel pada awal, tengah dan akhir jam sibuk. Catat hanya jumlah area dengan laporan yang masih berlaku. Catat terpisah berapa kelompok yang dapat memilih alternatif dan membandingkan dua cara patungan tanpa bantuan. Laporkan jumlah keberhasilan beserta jumlah percobaan. Hindari pencatatan nama, kontak atau isi percakapan.
 
 ## Apa yang masih perlu dibuktikan di warung?
 
