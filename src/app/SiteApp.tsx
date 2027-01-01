@@ -382,8 +382,8 @@ export default function SiteApp() {
   const [route, setRoute] = useState(hash)
   const root = useSectionReveal()
   const exploring = route.startsWith('jelajah/')
-  const preview = route.startsWith('jelajah/suasana/')
-  const destination = route.slice(preview ? 'jelajah/suasana/'.length : 'jelajah/'.length)
+  // Tautan lama tetap menuju area yang sama dengan laporan staf saat ini.
+  const destination = route.replace(/^jelajah\/(?:suasana\/)?/, '')
   useEffect(() => {
     const sync = () => {
       if (previousPanel.current && !hash().startsWith('jelajah/')) show(previousPanel.current)
@@ -468,7 +468,7 @@ export default function SiteApp() {
       </main>
       <Footer show={show} />
       {exploring && <Explorer key={route} initial={stopIds.find(id => id === destination) ?? 'pintu'}
-        preview={preview} mapFirst={destination === 'denah'} onExit={exitWalk} />}
+        mapFirst={destination === 'denah'} onExit={exitWalk} />}
       {panel && panel.type !== 'model' && <Dialog key={panel.type === 'area' ? panel.area.id : panel.type}
         origin={panel.type === 'area' ? panel.origin : undefined} type={panel.type} title={title} close={() => {
         if (history.state?.anthengPhoto && returnToAlbum.current) return history.back()

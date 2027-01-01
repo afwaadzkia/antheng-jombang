@@ -9,7 +9,7 @@ import { isAreaStatus } from '../domain/selectors.ts'
 import { systemClock } from '../domain/clock.ts'
 
 const key = 'antheng-kondisi-panggung-1'
-const ribbon = 'Simulasi · Tidak memesan tempat di warung'
+const ribbon = 'Data uji · Tidak memesan tempat di warung'
 const scenario: Record<string, AreaStatus> = {
   'teras': 'limited', 'halaman': 'open', 'teras-belakang': 'limited', 'selasar': 'open', 'indoor': 'full',
 }

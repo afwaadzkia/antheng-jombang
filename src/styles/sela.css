@@ -96,8 +96,6 @@ svg { stroke-width: 1.6; }
 .welcome h1 em { color: var(--rust); }
 .welcome .eyebrow { color: var(--rust); }
 .walk button { color: inherit; }
-.walk .walk__pins button { color: var(--krem); }
-.walk .walk__pins button:is(:hover, [data-active=true]) { color: var(--ink); }
 .welcome .outline { background: transparent; color: var(--ink); border-color: #948b81; }
 .welcome .outline:hover { background: #fff; }
 .welcome .walk-bottom .round { color: var(--cream); }

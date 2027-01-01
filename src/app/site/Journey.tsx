@@ -112,7 +112,8 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
   const departed = useRef(false)
   const current = stops[stop - 1]
   const { reports } = useBoard()
-  const crowded = Object.values(reports).some(r => r?.status === 'limited' || r?.status === 'full')
+  const status = current?.seat ? reports[stopIds[stop - 1]!]?.status : undefined
+  const crowded = status === 'limited' || status === 'full'
   const looking = !!viewer && !expanded && !trip && panorama > 0
   const scene = stops[panorama - 1]
 
@@ -350,7 +351,7 @@ export default function Journey({ exploring, expanded, initial, expand, close, a
               <h2>{current.title}</h2>
               {current.line && <p>{stop === 1 && viewer ? 'Gulir untuk maju. Geser ke samping untuk menoleh.' : current.line}</p>}
               {current.seat && <Status id={stopIds[stop - 1]!} time />}
-              {crowded && viewer && !night && <small className="visitors-note">Figur pengunjung hanya ilustrasi.</small>}
+              {crowded && viewer && !night && <small className="visitors-note">Figur 3D menandai area ramai atau penuh.</small>}
               {current.seat && <button className="pill" onClick={() => ask(current.title)}>
                 <IconMessageCircle /> Tanya tempat
               </button>}

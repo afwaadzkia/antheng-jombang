@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
-import { crowdFrom, type Crowd } from '../scene/crowd.ts'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { crowdFrom } from '../scene/crowd.ts'
+import { words } from '../../app/site/conditions.ts'
 import { Band, Status, useBoard } from '../../app/site/ConditionsPanel.tsx'
 import { stops as originals } from '../tour/stops.ts'
 import pintuThumb from '../../assets/site/ringan/pintu-mini.webp'
@@ -25,12 +26,11 @@ const stops = originals.map(item => {
 
 interface Props {
   initial: StopId
-  preview: boolean
   mapFirst: boolean
   onExit: () => void
 }
 
-export function Explorer({ initial, mapFirst, preview, onExit }: Props) {
+export function Explorer({ initial, mapFirst, onExit }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const canvas = useRef<HTMLDivElement>(null)
   const engine = useRef<TourEngine | null>(null)
@@ -47,12 +47,11 @@ export function Explorer({ initial, mapFirst, preview, onExit }: Props) {
   const selected = stops[index]!
   const ready = stage === 'ready'
   const { reports } = useBoard()
-  const busy = Object.values(crowdFrom(reports)).length > 0
+  const crowd = useMemo(() => crowdFrom(reports), [reports])
+  const busy = map ? Object.keys(crowd).length > 0 : Boolean(crowd[current])
   useEffect(() => {
-    if (!ready) return
-    const states: Crowd = preview ? Object.fromEntries(areas.map(a => [a.id, 'limited' as const])) : crowdFrom(reports)
-    engine.current?.setCrowd(states)
-  }, [reports, ready, preview])
+    if (ready) engine.current?.setCrowd(crowd)
+  }, [crowd, ready])
 
   useLayoutEffect(() => {
     const modal = dialog.current!
@@ -178,12 +177,15 @@ export function Explorer({ initial, mapFirst, preview, onExit }: Props) {
       )}
       {/* Pasang penanda sebelum frame WebGL pertama agar proyeksi awal tidak hilang. */}
       <div className="walk__pins" hidden={!ready || !map}>
-        {stops.map((s,i) => (
-          <button type="button" key={s.id} ref={(el) => { if (el) pins.current.set(s.id,el); else pins.current.delete(s.id) }}
-            title={s.title} aria-label={`Masuk ke ${s.title}`} data-active={s.id === current} onClick={() => go(s.id)}>
+        {stops.map((s,i) => {
+          const state = areas.some(a => a.id === s.id) ? reports[s.id]?.status ?? 'unknown' : undefined
+          const label = state ? s.title + ' · ' + words[state] : s.title
+          return <button type="button" key={s.id} ref={(el) => { if (el) pins.current.set(s.id,el); else pins.current.delete(s.id) }}
+            title={label} aria-label={`Masuk ke ${s.title}`} aria-description={state && words[state]}
+            data-state={state} data-active={s.id === current} onClick={() => go(s.id)}>
             {i + 1}
           </button>
-        ))}
+        })}
       </div>
       {ready && (
         <div className="walk__tools">
@@ -196,11 +198,11 @@ export function Explorer({ initial, mapFirst, preview, onExit }: Props) {
       {stage !== 'loading' && <div className="walk__bottom">
         <div className="walk__row">
           <div className="walk__caption">
-            {preview ? <span className="status-ribbon">Simulasi · Tidak memesan tempat di warung</span> : <Band />}
+            <Band />
             {!ready && <p>Ilustrasi area</p>}
             <h2 aria-live="polite">{map ? 'Mau ke mana?' : selected.title}</h2>
-            {!map && !preview && <Status id={selected.id} time />}
-            {ready && (busy || preview) && <small className="visitors-note">Figur pengunjung hanya ilustrasi.</small>}
+            {!map && <Status id={selected.id} time />}
+            {ready && busy && <small className="visitors-note">Figur 3D menandai area ramai atau penuh.</small>}
             {ready && <p>{map ? 'Pilih nomor di denah untuk pindah area.' : 'Geser untuk menoleh. Tarik tuas untuk berjalan.'}</p>}
           </div>
           {ready && !map && <Joystick onMove={(x,y) => engine.current?.stick(x,y)} />}

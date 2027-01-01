@@ -3,7 +3,8 @@
 .check-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
 .check-line p { font-size: .9rem; line-height: 1.45; color: var(--muted); }
 .check-line strong { display:block; font-size:1.05rem; margin-bottom:3px; }
-.preview-people { display:flex; align-items:center; gap:8px; min-height:46px; border-top:1px solid var(--line); color:var(--rust); font-size:.88rem; font-weight:600; }
+.seat-map { display:flex; align-items:center; gap:8px; min-height:46px; border-top:1px solid var(--line); color:var(--rust); font-size:.9rem; font-weight:600; }
+.seat-map:hover { text-decoration: underline; text-underline-offset: .22em; }
 .check-line .round { flex:none; width: 44px; height: 44px; }
 .check-line svg { width: 20px; }
 .condition-panel .filters { display:flex; flex-wrap:wrap; gap: 5px; padding: 0 0 14px; }

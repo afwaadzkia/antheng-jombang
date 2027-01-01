@@ -155,7 +155,7 @@ export function coverBox(width: number, height: number, focus = 0.5): Box {
   }
 }
 
-/** Sama dengan batas max-height pada guest.css, dikurangi pita simulasi. */
+/** Sama dengan batas max-height pada guest.css, dikurangi pita data uji. */
 const SHORT = 686
 
 /** Letak maket. Teks pembuka ada di kiri pada layar mendatar dan di atas pada layar tegak. */

@@ -7,12 +7,13 @@ export const Board = createContext<{ reports: Conditions; ribbon?: string; error
 export const useBoard = () => useContext(Board)
 
 export function Status({ id, time = false }: { id: string; time?: boolean }) {
-  const { reports } = useBoard()
+  const { reports, pending, error } = useBoard()
   if (!areas.some(a => a.id === id)) return null
   const row = reports[id]
   const status = row?.status ?? 'unknown'
   return <span className="density" data-state={status}>
-    <i key={status} aria-hidden="true" />{words[status]}{time && <small>{checkTime(row)}</small>}
+    <i key={status} aria-hidden="true" />{pending ? 'Mengecek…' : error ? 'Info belum tersedia' : words[status]}
+    {time && status !== 'unknown' && <small>{checkTime(row)}</small>}
   </span>
 }
 
@@ -32,8 +33,8 @@ export function Summary({ open, hero = false }: { open: () => void; hero?: boole
     : full ? full + ' area penuh'
     : closed ? closed + ' area tutup'
     : 'Cek tempat duduk'
-  const detail = pending ? 'Memuat laporan…' : error ? 'Laporan belum tersedia'
-    : !known ? '5 area · Belum dicek staf'
+  const detail = pending ? 'Mengecek kondisi…' : error ? 'Coba lagi atau tanya staf'
+    : !known ? areas.length + ' area · Denah dan kontak staf'
     : quiet === 1 ? checkTime(reports[best.id]) + (full ? ' · ' + full + ' penuh' : busy ? ' · ' + busy + ' ramai' : ' · Lihat semua')
     : full === areas.length || closed === areas.length ? 'Lihat 5 area · Tanya staf'
     : [quiet > 0 && busy && busy + ' ramai', (busy || quiet) && full && full + ' penuh', (busy || quiet || full) && closed && closed + ' tutup',

@@ -1,4 +1,4 @@
-/** Aturan simulasi untuk pengujian lokal. */
+/** Aturan untuk pengujian lokal. */
 export const RESPONSE_SECONDS = 120
 export const HOLD_SECONDS = 900
 export const PARTY = { min: 1, max: 4 } as const

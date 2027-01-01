@@ -102,19 +102,20 @@
 .walk__strip button[aria-pressed=true] { border-color: var(--madu); box-shadow: 0 0 0 2px var(--madu); }
 .walk__strip :is(button[aria-pressed=true],button:hover) img { opacity: 1; }
 .walk__pins { pointer-events: none; }
-.walk__pins button { z-index: 1; }
-.walk__pins button {
+.walk .walk__pins button {
+  z-index: 1;
   position: absolute;
   transform: translate(-50%, -50%);
   border: 2px solid var(--krem);
-  background: var(--hijau);
+  background: var(--dot, #291e18);
+  color: white;
   box-shadow: 0 2px 8px #160e0866;
   font: 600 1rem var(--judul);
   width: 44px;
   height: 44px;
   border-radius: 50%;
 }
-.walk__pins :is(button:hover,button[data-active=true]) { color: var(--kopi); background: var(--madu); z-index: 1; }
+.walk .walk__pins button:is(:hover,[data-active=true]) { outline: 3px solid var(--madu); outline-offset: 2px; z-index: 2; }
 .joystick {
   width: clamp(112px, 10vw, 144px);
   flex: none;
@@ -179,7 +180,7 @@
   .joystick { width: 98px; }
   .walk__strip button { flex-basis: 74px; aspect-ratio: 1.26; }
   .walk__strip { gap: 8px; }
-  .walk__pins button { font-size: .9rem; }
+  .walk .walk__pins button { font-size: .9rem; }
 }
 @media (max-height: 530px) {
   .walk { --edge: 14px; }

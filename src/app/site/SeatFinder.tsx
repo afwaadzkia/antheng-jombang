@@ -28,7 +28,7 @@ export default function SeatFinder({ choose, ask }: {
   const matches = filtered.filter(a => selected === 'all' || state(a) === selected)
   const other = sorted.find(a => state(a) === 'open' && !filtered.includes(a))
   const only = matches.length === 1 ? matches[0] : undefined
-  const target = only?.name ?? (roof === 'Beratap' ? 'Area beratap' : undefined)
+  const target = only?.name ?? (roof === 'Beratap' ? 'Area beratap' : roof === 'Meja panjang' ? roof : undefined)
   const path = only?.id ?? (roof === 'Beratap' ? 'beratap' : roof === 'Meja panjang' ? 'panjang' : '')
   const question = only && (state(only) === 'full' || state(only) === 'closed') ? undefined : target
   const best = filtered.find(a => state(a) === 'open')
@@ -42,11 +42,11 @@ export default function SeatFinder({ choose, ask }: {
     : full + closed === filtered.length ? 'Penuh atau tutup'
     : busy ? 'Pilihan tempat terbatas'
     : roof === 'Meja panjang' ? 'Duduk bareng teman' : roof === 'Semua' ? '4 area beratap, 1 terbuka' : filtered.length + ' area ' + roof.toLowerCase()
-  const info = error ? 'Laporan belum bisa dimuat. Kamu tetap bisa tanya staf.'
-    : pending ? 'Memuat laporan staf…'
-    : reported ? reported + ' dari 5 area dicek dalam 10 menit terakhir.'
-    : live ? 'Belum ada kabar staf dalam 10 menit terakhir.'
-    : 'Pilih area dan tanyakan kondisi terbaru ke warung.'
+  const info = error ? 'Kondisi belum bisa dimuat. Coba lagi atau tanya staf.'
+    : pending ? 'Mengecek kondisi tempat…'
+    : reported ? reported + ' dari ' + areas.length + ' area dicek dalam 10 menit terakhir.'
+    : live ? 'Belum ada info terbaru. Tanya staf sebelum berangkat.'
+    : 'Pilih area untuk menanyakan ketersediaan tempat.'
 
   useEffect(() => {
     if (sync !== 'done') return
@@ -56,8 +56,8 @@ export default function SeatFinder({ choose, ask }: {
 
   return <div className="condition-panel">
     <div className="check-line">
-      <div><strong>{suggestion}</strong><p role="status">{sync === 'busy' ? 'Memeriksa laporan…' : sync === 'done' && !error
-        ? reported ? 'Laporan terbaru sudah dimuat.' : 'Belum ada laporan baru dari staf.' : info}</p></div>
+      <div><strong>{suggestion}</strong><p role="status">{sync === 'busy' ? 'Mengecek kondisi tempat…' : sync === 'done' && !error
+        ? reported ? 'Kondisi terbaru sudah dimuat.' : 'Belum ada info baru dari staf.' : info}</p></div>
       {refresh && <button type="button" className="round" aria-label="Muat ulang kondisi" title="Muat ulang kondisi"
         disabled={sync === 'busy' || pending} onClick={async () => {
           setSync('busy')
@@ -90,9 +90,9 @@ export default function SeatFinder({ choose, ask }: {
     </div>
     {other && !filtered.some(a => state(a) === 'open') &&
       <button className="seat-alternative" onClick={() => choose(other)}>{other.name} longgar <IconChevronRight aria-hidden="true" /></button>}
-    {!pending && !reported && live && <a className="preview-people" href={'#jelajah/suasana/' + (only?.id ?? (roof === 'Semua' ? 'indoor' : filtered[0]!.id))}>
-      <IconBox size={18} aria-hidden="true" /> Simulasi suasana ramai
-    </a>}
+    <a className="seat-map" href={'#jelajah/' + (only?.id ?? 'denah')}>
+      <IconBox size={18} aria-hidden="true" /> {only ? 'Lihat ' + only.name.toLowerCase() + ' dalam 3D' : 'Lihat denah 3D'}
+    </a>
     {reported > 0 && <details className="condition-key">
       <summary>Arti status area</summary>
       <dl>{([

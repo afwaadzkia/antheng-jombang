@@ -16,7 +16,7 @@ Empat teman memilih minuman dan camilan seharga Rp78.000. Menjelang berangkat, m
 
 ## Coba dengan dua tab
 
-> Simulasi · Tidak memesan tempat di warung
+> Data uji · Tidak memesan tempat di warung
 
 Setelah [menyiapkan proyek](../README.md#jalankan-panduan-statis-di-komputer), jalankan `npm run dev:panggung` dan buka kedua tab pada profil peramban yang sama.
 
@@ -27,7 +27,7 @@ Setelah [menyiapkan proyek](../README.md#jalankan-panduan-statis-di-komputer), j
 
 | Halaman tengah penuh | Setelah pindah dan menambah porsi |
 | --- | --- |
-| ![Simulasi area penuh dan saran selasar](penuh.jpg) | ![Simulasi catatan setelah kembali dari 3D](kembali.jpg) |
+| ![Uji lokal area penuh dan saran selasar](penuh.jpg) | ![Uji lokal catatan setelah kembali dari 3D](kembali.jpg) |
 
 ## Saat kondisi tempat berubah
 
@@ -41,7 +41,7 @@ Pada emulasi HP dengan pengaturan kurangi gerakan, tombol alternatif sempat berg
 
 - `npm test` menjalankan 47 uji. [Uji patungan](../tests/unit/plan.test.ts) memeriksa 360 kombinasi, pembagian rupiah, seluruh item katalog, dan penolakan porsi ganda atau harga sisipan.
 - Chrome dalam emulasi layar 320 hingga 1366 piksel menguji perubahan porsi dan pembukaan ulang catatan. Pada layar 390 piksel, bingkai gelas sempat melewati tepi layar 4 piksel. Lebarnya kini dibatasi hingga 90% lebar layar.
-- Dalam simulasi dua tab, pemeriksaan visual menemukan pita simulasi menutupi sebagian judul. Jarak atas dialog disesuaikan dan diuji ulang. Gambar di atas diambil dari simulasi lokal.
+- Dalam pengujian dua tab, pita penanda data uji menutupi sebagian judul. Jarak atas dialog disesuaikan dan diuji ulang. Gambar di atas diambil saat pengujian lokal.
 - Pada keluaran produksi, berkas JS dan CSS yang dirujuk langsung oleh halaman awal turun dari 122.891 menjadi 116.791 byte setelah kompresi gzip lokal pada revisi patungan. Setelah revisi kondisi tempat, ukurannya 116.756 byte. Pengukuran ini tidak mencakup media, model, atau waktu unduh di jaringan seluler.
 
 Kondisi di situs publik hanya berasal dari laporan pengelola yang masih berlaku. Uji di atas memakai data lokal dan tidak mengubah laporan warung.

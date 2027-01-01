@@ -34,13 +34,13 @@ Bagikan [Teras depan](https://antheng.formatra.id/#kondisi/teras) atau [area ber
 
 Saat area berstatus **Ramai** atau **Penuh**, denah dan penjelajahan 3D menampilkan ilustrasi pengunjung. Figur memberi gambaran suasana. Jumlah dan posisinya tidak mewakili jumlah tamu atau kursi yang dapat dipesan. Panorama foto 360° tidak berubah. Setelah laporan berakhir, figur di area tersebut hilang.
 
-Tanpa laporan, pilih **Meja panjang**, **Beratap** atau **Terbuka** untuk membandingkan area. [Simulasi suasana ramai](https://antheng.formatra.id/#jelajah/suasana/indoor) membuka tampilan terpisah berlabel simulasi. Simulasi tidak menulis laporan, mengubah data staf atau memesan tempat.
+Tanpa laporan, pilih **Meja panjang**, **Beratap** atau **Terbuka** untuk membandingkan area. [Lihat denah 3D](https://antheng.formatra.id/#jelajah/denah) menampilkan semua area. Jika hanya satu area yang cocok, tautannya langsung membuka area itu. Tautan lama ke suasana warung juga mengikuti laporan staf. Pilih **Tanya tempat** untuk menyiapkan pesan ke warung.
 
 Panel staf menunjukkan jumlah area yang sudah diperiksa dan waktu berakhirnya setiap laporan dalam WIB. Pengingat tampil menjelang dua menit terakhir. Tekan **Cek** untuk menuju area yang belum diperiksa. Sesudah kelima area diperiksa, **Cek ulang** menuju laporan terlama. Pintasan ini hanya memindahkan fokus. Staf tetap harus memeriksa area dan memilih kondisinya sendiri.
 
 Pembaruan muncul otomatis pada tab aktif, biasanya dalam beberapa detik. Setelah 10 menit tanpa pemeriksaan, laporan berakhir. Tombol muat ulang hanya membaca data server dan tidak memperpanjang laporan.
 
-[Petunjuk pemasangan PHP dan MySQL](hosting/README.md) menjelaskan mode layanan lintas perangkat. Panduan statis dan simulasi dua tab tetap tersedia terpisah.
+[Petunjuk pemasangan PHP dan MySQL](hosting/README.md) menjelaskan mode layanan lintas perangkat. Panduan statis dan pengujian lokal dua tab tetap tersedia terpisah.
 
 ## Jalankan panduan statis di komputer
 
@@ -61,9 +61,9 @@ Gulir ke bawah atau pilih **Jelajahi tempat**. Denah 3D aktif otomatis begitu ma
 
 Di HP, klip pembuka mendapat prioritas. Jika jaringan memadai dan beranda masih terbuka, aplikasi mulai mengambil model terkompresi setelah 1,6 detik atau ketika denah terlihat lebih dulu. Pada jaringan 2G, 3G atau mode hemat data yang terdeteksi, pengambilan model menunggu hingga bagian denah terlihat. Denah dan jelajah memakai data yang sama. Gambar cadangan menjaga agar pengunjung tetap bisa menjelajah saat model belum siap atau WebGL tidak tersedia. Perangkat dengan sedikit memori, empat inti atau kurang, atau penghemat data aktif memperoleh klip 219 KB dan bayangan lebih ringan.
 
-## Coba demo dua tab
+## Uji lokal dengan dua tab
 
-> **Simulasi · Tidak memesan tempat di warung**
+> **Data uji · Tidak memesan tempat di warung**
 
 Jalankan `npm run dev:panggung`. Gunakan dua tab pada profil peramban dan perangkat yang sama.
 

@@ -110,6 +110,7 @@ export function Contact({ area, menu, count: initial = 2 }: { area?: string; men
           <select value={place} onChange={e => setPlace(e.target.value)}>
             <option value="">Area mana saja</option>
             <option>Area beratap</option>
+            <option>Meja panjang</option>
             {areas.map(a => <option key={a.name}>{a.name}</option>)}
           </select>
         </label>
