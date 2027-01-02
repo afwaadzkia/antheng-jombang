@@ -4,11 +4,11 @@
 
 **Lagi ramai? Cek sebelum berangkat.** Sudah janjian ngopi berempat, tapi baru tahu tempatnya penuh saat tiba? Di Antheng, pelanggan bisa melihat laporan staf untuk lima area dan memilih tempat cadangan sebelum berangkat.
 
-[**Situs**](https://antheng.formatra.id/) · [Cek kondisi](https://antheng.formatra.id/#kondisi) · [Denah 3D](https://antheng.formatra.id/#jelajah/denah) · [Proses VibeCoding](docs/VIBECODING.md) · [Video](https://youtu.be/H8XcpkH1pvg) · [Versi saat tenggat](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9)
+[**Situs**](https://antheng.formatra.id/) · [Cek kondisi](https://antheng.formatra.id/#kondisi) · [Denah 3D](https://antheng.formatra.id/#jelajah/denah) · [Proses VibeCoding](docs/VIBECODING.md) · [Video](https://youtu.be/H8XcpkH1pvg) · [Versi lomba (31 Des 2026)](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9)
 
 [![Beranda Antheng Jombang dengan ringkasan kondisi lima area sebelum berangkat](docs/tampilan/sampul.jpg)](https://antheng.formatra.id/)
 
-Landing page Warkop Antheng di Sengon, Jombang. Karya **Xuki Team** dari SMK Telekomunikasi Darul Ulum untuk **VibeIT 2026**. Halaman ini mencakup pengembangan setelah tenggat.
+Landing page Warkop Antheng di Sengon, Jombang. Karya **Xuki Team** dari SMK Telekomunikasi Darul Ulum untuk **VibeIT 2026**.
 
 ## Kalau halaman penuh, pindah ke mana?
 
@@ -53,6 +53,7 @@ Aplikasi memakai React, TypeScript, Vite dan Three.js. Situs publik membaca lapo
 | Mengapa total pernah berubah setelah dibagikan | [Proses pengembangan dengan AI dan uji ulang](docs/VIBECODING.md) |
 | Cara mencoba denah, laporan staf dan dua tab lokal | [Panduan penggunaan](docs/PANDUAN.md) · [Pemasangan PHP dan MySQL](hosting/README.md) |
 | Asal model, material, ikon dan huruf | [Kredit dan lisensi aset](KREDIT.md) |
+| Riwayat versi | [Bandingkan versi lomba dengan versi terbaru](https://github.com/afwaadzkia/antheng-jombang/compare/2ba9192769f171672ef3138cb5374c171dec86b9...lomba) |
 
 ## Jalankan di komputer
 
@@ -66,9 +67,3 @@ npm run dev
 ```
 
 Buka [localhost:5180](http://localhost:5180/). Mode ini menampilkan **Belum dicek** tanpa laporan staf. Untuk menguji perubahan kondisi sendiri, ikuti [skenario dua tab](docs/PANDUAN.md#uji-dua-tab). Jalankan `npm test` untuk uji unit dan `npm run build` untuk membuat situs statis.
-
-## Versi lomba dan pengembangan lanjutan
-
-[Arsip VibeIT 2026](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9) memuat Jelajah 3D, laporan lima area, saran menu, patungan rata dan tautan berbagi. Cabang [`arsip-vibeit-2026`](https://github.com/afwaadzkia/antheng-jombang/tree/arsip-vibeit-2026) menyimpan versi saat tenggat 31 Desember 2026 pukul 23.00 WIB pada commit `2ba9192`.
-
-Cabang utama `lomba` dan gambar di halaman ini menampilkan pengembangan terbaru. Pembagian per menu, peringatan bujet per orang, pintasan untuk bertanya, animasi pengunjung dan pemulihan unduhan 3D ditambahkan setelah tenggat. [Bandingkan perubahan](https://github.com/afwaadzkia/antheng-jombang/compare/2ba9192769f171672ef3138cb5374c171dec86b9...lomba).
