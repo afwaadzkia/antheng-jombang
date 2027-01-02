@@ -62,7 +62,7 @@ Data uji tersimpan di IndexedDB. BroadcastChannel hanya memberi tahu tab lain un
 
 ## Uji otomatis
 
-[GitHub Actions](https://github.com/afwaadzkia/antheng-jombang/actions/workflows/ci.yml) memeriksa setiap perubahan yang masuk ke `main` dan pull request ke cabang itu. Untuk mengulang uji navigasi dan patungan, jalankan `npm ci`, `npm run build:live`, lalu `node tests/browser/pengunjung.mjs` di komputer dengan Chrome. Uji memakai laporan contoh pada server lokal. Data staf di situs publik tetap utuh.
+[GitHub Actions](https://github.com/afwaadzkia/antheng-jombang/actions/workflows/ci.yml) memeriksa setiap perubahan yang masuk ke `lomba` dan pull request ke cabang itu. Untuk mengulang uji navigasi dan patungan, jalankan `npm ci`, `npm run build:live`, lalu `node tests/browser/pengunjung.mjs` di komputer dengan Chrome. Uji memakai laporan contoh pada server lokal. Data staf di situs publik tetap utuh.
 
 ## Perintah proyek
 

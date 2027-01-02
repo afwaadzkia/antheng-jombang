@@ -2,9 +2,9 @@ name: Uji Antheng
 
 on:
   push:
-    branches: [main]
+    branches: [lomba]
   pull_request:
-    branches: [main]
+    branches: [lomba]
   workflow_dispatch:
 
 permissions:

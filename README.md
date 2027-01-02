@@ -1,14 +1,14 @@
 # Antheng Jombang
 
-[![Uji Antheng](https://github.com/afwaadzkia/antheng-jombang/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/afwaadzkia/antheng-jombang/actions/workflows/ci.yml)
+[![Uji Antheng](https://github.com/afwaadzkia/antheng-jombang/actions/workflows/ci.yml/badge.svg?branch=lomba)](https://github.com/afwaadzkia/antheng-jombang/actions/workflows/ci.yml)
 
 **Lagi ramai? Cek sebelum berangkat.** Sudah janjian ngopi berempat, tapi baru tahu tempatnya penuh saat tiba? Di Antheng, pelanggan bisa melihat laporan staf untuk lima area dan memilih tempat cadangan sebelum berangkat.
 
-[**Situs**](https://antheng.formatra.id/) · [Cek kondisi](https://antheng.formatra.id/#kondisi) · [Denah 3D](https://antheng.formatra.id/#jelajah/denah) · [Proses VibeCoding](docs/VIBECODING.md) · [Video](https://youtu.be/H8XcpkH1pvg) · [Versi lomba](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9)
+[**Situs**](https://antheng.formatra.id/) · [Cek kondisi](https://antheng.formatra.id/#kondisi) · [Denah 3D](https://antheng.formatra.id/#jelajah/denah) · [Proses VibeCoding](docs/VIBECODING.md) · [Video](https://youtu.be/H8XcpkH1pvg) · [Versi saat tenggat](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9)
 
 [![Beranda Antheng Jombang dengan ringkasan kondisi lima area sebelum berangkat](docs/tampilan/sampul.jpg)](https://antheng.formatra.id/)
 
-Landing page Warkop Antheng di Sengon, Jombang. Karya **Xuki Team** dari SMK Telekomunikasi Darul Ulum untuk **VibeIT 2026**.
+Landing page Warkop Antheng di Sengon, Jombang. Karya **Xuki Team** dari SMK Telekomunikasi Darul Ulum untuk **VibeIT 2026**. Halaman ini mencakup pengembangan setelah tenggat.
 
 ## Kalau halaman penuh, pindah ke mana?
 
@@ -69,6 +69,6 @@ Buka [localhost:5180](http://localhost:5180/). Mode ini menampilkan **Belum dice
 
 ## Versi lomba dan pengembangan lanjutan
 
-[Arsip VibeIT 2026](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9) memuat Jelajah 3D, laporan lima area, saran menu, patungan rata dan tautan berbagi. Cabang `lomba-vibeit-2026` tetap pada commit `2ba9192`.
+[Arsip VibeIT 2026](https://github.com/afwaadzkia/antheng-jombang/tree/2ba9192769f171672ef3138cb5374c171dec86b9) memuat Jelajah 3D, laporan lima area, saran menu, patungan rata dan tautan berbagi. Cabang [`arsip-vibeit-2026`](https://github.com/afwaadzkia/antheng-jombang/tree/arsip-vibeit-2026) menyimpan versi saat tenggat 31 Desember 2026 pukul 23.00 WIB pada commit `2ba9192`.
 
-Cabang `main` dan gambar di halaman ini mencerminkan pengembangan setelah 31 Desember 2026. Pembagian per menu, peringatan bujet per orang, pintasan untuk bertanya, animasi pengunjung dan pemulihan unduhan 3D ditambahkan setelah tenggat. [Bandingkan perubahan](https://github.com/afwaadzkia/antheng-jombang/compare/2ba9192769f171672ef3138cb5374c171dec86b9...main).
+Cabang utama `lomba` dan gambar di halaman ini menampilkan pengembangan terbaru. Pembagian per menu, peringatan bujet per orang, pintasan untuk bertanya, animasi pengunjung dan pemulihan unduhan 3D ditambahkan setelah tenggat. [Bandingkan perubahan](https://github.com/afwaadzkia/antheng-jombang/compare/2ba9192769f171672ef3138cb5374c171dec86b9...lomba).
